@@ -862,7 +862,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-
   </div>
 </div>
 
-<script type="application/json" id="appLog">{"ver": 55, "build": 79, "en": ["New Props difficulty: Floor, 1, 2, 3", "Props situations are picked differently and feel closer to a real game", "Keypad: you can choose a different keypad style", "“Check for updates” button in the settings", "Send feedback (an idea or a bug) straight from the app", "New look: full-screen table colour, taller answer row, updated keypad", "Shake to roll: press and hold the dice at the top to turn it on or off", "New look of the settings", "Quick settings next to the answer field (dice button)", "Fast mode: after a correct answer you go straight to the next situation", "World bet authentic: the World chip sits on the line between Any Seven and Horn High"], "fr": ["Nouvelle difficulté Props : Floor, 1, 2, 3", "Les situations Props sont choisies autrement et ressemblent plus à une vraie partie", "Clavier : vous pouvez choisir un autre style de clavier", "Bouton « Vérifier les mises à jour » dans les réglages", "Envoyez un commentaire (idée ou bug) directement depuis l’app", "Nouveau look : couleur de table plein écran, ligne de réponse plus haute, clavier mis à jour", "Secouer pour lancer : maintenez les dés en haut pour l’activer ou le désactiver", "Nouveau look des réglages", "Réglages rapides à côté du champ de réponse (bouton dé)", "Mode rapide : après une bonne réponse, vous passez directement à la situation suivante", "World bet authentique : la mise World est posée sur la ligne entre Any Seven et Horn High"]}</script>
+<script type="application/json" id="appLog">{"ver": 55, "build": 80, "en": ["New Props difficulty: Floor, 1, 2, 3", "Props situations are picked differently and feel closer to a real game", "Keypad: you can choose a different keypad style", "“Check for updates” button in the settings", "Send feedback (an idea or a bug) straight from the app", "New look: full-screen table colour, taller answer row, updated keypad", "Shake to roll: press and hold the dice at the top to turn it on or off", "New look of the settings", "Quick settings next to the answer field (dice button)", "Fast mode: after a correct answer you go straight to the next situation", "World bet authentic: the World chip sits on the line between Any Seven and Horn High"], "fr": ["Nouvelle difficulté Props : Floor, 1, 2, 3", "Les situations Props sont choisies autrement et ressemblent plus à une vraie partie", "Clavier : vous pouvez choisir un autre style de clavier", "Bouton « Vérifier les mises à jour » dans les réglages", "Envoyez un commentaire (idée ou bug) directement depuis l’app", "Nouveau look : couleur de table plein écran, ligne de réponse plus haute, clavier mis à jour", "Secouer pour lancer : maintenez les dés en haut pour l’activer ou le désactiver", "Nouveau look des réglages", "Réglages rapides à côté du champ de réponse (bouton dé)", "Mode rapide : après une bonne réponse, vous passez directement à la situation suivante", "World bet authentique : la mise World est posée sur la ligne entre Any Seven et Horn High"]}</script>
 <script>
 (function () {
   'use strict';
@@ -1812,10 +1812,10 @@ let ov = ''; o += '<g transform="scale(1.035)">';     o += '<g transform="scale(
         let r = '<span class="rowc' + (b3 ? ' rb3' : '') + '" style="left:' + (b3 ? MW - XR + 23.7 : XL - 23.7) + 'px;top:' + L3 + 'px;width:' + (XR - XL) + 'px">';
         const bounds = new Set(); RL.forEach(c => { bounds.add(c.a.toFixed(2)); bounds.add(c.b.toFixed(2)); });
         bounds.forEach(v => { const x = +v; if (x > XL + 1 && x < XR - 1) r += '<span class="vl" style="left:' + (loc(x) - 1) + 'px;top:0"></span>'; });
-        { const LN = (x1, x2, y) => '<span class="hl" style="left:' + Math.min(loc(x1), loc(x2)) + 'px;top:' + (y - 1) + 'px;width:' + Math.abs(x2 - x1) + 'px"></span>', XV = CX + 38.168 + 23.7; r += LN(-600, XV, 43.85) + (edge ? LN(129.9, XV - 68, 19.9) : LN(-600, XV, 19.9)); }
+        { const LN = (x1, x2, y) => '<span class="hl" style="left:' + Math.min(loc(x1), loc(x2)) + 'px;top:' + (y - 1) + 'px;width:' + Math.abs(x2 - x1) + 'px"></span>', XV = CX + 38.168 + 23.7; r += LN(-600, XV, 43.85) + LN(-600, XV, 19.9).replace('class="hl"', 'class="hl hl2"'); }
         RL.forEach(c => { const cx = (c.a + c.b) / 2, win = c.n === q.n; if (c.n !== undefined) r += '<span class="tx num" style="left:' + loc(cx) + 'px;top:' + (NY - L3 + NUMDY - (c.n === 9 ? 8.4 : 0) - (c.n === 6 || c.n === 9 ? 7 : c.n >= 10 ? 20.8 : 14)) + 'px"><b style="transform:rotate(' + (c.n === 6 || c.n === 9 ? 160 : 180) + 'deg)' + (c.n === 6 || c.n === 9 ? ' skewX(-12deg)' : '') + (c.n >= 10 && c.n !== 6 && c.n !== 9 ? ' scaleY(1.2267)' : '') + (c.n === 9 ? ';font-size:45px;translate:0 10px' : c.n === 6 ? ';font-size:58px' : (c.n <= 8 ? ';font-size:101px;translate:0 10px' : ';font-size:82px;translate:0 16.8px')) + '">' + wd(c.n) + '</b></span>';  });
         h += r + '</span>'; h += fxDeco(RL, b3); WPX = PX; }
-      h += '<span class="pk' + (q.comeout ? ' off' : '') + '" style="left:' + (mx(WPX) + (b3 ? 23.7 : -23.7)) + 'px;top:' + (q.comeout ? (q.deco && q.deco.some(Boolean) ? 431 : 409.2) : 442) + 'px">' + (q.comeout ? 'OFF' : t('on_word')) + '</span>';
+      h += '<span class="pk' + (q.comeout ? ' off' : '') + '" style="left:' + (mx(WPX) + (b3 ? 23.7 : -23.7)) + 'px;top:' + ((q.comeout ? (q.deco && q.deco.some(Boolean) ? 431 : 409.2) : 442) + 21.2) + 'px">' + (q.comeout ? 'OFF' : t('on_word')) + '</span>';
       }
     
     const side = settings.base === 3 ? 'right' : 'left';
@@ -2147,7 +2147,7 @@ function fxDigits() {
     t.setAttribute('style', 'font:800 ' + nf.toFixed(3) + 'px var(--display);' + t.dataset.rest); t.querySelectorAll('tspan[dy]').forEach(x => x.setAttribute('dy', (+x.dataset.d0 * k).toFixed(2)));
   });
 }
-function fxObs() { const bd = document.getElementById('board'); if (!bd || bd.dataset.fxo) return; bd.dataset.fxo = '1'; let tm = 0; new MutationObserver(() => { clearTimeout(tm); tm = setTimeout(() => { try { fxDigits(); } catch (e) { /* ignore */ } }, 30); }).observe(bd, { childList: true, subtree: true }); }
+function fxObs() { const bd = document.getElementById('board'); if (!bd || bd.dataset.fxo) return; bd.dataset.fxo = '1'; let tm = 0; let busy = 0; new MutationObserver(() => { if (busy) return; busy = 1; try { fxDigits(); fxCenterPL(); fxNumGap(); fxPassBlur(); fxSnapLines(); } catch (e) { /* ignore */ } busy = 0; clearTimeout(tm); tm = setTimeout(() => { try { fxDigits(); } catch (e) { /* ignore */ } }, 30); }).observe(bd, { childList: true, subtree: true }); }
 let __fxft = 0, __fxftT = 0;
 function fxFelt() {
   const nw = performance.now(); if (nw - __fxft < 160) { if (!__fxftT) __fxftT = setTimeout(() => { __fxftT = 0; fxFelt(); }, 170); return; } __fxft = nw;
@@ -2158,7 +2158,7 @@ function fxFelt() {
   try { fxPassBlur(); } catch (e) { /* ignore */ }
   /* the felt is as tall as the free space above the input dock, so the table fits any screen and any viewer padding */
   const b = document.querySelector('#board'), f = b && b.closest('.felt'), dk = document.querySelector('.dock'); if (!f || !dk || !f.querySelector('.rowc')) return;
-  f.style.removeProperty('height'); const top = f.getBoundingClientRect().top, h = Math.round(dk.getBoundingClientRect().top - 2 - top);
+  f.style.removeProperty('height'); const top = f.getBoundingClientRect().top, h = Math.round(dk.getBoundingClientRect().top - (new DOMMatrix(getComputedStyle(dk).transform)).m42 - 2 - top);
   f.style.setProperty('height', Math.max(240, Math.min(h, 600)) + 'px', 'important');
 }
 function fxInit() { try { fxKeys(); } catch (e) { /* ignore */ } try { fxTex(); setInterval(() => { try { fxTex(); } catch (e) { /* ignore */ } }, 500); } catch (e) { /* ignore */ } try { fxPersp(); fxObs(); } catch (e) { /* ignore */ } [250, 900].forEach(ms => setTimeout(() => { try { fitBoard(); } catch (e) { /* ignore */ } }, ms)); try { fxOddsInit(); fxGesture(); } catch (e) { /* ignore */ } }
@@ -2319,7 +2319,7 @@ function fxSnapLines() {
     const nb = e.closest('.nbox'); if (!nb || !nb.offsetWidth) return;
     const sc = nb.getBoundingClientRect().width / nb.offsetWidth, t = Math.max(1, Math.round(3.33 * sc * dpr) - 0.5) / dpr;
     e.style.setProperty('height', '1px', 'important'); e.style.setProperty('margin-top', '0', 'important'); e.style.transformOrigin = '0 0'; e.style.transform = 'none';
-    const top = e.getBoundingClientRect().top, d = Math.round((top - t / 2) * dpr) / dpr - top;
+    const top = e.getBoundingClientRect().top, ex = e.classList.contains('hl2') ? 1.75 : 0, d = Math.round((top + ex - t / 2) * dpr) / dpr - top;
     e.style.transform = 'translateY(' + (d / sc + (-t / 2) / sc) + 'px) scaleY(' + (t / sc) + ')';
   });
 }
@@ -2920,7 +2920,7 @@ function fxKeys() {
   function fitInfo() {
     const dock = $('#dock'), info = $('#info'); if (!dock || !info) return;
     const was = dock.hidden; dock.hidden = false; info.style.height = ''; info.style.marginBottom = '';
-    const ir = info.getBoundingClientRect(), d = Math.round(dock.getBoundingClientRect().top - ir.top);
+    const ir = info.getBoundingClientRect(), d = Math.round(dock.getBoundingClientRect().top - (new DOMMatrix(getComputedStyle(dock).transform)).m42 - ir.top);
     dock.hidden = was; if (d !== 0) info.style.height = Math.max(120, Math.round(ir.height) - d) + 'px';
     if (was) { const r2 = info.getBoundingClientRect(), gap = Math.round(window.innerHeight - r2.bottom); if (gap > 0 && gap < 160) { info.style.height = Math.round(r2.height + gap) + 'px'; info.style.marginBottom = -gap + 'px'; } }
     if (typeof fitBoard === 'function') fitBoard();
@@ -2937,7 +2937,7 @@ function fxKeys() {
     kpOn = true; $('#dock').hidden = false;
     document.body.classList.add('kp-open');
     sizeDock(); renderDock();
-    { const dk = $('#dock'); dk.style.transition = 'none'; dk.style.transform = 'translateY(100%)'; void dk.offsetHeight; dk.style.transition = 'transform 0.34s cubic-bezier(.22,.8,.3,1)'; dk.style.transform = ''; setTimeout(() => { if (kpOn) dk.style.transition = ''; }, 360); }
+    if ($('#dock').dataset.uh === '1') { const dk = $('#dock'); delete dk.dataset.uh; dk.style.transition = 'none'; dk.style.transform = 'translateY(100%)'; void dk.offsetHeight; dk.style.transition = 'transform 0.34s cubic-bezier(.22,.8,.3,1)'; dk.style.transform = ''; setTimeout(() => { if (kpOn) dk.style.transition = ''; }, 360); }
     setTimeout(fitBoard, 30);
   }
   function hideKp() {
@@ -3043,7 +3043,7 @@ function fxKeys() {
       y0 = null; drag = false;
       if (!wasDrag) return;
       dock.style.transition = 'transform 0.32s cubic-bezier(.22,.8,.3,1)';
-      if (far) { dock.style.transform = 'translateY(100%)'; setTimeout(() => { hideKp(); dock.style.transition = ''; dock.style.transform = ''; }, 330); }
+      if (far) { dock.style.transform = 'translateY(100%)'; setTimeout(() => { hideKp(); dock.dataset.uh = '1'; dock.style.transition = ''; dock.style.transform = ''; }, 330); }
       else { dock.style.transform = ''; setTimeout(() => { dock.style.transition = ''; }, 340); }
     };
     dock.addEventListener('pointerup', end); dock.addEventListener('pointercancel', end);
