@@ -862,14 +862,14 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-
   </div>
 </div>
 
-<script type="application/json" id="appLog">{"ver": 55, "build": 83, "en": ["New Props difficulty: Floor, 1, 2, 3", "Props situations are picked differently and feel closer to a real game", "Keypad: you can choose a different keypad style", "“Check for updates” button in the settings", "Send feedback (an idea or a bug) straight from the app", "New look: full-screen table colour, taller answer row, updated keypad", "Shake to roll: press and hold the dice at the top to turn it on or off", "New look of the settings", "Quick settings next to the answer field (dice button)", "Fast mode: after a correct answer you go straight to the next situation", "World bet authentic: the World chip sits on the line between Any Seven and Horn High"], "fr": ["Nouvelle difficulté Props : Floor, 1, 2, 3", "Les situations Props sont choisies autrement et ressemblent plus à une vraie partie", "Clavier : vous pouvez choisir un autre style de clavier", "Bouton « Vérifier les mises à jour » dans les réglages", "Envoyez un commentaire (idée ou bug) directement depuis l’app", "Nouveau look : couleur de table plein écran, ligne de réponse plus haute, clavier mis à jour", "Secouer pour lancer : maintenez les dés en haut pour l’activer ou le désactiver", "Nouveau look des réglages", "Réglages rapides à côté du champ de réponse (bouton dé)", "Mode rapide : après une bonne réponse, vous passez directement à la situation suivante", "World bet authentique : la mise World est posée sur la ligne entre Any Seven et Horn High"]}</script>
+<script type="application/json" id="appLog">{"ver": 55, "build": 84, "en": ["New Props difficulty: Floor, 1, 2, 3", "Props situations are picked differently and feel closer to a real game", "Keypad: you can choose a different keypad style", "“Check for updates” button in the settings", "Send feedback (an idea or a bug) straight from the app", "New look: full-screen table colour, taller answer row, updated keypad", "Shake to roll: press and hold the dice at the top to turn it on or off", "New look of the settings", "Quick settings next to the answer field (dice button)", "Fast mode: after a correct answer you go straight to the next situation", "World bet authentic: the World chip sits on the line between Any Seven and Horn High"], "fr": ["Nouvelle difficulté Props : Floor, 1, 2, 3", "Les situations Props sont choisies autrement et ressemblent plus à une vraie partie", "Clavier : vous pouvez choisir un autre style de clavier", "Bouton « Vérifier les mises à jour » dans les réglages", "Envoyez un commentaire (idée ou bug) directement depuis l’app", "Nouveau look : couleur de table plein écran, ligne de réponse plus haute, clavier mis à jour", "Secouer pour lancer : maintenez les dés en haut pour l’activer ou le désactiver", "Nouveau look des réglages", "Réglages rapides à côté du champ de réponse (bouton dé)", "Mode rapide : après une bonne réponse, vous passez directement à la situation suivante", "World bet authentique : la mise World est posée sur la ligne entre Any Seven et Horn High"]}</script>
 <script>
 (function () {
   'use strict';
 
   /*LOGIC_START*/
   const TABLES = [5, 10, 15, 25, 100, 500, 1000], PTABLES = [15, 25, 50, 100, 200];
-  const MAXES = [5, 10, 15, 25, 100, 250, 500, 1000, 2500];
+  const MAXES = [5, 10, 15, 25, 50, 100, 250, 500, 1000, 2500];
   const AUTOMAX = { 1: 100, 2: 500, 3: 1000, 4: 2500, 5: 1000 };
   const PAUTOMAX = { 0: 200, 1: 25, 2: 100, 3: 200 }, PLV = { 0: 4, 1: 4, 2: 4, 3: 4 }, PM = [5, 10, 15, 25, 50, 100, 200, 500], PTABLE = { 0: 25, 1: 15, 2: 15, 3: 15 };
   const lvOfMax = v => (v <= 50 ? 1 : v <= 100 ? 2 : 3);
@@ -1341,7 +1341,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-
       hint: 'Hint', hint_hide: 'Hide hint', check: 'Check', next: 'Next',
       err_empty: 'Fill in every field with a number.',
       bk_exp: 'Export data', bk_imp: 'Import data', bk_ok: 'Data imported', bk_bad: 'This file is not a Crapless backup',
-      sw_flat: 'Swipe the flat bet chip first.', sw_odds: 'Keep the order: odds, then flat, player by player.', fld_todo: 'Pay the Field bet.', fld_first: 'Take the Field bet first.', ord_hint: 'Order hints', persp_view: 'Dealer view (tilt)',
+      sw_flat: 'Swipe the flat bet chip first.', sw_odds: 'Keep the order: odds, then flat, player by player.', fld_todo: 'Pay the Field bet.', fld_pay: 'Pay the Field bet first.', fld_p1: 'Pay the first player first.', fld_first: 'Take the Field bet first.', ord_hint: 'Order hints', persp_view: 'Dealer view (tilt)',
       r_ok: '✓ Correct', r_no: '✗ Not quite', r_time: 'Time is up', time_s: 'Time: {s} s',
       you: 'You', answer: 'Answer', calc_h: 'Breakdown',
       f_units: 'Units', f_bets: 'Bets', f_comm: 'Commission', f_total: 'Total due', f_change: 'Change',
@@ -1436,7 +1436,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-
       hint: 'Indice', hint_hide: 'Masquer l’indice', check: 'Vérifier', next: 'Suivant',
       err_empty: 'Remplissez chaque champ avec un nombre.',
       bk_exp: 'Exporter les données', bk_imp: 'Importer les données', bk_ok: 'Données importées', bk_bad: 'Ce fichier n’est pas une sauvegarde Crapless',
-      sw_flat: 'Faites d’abord glisser la mise plate.', sw_odds: 'Respectez l’ordre : cotes, puis mise plate, joueur par joueur.', fld_todo: 'Payez la mise Field.', fld_first: 'Ramassez d’abord la mise Field.', ord_hint: 'Aide sur l’ordre', persp_view: 'Vue du croupier (inclinée)',
+      sw_flat: 'Faites d’abord glisser la mise plate.', sw_odds: 'Respectez l’ordre : cotes, puis mise plate, joueur par joueur.', fld_todo: 'Payez la mise Field.', fld_pay: 'Payez d’abord la mise Field.', fld_p1: 'Payez d’abord le premier joueur.', fld_first: 'Ramassez d’abord la mise Field.', ord_hint: 'Aide sur l’ordre', persp_view: 'Vue du croupier (inclinée)',
       r_ok: '✓ Correct', r_no: '✗ Pas tout à fait', r_time: 'Temps écoulé', time_s: 'Temps : {s} s',
       you: 'Vous', answer: 'Réponse', calc_h: 'Détail',
       f_units: 'Units', f_bets: 'Mises', f_comm: 'Commission', f_total: 'Total à payer', f_change: 'Monnaie à rendre',
@@ -1520,7 +1520,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-
 
   const THEMES = ['auto', 'light', 'dark'], PALETTES = ['green', 'blue', 'burgundy', 'black'];
   const SWATCH = {"green": "#1E6B46", "blue": "#1F5E94", "burgundy": "#7A2234", "black": "#2B2C31"};
-  const DEF = { lang: 'en', trainer: 'layout', table: 15, nlevel: 0, tmax: 0, cus: { eq: 'pairs', vary: 'varied', pay: 'both', uneven: false }, level: 1, timer: 0, layoutMode: 'steps', payMode: 'default', players: 0, hl: 'off', anim: 'on', shake: 'off', bets: 4, betsMode: 'upto', plevel: 0, ptmax: 0, base: 2, theme: 'auto', palette: 'green', mode: 'free', kpskin: 'def', chip: 'suit', kpcol: '#e20000', wbauth: 'on', fast: 'off', cats: {} };
+  const DEF = { lang: 'en', trainer: 'layout', table: 15, nlevel: 0, tmax: 25, cus: { eq: 'pairs', vary: 'varied', pay: 'both', uneven: false }, level: 1, timer: 0, layoutMode: 'steps', payMode: 'default', players: 0, hl: 'off', anim: 'on', shake: 'off', bets: 4, betsMode: 'upto', plevel: 0, ptmax: 25, base: 2, theme: 'auto', palette: 'green', mode: 'free', kpskin: 'def', chip: 'suit', kpcol: '#e20000', wbauth: 'on', fast: 'off', cats: {} };
   Object.keys(KINDS).forEach(tr => KINDS[tr].forEach(k => { DEF.cats[k] = true; }));
   const savedS = lsGet('craps-trainer-v2-settings') || {};
   const settings = Object.assign({}, DEF, savedS, { cats: Object.assign({}, DEF.cats, savedS.cats || {}), cus: Object.assign({}, DEF.cus, savedS.cus || {}) });
@@ -1741,10 +1741,12 @@ let ov = ''; o += '<g transform="scale(1.035)">';     o += '<g transform="scale(
   /* one chip carrying the whole amount (Come flat), coloured by its biggest denomination */
   const one = (a, x, y, S, z) => { const d = DENOMS.find(v => a >= v) || a; return '<span class="nt" style="left:' + (mx(x) - S / 2).toFixed(1) + 'px;top:' + (y - S / 2).toFixed(1) + 'px;' + (z ? 'z-index:' + z + ';' : '') + '"><svg class="tower" width="' + S + '" height="' + S + '" viewBox="-26.5 -26.5 53 53" aria-hidden="true">' + chipBody(a, d) + '</svg></span>'; };
   const nt_old_unused = (a, x, y, S, z) => '<span class="nt" style="left:' + (mx(x) - S / 2).toFixed(1) + 'px;top:' + (y - S / 2).toFixed(1) + 'px;' + (z ? 'z-index:' + z + ';' : '') + '">' + towerSVG(a, S) + '</span>';
+  const GLYPH = { 3: [-392, 1205], 4: [-328, 1204], 5: [-392, 1190], 8: [-30, 1449] };
+  const lining = (n, w) => { const g = GLYPH[n]; if (!g) return w; const r = 1205 / (g[1] - g[0]); return '<span style="display:inline-block;transform-origin:50% .849em;transform:translateY(' + (r * g[0] / 2048).toFixed(4) + 'em) scale(' + ((1 + r) / 2).toFixed(3) + ',' + r.toFixed(3) + ');-webkit-text-stroke:.014em currentColor">' + w + '</span>'; };
   const bigNum = (n, x, y, k) => { k = k || 1;
     const w = n === 6 ? 'SIX' : n === 9 ? 'NINE' : String(n), diag = n === 6 || n === 9;
-    const fs = Math.round((n === 6 ? 60 : n === 9 ? 50 : n >= 10 ? 84 : 104) * (q.kind === 'pass' ? 1.3 : 1.35) * 0.9483 * k * (n >= 10 && q.kind !== 'pass' ? 1.07 : 1));
-    return '<span class="bignum" style="left:' + mx(x) + 'px;top:' + y + 'px;font-size:' + fs + 'px;transform:translate(-50%,-50%)' + (diag ? ' skewX(' + ((settings.base === 3 && q.kind === 'pass') ? 15 : -15) + 'deg)' : '') + ' rotate(' + (((settings.base === 3 && q.kind === 'pass') ? 45 - 23 : -45 + 23) * (diag ? 1 : 0) + 180) + 'deg)' + (q.kind === 'pass' ? '' : ' scaleY(1.07)') + '">' + w + '</span>';
+    const sq = q.kind !== 'pass', fs = Math.round((sq && diag ? 88 : n === 6 ? 60 : n === 9 ? 50 : n >= 10 ? 84 : 104) * (q.kind === 'pass' ? 1.3 : 1.35) * 0.9483 * k * (n >= 10 && q.kind !== 'pass' ? 1.07 : 1));
+    return '<span class="bignum" style="left:' + mx(x) + 'px;top:' + y + 'px;font-size:' + fs + 'px;transform:translate(-50%,-50%)' + (diag ? ' skewX(' + ((settings.base === 3 && q.kind === 'pass') ? 15 : -15) + 'deg)' : '') + ' rotate(' + (((settings.base === 3 && q.kind === 'pass') ? 45 - 23 : -45 + 23) * (diag ? 1 : 0) + 180) + 'deg)' + (q.kind === 'pass' ? '' : ' scaleY(1.07)') + (sq && diag ? ' scaleX(' + (n === 9 ? .66 : .74) + ')' : '') + '">' + (sq ? lining(n, w) : w) + '</span>';
   };
   const tickLine = (x1, y1, x2, y2) => '<path d="M' + x1 + ' ' + y1 + ' L' + x2 + ' ' + y2 + '"/>';
   function squareBoard() {
@@ -1999,8 +2001,9 @@ let fxTT = 0;
 function fxNote(k, pulse) {
   if (settings.ohint === 'off') return;
   let el = document.getElementById('fxtoast'); if (!el) { el = document.createElement('div'); el.id = 'fxtoast'; document.body.appendChild(el); }
-  const fe = document.getElementById('fields'), top = fe ? fe.getBoundingClientRect().top : window.innerHeight - 330;
-  el.textContent = t(k); el.style.top = Math.max(70, Math.round(top - 58)) + 'px'; el.classList.add('on');
+  const fr = settings.lang === 'fr', fld = /^fld/.test(k);
+  el.innerHTML = '<b>' + (fld ? (fr ? 'Mise Field' : 'Field bet') : (fr ? 'Ordre de paiement' : 'Payout order')) + '</b><span></span>'; el.lastChild.textContent = t(k);
+  void el.offsetWidth; el.classList.add('on');
   clearTimeout(fxTT); fxTT = setTimeout(() => el.classList.remove('on'), 2600);
   if (pulse) fxHint();
 }
@@ -2041,6 +2044,7 @@ function fxTrashPending() { return !!(q && q.fld && q.fld.bets.some(b => b.need 
 function fxHint() { const cs = [...document.querySelectorAll('.fchip')].filter(c => q.fld && q.fld.bets[+c.dataset.fi] && !q.fld.bets[+c.dataset.fi].done); cs.forEach(c => { c.classList.add('fxhint'); setTimeout(() => c.classList.remove('fxhint'), 1800); }); }
 function fxFieldSwipe(src, ux, uy) {
   const f = q.fld && q.fld.bets[+src.dataset.fi]; if (!f || f.done || f.need === 't' || f.got >= f.need) return;
+  if (q.kind === 'pass' && q.fields.length) { const p1 = q.fields[0].pl; if (q.fields.some(x => x.pl === p1 && !x.done && !x.skip)) { fxNote('fld_p1', false); return; } }
   const c0 = fxCenter(src), l = Math.hypot(ux, uy) || 1, w = c0.w;
   const cl = fxPlace(src, fxFree(c0.x + ux / l * w, c0.y + uy / l * w, w, null)); cl.classList.add('fghost');
   const gs = [...cl.querySelector('svg').children]; gs.slice(0, -1).forEach(g => g.remove());
@@ -2082,6 +2086,7 @@ function fxGesture() {
   const up = e => {
     if (!st || e.pointerId !== st.id) return; const s = st; st = null;
     const dx = e.clientX - s.x, dy = e.clientY - s.y, d = Math.hypot(dx, dy);
+    if (window.__pinch) { if (s.drag) { fxBin(false); s.n.style.translate = ''; s.n.style.scale = ''; } return; }
     if (s.drag) {
       const nb = s.n.closest('.nbox'), R = nb.getBoundingClientRect(), sc = R.width / nb.offsetWidth, by = (e.clientY - R.top) / sc, hit = fxBinHit(e.clientX, e.clientY);
       fxBin(false);
@@ -2161,7 +2166,7 @@ function fxFelt() {
   f.style.removeProperty('height'); const top = f.getBoundingClientRect().top, h = Math.round(dk.getBoundingClientRect().top - (new DOMMatrix(getComputedStyle(dk).transform)).m42 - 2 - top);
   f.style.setProperty('height', Math.max(240, Math.min(h, 600)) + 'px', 'important');
 }
-function fxInit() { try { fxKeys(); } catch (e) { /* ignore */ } try { fxTex(); setInterval(() => { try { fxTex(); } catch (e) { /* ignore */ } }, 500); } catch (e) { /* ignore */ } try { fxPersp(); fxObs(); } catch (e) { /* ignore */ } [250, 900].forEach(ms => setTimeout(() => { try { fitBoard(); } catch (e) { /* ignore */ } }, ms)); try { fxOddsInit(); fxGesture(); } catch (e) { /* ignore */ } }
+function fxInit() { try { fxPinch(); fxTip(); } catch (e) { /* ignore */ } try { fxKeys(); } catch (e) { /* ignore */ } try { fxTex(); setInterval(() => { try { fxTex(); } catch (e) { /* ignore */ } }, 500); } catch (e) { /* ignore */ } try { fxPersp(); fxObs(); } catch (e) { /* ignore */ } [250, 900].forEach(ms => setTimeout(() => { try { fitBoard(); } catch (e) { /* ignore */ } }, ms)); [350, 1000].forEach(ms => setTimeout(() => { try { fxEndFlush(); } catch (e) { /* ignore */ } }, ms)); try { fxOddsInit(); fxGesture(); } catch (e) { /* ignore */ } }
 function fxCpay() {
   /* BUY: after the payout is paid, the bet chips turn translucent yellow and pulse until the commission is paid */
   if (!q || q.trainer !== 'numbers') return;
@@ -2172,13 +2177,14 @@ function fxCpay() {
     el.querySelectorAll('.nt svg').forEach(sv => {
       if (!on) { sv.querySelectorAll('circle.cyel').forEach(c => c.remove()); sv.querySelectorAll('polygon[data-f0]').forEach(g => { g.setAttribute('fill', g.dataset.f0); delete g.dataset.f0; }); return; }
       if (sv.querySelector('circle.cyel')) return;
-      const mk = () => { const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); c.setAttribute('class', 'cyel'); c.setAttribute('r', '25.6'); c.setAttribute('fill', '#ffd21f'); return c; };
+      if (!sv.querySelector('linearGradient.fxbg')) { const ns = 'http://www.w3.org/2000/svg', lg = document.createElementNS(ns, 'linearGradient'); lg.setAttribute('class', 'fxbg'); lg.id = 'fxbuyg'; lg.setAttribute('x1', 0); lg.setAttribute('y1', 0); lg.setAttribute('x2', 0); lg.setAttribute('y2', 1); [['0', '#F4E37A'], ['1', '#DDBB3C']].forEach(a => { const st = document.createElementNS(ns, 'stop'); st.setAttribute('offset', a[0]); st.setAttribute('stop-color', a[1]); lg.appendChild(st); }); sv.insertBefore(lg, sv.firstChild); }
+      const mk = () => { const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); c.setAttribute('class', 'cyel'); c.setAttribute('r', '25.6'); c.setAttribute('fill', 'url(#fxbuyg)'); return c; };
       let rims = [...sv.querySelectorAll('circle')].filter(c => /^url\(/.test(c.getAttribute('fill') || '') && c.getAttribute('r') === '25.6');
       if (!rims.length) { const t = sv.querySelector('text.chd'); if (t) rims = [t]; }
       rims.forEach(r => { r.parentNode.insertBefore(mk(), r); });
       /* side edge of every chip: the darker disc under the face and the edge marks */
-      [...sv.querySelectorAll('circle')].filter(c => c.getAttribute('r') === '25.6' && c.hasAttribute('cy') && /^rgb\(/.test(c.getAttribute('fill') || '')).forEach(c => { const e = mk(); e.setAttribute('cy', c.getAttribute('cy')); e.setAttribute('fill', '#b8960a'); c.parentNode.insertBefore(e, c.nextSibling); });
-      sv.querySelectorAll('polygon[stroke="rgba(8,10,8,.55)"]').forEach(g => { g.dataset.f0 = g.getAttribute('fill'); g.setAttribute('fill', '#d9b410'); });
+      [...sv.querySelectorAll('circle')].filter(c => c.getAttribute('r') === '25.6' && c.hasAttribute('cy') && /^rgb\(/.test(c.getAttribute('fill') || '')).forEach(c => { const e = mk(); e.setAttribute('cy', c.getAttribute('cy')); e.setAttribute('fill', '#B59A31'); c.parentNode.insertBefore(e, c.nextSibling); });
+      sv.querySelectorAll('polygon[stroke="rgba(8,10,8,.55)"]').forEach(g => { g.dataset.f0 = g.getAttribute('fill'); g.setAttribute('fill', '#DDBB3C'); });
     });
   });
 }
@@ -2205,8 +2211,8 @@ function fxNumGap() {
 function fxCenterPL() {
   /* the top PASS LINE label sits exactly in the middle of the felt (centred on the FIELD word; the trailing letter-space of the rotated label is allowed for) */
   document.querySelectorAll('#board .plbig[style*="rotate(180deg)"]').forEach(el => {
-    const f = el.closest('.felt'), nb = el.closest('.nbox'); if (!f || !nb || !nb.offsetWidth) return;
-    const s = nb.getBoundingClientRect().width / nb.offsetWidth; if (!s) return;
+    const f = el.closest('.felt'), nb = el.closest('.nbox'); if (!f || !nb || !nb.offsetWidth || !nb.style.transform) return; /* centred only once the board has its scale: no visible jump */
+    const s = nb.getBoundingClientRect().width / nb.offsetWidth * (el.closest('.fcz') ? 1.3 : 1); if (!s) return;
     if (el.dataset.cdone && el.dataset.cdone === String(Math.round(f.getBoundingClientRect().width))) return;
     const fr = f.getBoundingClientRect(), r = el.getBoundingClientRect(), cur = parseFloat(el.dataset.mg || '0');
     const fb = f.querySelector('.fld b'), fbr = fb && fb.getBoundingClientRect(), want = (fbr && fbr.width ? (fbr.left + fbr.right) / 2 : fr.left + fr.width / 2) - 1.8, have = (r.left + r.right) / 2;
@@ -2226,7 +2232,7 @@ function fxDecoSq(NBW, X1, Y0, NC2, nt0) {
     const list = [], n = Math.min(edge ? 4 : 3, 1 + (Math.random() < 0.7 ? 1 : 0) + (Math.random() < 0.45 ? 1 : 0) + (edge && Math.random() < 0.25 ? 1 : 0)), gap = NC2 + (edge ? 4 : 8);
     const place = (lo, hi) => { const ps = []; for (let t = 0; t < 40 && ps.length < n; t++) { const v = rnd(lo, hi); if (ps.every(p => Math.abs(p - v) >= gap)) ps.push(v); } return ps; };
     if (!edge) place(14, NBW - 14).forEach(x => { const f = flatAmt(); list.push({ k: 'top', x: x, flat: f, odds: 0 }); });
-    else { const slots = ['b', 'm', 't'].sort(() => Math.random() - 0.5).slice(0, Math.min(3, 1 + (Math.random() < 0.7 ? 1 : 0) + (Math.random() < 0.5 ? 1 : 0))); slots.forEach(sl => { const f = flatAmt(); list.push({ k: 'side', sl: sl, flat: f, odds: Math.random() < 0.7 ? Math.min(mxv, R5(f * [1, 2, 3][Math.floor(Math.random() * 3)])) : 0 }); }); }
+    else { const slots = ['m', 't'].sort(() => Math.random() - 0.5).slice(0, Math.min(2, 1 + (Math.random() < 0.7 ? 1 : 0) + (Math.random() < 0.5 ? 1 : 0))); slots.forEach(sl => { const f = flatAmt(); list.push({ k: 'side', sl: sl, flat: f, odds: Math.random() < 0.7 ? Math.min(mxv, R5(f * [1, 2, 3][Math.floor(Math.random() * 3)])) : 0 }); }); }
     q.decoSq = list;
   }
   const mxf = x => (b3 ? NBW - x : x), topY = Y0 + 2.9 + K * ((135.832 - WB / 2) - 370.3), sideX = NBW / 2 + K * sg * (E + WB / 2);
@@ -2293,6 +2299,7 @@ function fxPassBlur() {
 }
 
 function fxTex() {
+  if (window.__pinch) return;
   /* velvet texture: a neutral grey noise layer blended into every felt, so palette colours stay as they are */
   try { fxCirHole(); } catch (e) { /* ignore */ }
   try { fxSnapLines(); } catch (e) { /* ignore */ }
@@ -2342,20 +2349,85 @@ function fxKeys() {
 function fxEndFlush() {
   /* pass row: on the end cell at the screen wall (12 on base 2, 2 on base 3) the outer border and the row lines touch the screen edge */
   const rc = document.querySelector('#board .rowc'); if (!rc || rc.dataset.ef || !q || q.kind !== 'pass') return;
-  const b3 = settings.base === 3; if (q.n !== (b3 ? 2 : 12)) return;
+  const b3 = settings.base === 3; if (q.n !== (b3 ? 2 : 12) && (q.comeout || [2, 3, 11, 12].indexOf(q.n) < 0)) return;
   const nb = rc.closest('.nbox'); if (!nb || !nb.offsetWidth) return; const sc = nb.getBoundingClientRect().width / nb.offsetWidth; if (!sc) return;
   const vls = [...rc.querySelectorAll('.vl')].map(e => [e, e.getBoundingClientRect()]); if (!vls.length) return;
   const end = vls.reduce((a, c) => ((b3 ? c[1].right > a[1].right : c[1].left < a[1].left) ? c : a));
   const W = document.documentElement.clientWidth, d = b3 ? W - end[1].right : -end[1].left;
-  if (Math.abs(d) > 30) return; if (Math.abs(d) < 0.05) { rc.dataset.ef = '1'; return; }
+  if (Math.abs(d) > 30) return;
   end[0].style.left = (parseFloat(end[0].style.left) + d / sc) + 'px';
   rc.querySelectorAll('.hl').forEach(h => { const l = parseFloat(h.style.left), w = parseFloat(h.style.width); if (b3) h.style.width = (w + (W - h.getBoundingClientRect().right) / sc) + 'px'; else { const dd = -h.getBoundingClientRect().left / sc; h.style.left = (l + dd) + 'px'; h.style.width = (w - dd) + 'px'; } });
   const top = nb.querySelector('svg.nlines path'); nb.querySelectorAll('.ef2').forEach(e => e.remove());
   if (top) { const tr = top.getBoundingClientRect(), nr = nb.getBoundingClientRect(), er = end[0].getBoundingClientRect(), sp = document.createElement('span'); sp.className = 'vl ef2';
-    sp.style.cssText = 'left:' + ((er.left - nr.left) / sc) + 'px;top:' + ((tr.top - nr.top) / sc) + 'px;height:' + ((er.bottom - tr.top) / sc) + 'px'; nb.appendChild(sp); }
+    sp.style.cssText = 'left:' + ((er.left - nr.left) / sc) + 'px;top:' + ((tr.top - nr.top) / sc) + 'px;height:' + ((er.top - tr.top) / sc + 45.5) + 'px'; nb.appendChild(sp); end[0].style.display = 'none'; }
   rc.dataset.ef = '1';
 }
 
+function fxPinch() {
+  /* two fingers zoom the layout only; it springs back when released and never gets smaller than normal */
+  const b = document.getElementById('board'); if (!b || b.dataset.pz) return; b.dataset.pz = '1';
+  let z = null, tm = 0;
+  const mid = t => ({ x: (t[0].clientX + t[1].clientX) / 2, y: (t[0].clientY + t[1].clientY) / 2, d: Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY) || 1 });
+  b.addEventListener('touchstart', e => {
+    if (e.touches.length !== 2) return; e.preventDefault(); clearTimeout(tm);
+    b.style.transition = 'none'; b.style.transform = 'none';
+    const r = b.getBoundingClientRect(), fe = document.getElementById('fields');
+    z = { m: mid(e.touches), r: r, end: fe ? fe.getBoundingClientRect().top : r.bottom }; window.__pinch = true;
+  }, { passive: false });
+  b.addEventListener('touchmove', e => {
+    if (!z || e.touches.length < 2) return; e.preventDefault();
+    const m = mid(e.touches), r = z.r, s = Math.max(1, Math.min(3, m.d / z.m.d));
+    const tx = s === 1 ? 0 : (m.x - r.left) - s * (z.m.x - r.left), ty = s === 1 ? 0 : (m.y - r.top) - s * (z.m.y - r.top);
+    b.style.transformOrigin = '0 0'; b.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + s + ')';
+    b.style.clipPath = 'inset(' + (-ty / s) + 'px ' + (r.width - (window.innerWidth - r.left - tx) / s) + 'px ' + (r.height - (z.end - r.top - ty) / s) + 'px ' + ((-r.left - tx) / s) + 'px)';
+  }, { passive: false });
+  const end = e => {
+    if (e.touches.length === 0 && window.__pinch && !z) { window.__pinch = false; return; }
+    if (!z || e.touches.length >= 2) return; z = null;
+    b.style.transition = 'transform .28s cubic-bezier(.2,.8,.2,1), clip-path .28s cubic-bezier(.2,.8,.2,1)'; b.style.transform = ''; b.style.clipPath = '';
+    const left = e.touches.length; tm = setTimeout(() => { b.style.transition = ''; if (!left) window.__pinch = false; }, 300);
+  };
+  b.addEventListener('touchend', end); b.addEventListener('touchcancel', end);
+}
+function fxTipText(n) {
+  /* short payout rule of the bet under the finger; never the answer itself */
+  const fr = settings.lang === 'fr';
+  if (n.classList.contains('fchip')) return ['Field', fr ? '3, 4, 9, 10, 11 paient 1:1. 2 et 12 paient double (2:1).' : '3, 4, 9, 10, 11 pay 1:1. 2 and 12 pay double (2:1).'];
+  const pl = n.closest('.pl'); if (!pl) return null; const p = q.players[+pl.getAttribute('data-pl')]; if (!p) return null;
+  const idx = [...pl.querySelectorAll(':scope > .nt:not(.ghost)')].indexOf(n), N = q.n;
+  const how = r => { const a = r[0], c = r[1]; if (c === 1) return fr ? 'mise × ' + a : 'bet × ' + a; if (c === 2) return fr ? 'moitié de la mise × ' + a : 'half the bet × ' + a; return fr ? 'mise ÷ ' + c + ' × ' + a : 'bet ÷ ' + c + ' × ' + a; };
+  const line = r => (fr ? 'Paie ' : 'Pays ') + r[0] + ':' + r[1] + ' = ' + how(r) + '.';
+  const flat = fr ? 'Paie 1:1 = le même montant que la mise.' : 'Pays 1:1 = same amount as the bet.';
+  if (q.kind === 'pass') return idx === 0 ? ['Pass Line', flat] : [(fr ? 'Cotes sur ' : 'Odds on ') + N, line(ODDS_R[N])];
+  if (p.type === 'come') return idx === 0 ? ['Come ' + N, flat] : [(fr ? 'Cotes Come ' : 'Come odds ') + N, line(ODDS_R[N])];
+  if (p.type === 'buy') return ['Buy ' + N, line(BUY_R[N]) + (fr ? ' Commission : 1 $ par tranche de 20 $.' : ' Commission: $1 per full $20.')];
+  return ['Place ' + N, line(PLACE_R[N])];
+}
+function fxTip() {
+  /* hold a bet: a small card above it explains the payout */
+  const b = document.getElementById('board'); if (!b || b.dataset.tip) return; b.dataset.tip = '1';
+  let tm = 0, x = 0, y = 0;
+  const hide = () => { clearTimeout(tm); const el = document.getElementById('fxtip'); if (el) el.classList.remove('on'); };
+  b.addEventListener('pointerdown', e => {
+    hide(); if (!q || q.trainer !== 'numbers' || !e.isPrimary) return;
+    const n = e.target.closest && e.target.closest('.nbox .nt'); if (!n || n.classList.contains('deco') || n.classList.contains('ghost')) return;
+    x = e.clientX; y = e.clientY;
+    tm = setTimeout(() => {
+      try {
+        if (window.__pinch || !n.isConnected) return; const tx = fxTipText(n); if (!tx) return;
+        let el = document.getElementById('fxtip'); if (!el) { el = document.createElement('div'); el.id = 'fxtip'; el.innerHTML = '<b></b><span></span>'; document.body.appendChild(el); }
+        el.firstChild.textContent = tx[0]; el.lastChild.textContent = tx[1];
+        const r = n.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight, cx = (r.left + r.right) / 2;
+        const left = Math.max(8, Math.min(window.innerWidth - w - 8, cx - w / 2)), above = r.top - h - 12 > 8;
+        el.style.left = left + 'px'; el.style.top = (above ? r.top - h - 12 : r.bottom + 12) + 'px';
+        el.style.setProperty('--ax', (cx - left) + 'px'); el.classList.toggle('below', !above); el.classList.add('on');
+      } catch (err) { /* ignore */ }
+    }, 380);
+  });
+  b.addEventListener('pointermove', e => { if (Math.hypot(e.clientX - x, e.clientY - y) > 10) hide(); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => document.addEventListener(n, hide));
+  b.addEventListener('contextmenu', e => e.preventDefault());
+}
 
   function numberBoard() {
     const pass = q.kind === 'pass', r = pass ? passBoard() : squareBoard();
@@ -2410,9 +2482,10 @@ function fxEndFlush() {
       const room = Math.max(0, top - b.getBoundingClientRect().top);
       fit.style.top = box.classList.contains('pass') ? '0px' : (-Math.min(13, room)) + 'px'; box.style.translate = tr0;
       if (!box.classList.contains('pass')) { /* square board: drop it down towards the input bar, chips never clipped */
-        fit.style.top = '0px'; let bot = box.getBoundingClientRect().top + (356 - ((q && q.__sqs) || 0) - 11.0 + 8) * sc; /* always keep room for a full bottom place row */ box.querySelectorAll('.pl .nt, .pl .buytag, .pl svg').forEach(el => { const r = el.getBoundingClientRect(); if (r.width && r.height && r.bottom > bot) bot = r.bottom; });
+        fit.style.top = '0px'; let bot = box.getBoundingClientRect().top + (356 - ((q && q.__sqs) || 0)) * sc; /* same height in every situation: room for a full bottom place row with BUY */ box.querySelectorAll('.pl .nt, .pl .buytag, .pl svg').forEach(el => { const r = el.getBoundingClientRect(); if (r.width && r.height && r.bottom > bot) bot = r.bottom; });
         const lim = document.querySelector('.fields').getBoundingClientRect().top - 2.3; if (isFinite(bot) && lim > bot) fit.style.top = (lim - bot) + 'px'; }
     }
+    try { fxCenterPL(); } catch (e) { /* ignore */ }
     if (p3) sepChips(box);
     if (!p3 && !box.classList.contains('pass') && q && q.__sqs === undefined) { /* square board: shorten the section until the top and bottom stacks are 3px apart */
       const gaps = [], col = {};
@@ -2831,6 +2904,7 @@ function fxEndFlush() {
   /* numbers: every payout is checked on its own before moving on */
   function numEnter() {
     if (q.answered) { if (!sheetId) newQuestion(); return; }
+    if (q.trainer === 'numbers' && q.kind !== 'pass' && q.fld && !q.fld.done) { fxNote(fxTrashPending() ? 'fld_first' : 'fld_pay', true); try { pressKey('clr'); } catch (x) { /* ignore */ } return; }
     if (q.trainer === 'numbers' && fxTrashPending()) { fxNote('fld_first', true); try { pressKey('clr'); } catch (x) { /* ignore */ } return; }
     const f = q.fields[kpIdx], row = document.querySelector('.f[data-id="' + f.id + '"]');
     const nextIdx = () => { for (let i = 0; i < q.fields.length; i++) if (!q.fields[i].skip && !q.fields[i].done) return i; return -1; };
@@ -3244,32 +3318,7 @@ function fxEndFlush() {
     if (fb) sh.addEventListener('click', e => { if (sh.classList.contains('peek') && !e.target.closest('button')) expandFb(sh); });
   });
   document.addEventListener('pointerdown', e => { if (q && !q.answered && e.target.closest('.kp button') && !e.target.closest('.k-en')) document.querySelectorAll('.f.no').forEach(r => r.classList.remove('no')); }, true);
-    (() => { /* hold-to-magnify loupe over the board */
-    const SZ = 120, ZOOM = 2, LIFT = 48, HOLD = 250; let timer = null, lp = null, src = null, down = null;
-    const move = (x, y) => {
-      if (!lp) return;
-      const r = src.getBoundingClientRect(), cx = x, cy = y - LIFT;
-      lp.style.left = Math.max(2, Math.min(innerWidth - SZ - 2, cx - SZ / 2)) + 'px';
-      lp.style.top = (cy - SZ / 2 < 2 ? y + 48 - SZ / 2 : cy - SZ / 2) + 'px';
-      const ox = parseFloat(lp.style.left) + SZ / 2, oy = parseFloat(lp.style.top) + SZ / 2; /* loupe centre on screen */
-      const c = lp.firstChild; c.style.left = (SZ / 2 + (r.left - x) * ZOOM) + 'px'; c.style.top = (SZ / 2 + (r.top - y) * ZOOM) + 'px';
-      if (ox === undefined || oy === undefined) return;
-    };
-    const stop = () => { clearTimeout(timer); timer = null; if (lp) { lp.remove(); lp = null; } down = null; };
-    const b = $('#board');
-    b.addEventListener('pointerdown', e => {
-      src = b.querySelector('.nfit'); if (!src) return; down = { x: e.clientX, y: e.clientY };
-      timer = setTimeout(() => {
-        const r = src.getBoundingClientRect(), c = src.cloneNode(true);
-        c.querySelectorAll('[id]').forEach(n => n.removeAttribute('id')); c.removeAttribute('id');
-        c.classList.add('lp'); c.style.width = r.width + 'px'; c.style.height = r.height + 'px'; c.style.margin = '0'; c.style.transform = 'scale(' + ZOOM + ')';
-        lp = document.createElement('div'); lp.id = 'loupe'; const fe = b.closest('.felt') || b; lp.style.background = getComputedStyle(fe).backgroundImage !== 'none' ? getComputedStyle(fe).backgroundImage : getComputedStyle(fe).backgroundColor; lp.style.backgroundColor = getComputedStyle(fe).backgroundColor; lp.appendChild(c); document.body.appendChild(lp); move(down.x, down.y);
-      }, HOLD);
-    });
-    b.addEventListener('pointermove', e => { if (lp) move(e.clientX, e.clientY); else if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 10) { clearTimeout(timer); } });
-    ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => b.addEventListener(n, stop));
-  })();
-  /* no zoom, no long-press selection */
+    /* no zoom, no long-press selection */
   ['gesturestart','gesturechange','gestureend'].forEach(n => document.addEventListener(n, e => e.preventDefault()));
   document.addEventListener('dblclick', e => e.preventDefault());
   document.addEventListener('selectstart', e => { if (!/^(INPUT|TEXTAREA)$/.test(e.target.nodeName)) e.preventDefault(); });
@@ -3620,9 +3669,10 @@ function fxEndFlush() {
     const lvOpts = [1, 2, 3, 4].concat(tr === 'layout' ? [5] : []).map(v => [v, String(v)]);
     let h = '';
     if (tr === 'props') h += grpHTML(t('set_bets'), segHTML('bets', [1, 2, 3, 4, 5, 6, 10, 15, 25].map(v => [v, String(v)])) + segHTML('betsMode', [['upto', t('bets_upto')], ['exact', t('bets_exact')]]));
-    h += tr === 'props' ? grpHTML(t('set_level') + (settings.ptmax ? '<em>' + t('max_custom') + '</em>' : ''), segHTML('plevel', PLOPTS())) : tr === 'numbers' ? grpHTML(t('set_level') + (settings.tmax ? '<em>' + t('max_custom') + '</em>' : ''), segHTML('nlevel', NLOPTS())) : grpHTML(t('set_level'), segHTML('level', lvOpts));
     if (tr === 'numbers') h += grpHTML(t('set_players'), segHTML('players', [[0, t('pl_random')]].concat([1, 2, 3, 4, 5, 6, 7, 8].map(v => [v, String(v)]))));
+    h += tr === 'props' ? grpHTML(t('set_level') + (settings.ptmax ? '<em>' + t('max_custom') + '</em>' : ''), segHTML('plevel', PLOPTS())) : tr === 'numbers' ? grpHTML(t('set_level') + (settings.tmax ? '<em>' + t('max_custom') + '</em>' : ''), segHTML('nlevel', NLOPTS())) : grpHTML(t('set_level'), segHTML('level', lvOpts));
     if (tr === 'numbers') h += grpHTML(t('set_pairs'), '<div class="seg pairs" role="group">' + [2, 3, 4, 5, 6].map(v => '<button type="button" data-pair="' + v + '" aria-pressed="' + (settings.pairs.indexOf(v) >= 0) + '">' + v + '&amp;' + (14 - v) + '</button>').join('') + '</div>');
+    if (tr === 'numbers') h += maxGrp('S') + tableGrp();
     if (tr === 'props') h += maxGrp('S') + tableGrp() + kindsGrp('props');
     if (tr === 'numbers') h += grpHTML(t('set_kinds'), '<div class="chips">' + KINDS[tr].map(k => '<button type="button" class="tog" data-cat="' + k + '" aria-pressed="' + !!settings.cats[k] + '">' + kindName(k) + '</button>').join('') + '</div>');
     box.innerHTML = h;
@@ -3890,7 +3940,22 @@ html body #kpGrab.grab,html body .dock .grab{background:rgba(255,255,255,.8)!imp
 <style id="binfx">.fxbin{transition:opacity .2s ease!important;--p:0}.fxbin.on{opacity:calc(.8 + var(--p) * .2)}#board .nbox .ffo{opacity:0!important;scale:.5!important;transition:opacity .3s ease,scale .3s ease!important}</style>
 <style id="bincut">.fxbin{clip-path:polygon(22px 0,calc(100% - 22px) 0,100% 100%,0 100%)}</style>
 <style id="vivid">html:root:not([data-palette]){--felt:#0F5A33!important;--felt-deep:#0A4125!important}html:root[data-palette="burgundy"]{--felt:#68152B!important;--felt-deep:#470C1A!important}html:root[data-palette="black"]{--felt:#1F2024!important;--felt-deep:#121316!important}</style>
-<style id="qrowfix">.felt .qrow{min-height:74px;box-sizing:border-box}</style><style id="p46np">.nbox .pl.gone,.nbox .nt.gone{visibility:hidden!important;opacity:0!important;transition:none!important}.nbox .pl.done{opacity:1!important}</style>
+<style id="qrowfix">.felt .qrow{min-height:74px;box-sizing:border-box}</style><style id="ios">
+html body #fxtoast{top:calc(env(safe-area-inset-top,0px) + 10px)!important;width:min(92vw,420px);max-width:92vw;box-sizing:border-box;padding:11px 16px 12px;border-radius:20px;background:color-mix(in srgb,var(--surface) 86%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);color:var(--ink);border:1px solid color-mix(in srgb,var(--ink) 14%,transparent);box-shadow:0 10px 30px rgba(0,0,0,.35);text-align:left;font:500 15px/1.3 -apple-system,system-ui,sans-serif;z-index:300;translate:0 -130%;transition:translate .34s cubic-bezier(.2,.8,.2,1),opacity .25s}
+html body #fxtoast.on{translate:0 0}
+#fxtoast b,#fxtip b{display:block;font-weight:700;font-size:13px;opacity:.6;margin-bottom:2px;letter-spacing:.01em}
+#fxtip{position:fixed;z-index:290;width:max-content;max-width:min(78vw,300px);box-sizing:border-box;padding:10px 14px 11px;border-radius:18px;background:var(--surface);color:var(--ink);border:1px solid color-mix(in srgb,var(--ink) 14%,transparent);box-shadow:0 10px 30px rgba(0,0,0,.4);font:600 15px/1.35 -apple-system,system-ui,sans-serif;pointer-events:none;opacity:0;scale:.86;transform-origin:var(--ax,50%) 100%;visibility:hidden;transition:opacity .18s ease,scale .22s cubic-bezier(.2,.9,.25,1.25),visibility 0s .22s}
+#fxtip.below{transform-origin:var(--ax,50%) 0}
+#fxtip.on{opacity:1;scale:1;visibility:visible;transition:opacity .18s ease,scale .22s cubic-bezier(.2,.9,.25,1.25)}
+#fxtip::after{content:"";position:absolute;left:calc(var(--ax,50%) - 7px);bottom:-7px;width:12px;height:12px;background:inherit;border-right:1px solid color-mix(in srgb,var(--ink) 14%,transparent);border-bottom:1px solid color-mix(in srgb,var(--ink) 14%,transparent);transform:rotate(45deg)}
+#fxtip.below::after{bottom:auto;top:-7px;transform:rotate(225deg)}
+#board,#board *{-webkit-touch-callout:none}
+#board{touch-action:none}
+html body #board .nbox:not(.pass) .tx.fld b{font-size:41px!important}
+html body:has(#board .nbox:not(.pb3)) .qrow{height:74px!important;min-height:74px!important;box-sizing:border-box}
+.qrow .qbtns #basetog{grid-column:2!important;grid-row:2!important}
+</style>
+<style id="p46np">.nbox .pl.gone,.nbox .nt.gone{visibility:hidden!important;opacity:0!important;transition:none!important}.nbox .pl.done{opacity:1!important}</style>
 <style id="p46sh">body:has(#sheetFb:not([hidden])) #fields,body:has(#sheetFb:not([hidden])) #itabs{visibility:hidden!important}</style>
 <style id="p46up">
 #updBar{position:static!important;left:auto!important;right:auto!important;top:auto!important;z-index:auto;align-self:flex-start;width:max-content;max-width:100%;margin-top:-8px;background:transparent!important;border:2px solid var(--line)!important;border-radius:10px!important;padding:12px 14px!important;box-shadow:none!important;display:flex!important;flex-direction:column;gap:10px}
