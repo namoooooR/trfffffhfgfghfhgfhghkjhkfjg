@@ -862,7 +862,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-
   </div>
 </div>
 
-<script type="application/json" id="appLog">{"ver": 55, "build": 82, "en": ["New Props difficulty: Floor, 1, 2, 3", "Props situations are picked differently and feel closer to a real game", "Keypad: you can choose a different keypad style", "“Check for updates” button in the settings", "Send feedback (an idea or a bug) straight from the app", "New look: full-screen table colour, taller answer row, updated keypad", "Shake to roll: press and hold the dice at the top to turn it on or off", "New look of the settings", "Quick settings next to the answer field (dice button)", "Fast mode: after a correct answer you go straight to the next situation", "World bet authentic: the World chip sits on the line between Any Seven and Horn High"], "fr": ["Nouvelle difficulté Props : Floor, 1, 2, 3", "Les situations Props sont choisies autrement et ressemblent plus à une vraie partie", "Clavier : vous pouvez choisir un autre style de clavier", "Bouton « Vérifier les mises à jour » dans les réglages", "Envoyez un commentaire (idée ou bug) directement depuis l’app", "Nouveau look : couleur de table plein écran, ligne de réponse plus haute, clavier mis à jour", "Secouer pour lancer : maintenez les dés en haut pour l’activer ou le désactiver", "Nouveau look des réglages", "Réglages rapides à côté du champ de réponse (bouton dé)", "Mode rapide : après une bonne réponse, vous passez directement à la situation suivante", "World bet authentique : la mise World est posée sur la ligne entre Any Seven et Horn High"]}</script>
+<script type="application/json" id="appLog">{"ver": 55, "build": 83, "en": ["New Props difficulty: Floor, 1, 2, 3", "Props situations are picked differently and feel closer to a real game", "Keypad: you can choose a different keypad style", "“Check for updates” button in the settings", "Send feedback (an idea or a bug) straight from the app", "New look: full-screen table colour, taller answer row, updated keypad", "Shake to roll: press and hold the dice at the top to turn it on or off", "New look of the settings", "Quick settings next to the answer field (dice button)", "Fast mode: after a correct answer you go straight to the next situation", "World bet authentic: the World chip sits on the line between Any Seven and Horn High"], "fr": ["Nouvelle difficulté Props : Floor, 1, 2, 3", "Les situations Props sont choisies autrement et ressemblent plus à une vraie partie", "Clavier : vous pouvez choisir un autre style de clavier", "Bouton « Vérifier les mises à jour » dans les réglages", "Envoyez un commentaire (idée ou bug) directement depuis l’app", "Nouveau look : couleur de table plein écran, ligne de réponse plus haute, clavier mis à jour", "Secouer pour lancer : maintenez les dés en haut pour l’activer ou le désactiver", "Nouveau look des réglages", "Réglages rapides à côté du champ de réponse (bouton dé)", "Mode rapide : après une bonne réponse, vous passez directement à la situation suivante", "World bet authentique : la mise World est posée sur la ligne entre Any Seven et Horn High"]}</script>
 <script>
 (function () {
   'use strict';
@@ -2175,7 +2175,7 @@ function fxCpay() {
       const mk = () => { const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); c.setAttribute('class', 'cyel'); c.setAttribute('r', '25.6'); c.setAttribute('fill', '#ffd21f'); return c; };
       let rims = [...sv.querySelectorAll('circle')].filter(c => /^url\(/.test(c.getAttribute('fill') || '') && c.getAttribute('r') === '25.6');
       if (!rims.length) { const t = sv.querySelector('text.chd'); if (t) rims = [t]; }
-      rims.forEach(r => { r.parentNode.insertBefore(mk(), r); if (r.tagName === 'circle') { const g = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); g.setAttribute('class', 'cyel cyr'); g.setAttribute('r', '24.3'); g.setAttribute('fill', 'none'); g.setAttribute('stroke', '#F8E985'); g.setAttribute('stroke-width', '1.94'); r.parentNode.insertBefore(g, r.nextSibling); } });
+      rims.forEach(r => { r.parentNode.insertBefore(mk(), r); });
       /* side edge of every chip: the darker disc under the face and the edge marks */
       [...sv.querySelectorAll('circle')].filter(c => c.getAttribute('r') === '25.6' && c.hasAttribute('cy') && /^rgb\(/.test(c.getAttribute('fill') || '')).forEach(c => { const e = mk(); e.setAttribute('cy', c.getAttribute('cy')); e.setAttribute('fill', '#b8960a'); c.parentNode.insertBefore(e, c.nextSibling); });
       sv.querySelectorAll('polygon[stroke="rgba(8,10,8,.55)"]').forEach(g => { g.dataset.f0 = g.getAttribute('fill'); g.setAttribute('fill', '#d9b410'); });
@@ -2355,6 +2355,7 @@ function fxEndFlush() {
     sp.style.cssText = 'left:' + ((er.left - nr.left) / sc) + 'px;top:' + ((tr.top - nr.top) / sc) + 'px;height:' + ((er.bottom - tr.top) / sc) + 'px'; nb.appendChild(sp); }
   rc.dataset.ef = '1';
 }
+
 
   function numberBoard() {
     const pass = q.kind === 'pass', r = pass ? passBoard() : squareBoard();
