@@ -759,7 +759,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-
         </div>
         <div class="qbtns">
           <button type="button" class="rbtn" id="hintbtn"></button>
-          <span class="btog" id="basetog" role="group" hidden><button type="button" data-base="3" aria-pressed="false">Base 3</button><button type="button" data-base="2" aria-pressed="true">Base 2</button></span><span class="btog" id="dtog" role="group" hidden><button type="button" data-d="2" aria-pressed="true">2D</button><button type="button" data-d="3" aria-pressed="false">3D</button></span>
+          <span class="btog" id="basetog" role="group" hidden><button type="button" data-base="2" aria-pressed="true">Base 3</button><button type="button" data-base="3" aria-pressed="false">Base 2</button></span><span class="btog" id="dtog" role="group" hidden><button type="button" data-d="2" aria-pressed="true">2D</button><button type="button" data-d="3" aria-pressed="false">3D</button></span>
         </div>
         <div hidden><button type="button" id="qbtn">?</button><button type="button" id="skipbtn"></button></div>
       </div>
@@ -874,7 +874,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-
   </div>
 </div>
 
-<script type="application/json" id="appLog">{"ver": 55, "build": 87, "en": ["New Props difficulty: Floor, 1, 2, 3", "Props situations are picked differently and feel closer to a real game", "Keypad: you can choose a different keypad style", "“Check for updates” button in the settings", "Send feedback (an idea or a bug) straight from the app", "New look: full-screen table colour, taller answer row, updated keypad", "Shake to roll: press and hold the dice at the top to turn it on or off", "New look of the settings", "Quick settings next to the answer field (dice button)", "Fast mode: after a correct answer you go straight to the next situation", "World bet authentic: the World chip sits on the line between Any Seven and Horn High"], "fr": ["Nouvelle difficulté Props : Floor, 1, 2, 3", "Les situations Props sont choisies autrement et ressemblent plus à une vraie partie", "Clavier : vous pouvez choisir un autre style de clavier", "Bouton « Vérifier les mises à jour » dans les réglages", "Envoyez un commentaire (idée ou bug) directement depuis l’app", "Nouveau look : couleur de table plein écran, ligne de réponse plus haute, clavier mis à jour", "Secouer pour lancer : maintenez les dés en haut pour l’activer ou le désactiver", "Nouveau look des réglages", "Réglages rapides à côté du champ de réponse (bouton dé)", "Mode rapide : après une bonne réponse, vous passez directement à la situation suivante", "World bet authentique : la mise World est posée sur la ligne entre Any Seven et Horn High"]}</script>
+<script type="application/json" id="appLog">{"ver": 55, "build": 88, "en": ["New Props difficulty: Floor, 1, 2, 3", "Props situations are picked differently and feel closer to a real game", "Keypad: you can choose a different keypad style", "“Check for updates” button in the settings", "Send feedback (an idea or a bug) straight from the app", "New look: full-screen table colour, taller answer row, updated keypad", "Shake to roll: press and hold the dice at the top to turn it on or off", "New look of the settings", "Quick settings next to the answer field (dice button)", "Fast mode: after a correct answer you go straight to the next situation", "World bet authentic: the World chip sits on the line between Any Seven and Horn High"], "fr": ["Nouvelle difficulté Props : Floor, 1, 2, 3", "Les situations Props sont choisies autrement et ressemblent plus à une vraie partie", "Clavier : vous pouvez choisir un autre style de clavier", "Bouton « Vérifier les mises à jour » dans les réglages", "Envoyez un commentaire (idée ou bug) directement depuis l’app", "Nouveau look : couleur de table plein écran, ligne de réponse plus haute, clavier mis à jour", "Secouer pour lancer : maintenez les dés en haut pour l’activer ou le désactiver", "Nouveau look des réglages", "Réglages rapides à côté du champ de réponse (bouton dé)", "Mode rapide : après une bonne réponse, vous passez directement à la situation suivante", "World bet authentique : la mise World est posée sur la ligne entre Any Seven et Horn High"]}</script>
 <script>
 (function () {
   'use strict';
@@ -1062,13 +1062,15 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-
   const fN = list => { const pr = settings.pairs || []; const f = list.filter(x => !pr.length || pr.indexOf(Math.min(x, 14 - x)) >= 0); return f.length ? f : list; };
   function genNumbers(kinds, T, lv, payMode, np) {
     np = np === 0 ? 1 + Math.floor(Math.random() * 8) : Math.max(1, Math.min(8, Math.floor(np) || 1));
-    let kind = pick(kinds);
+    let kind = pick(kinds), force7 = '';
+    { const pr = settings.pairs || [], only7 = pr.length === 1 && pr[0] === 7;
+      if (pr.indexOf(7) >= 0 && (only7 || (kinds.indexOf('pass') >= 0 && Math.random() < 1 / pr.length))) { kind = 'pass'; force7 = Math.random() < 0.5 ? 'out' : 'come'; } }
     if (kind === 'pass') np = Math.min(np, 7); /* the pass line board holds at most 7 players */
     const slots = shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8].slice(0, kind === 'pass' ? 7 : 8)).slice(0, np);
     let n, players = [], comeout = false;
     const flr = () => { if (settings.nlevel === 0) { const r1 = Math.random(); let m1 = r1 < 0.25 ? 100 : r1 < 0.65 ? 500 : 1000; if (settings.tmax) m1 = Math.min(m1, settings.tmax); setMax(Math.max(T, m1)); lv = pick([1, 2, 3, 3]); } };
     if (kind === 'pass') {
-      comeout = Math.random() < 0.05; if (comeout) { np = Math.min(np, 3); slots.length = Math.min(slots.length, np); }
+      comeout = force7 ? force7 === 'come' : Math.random() < 0.05; if (comeout) { np = Math.min(np, 3); slots.length = Math.min(slots.length, np); }
       n = comeout ? 7 : pick(fN(ALLN));
       slots.sort((x, y) => x - y).forEach(pos => {
         flr();
@@ -1119,7 +1121,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-
       else if (p.type === 'pass' && payMode === 'default') { add('total', p.total); fields[fields.length - 1].alt = p.oddsWin; add('flat', p.flat); fields[fields.length - 1].skip = true; }
       else add('total', p.total);
     });
-    return { trainer: 'numbers', kind: kind, statKey: kind, n: n, np: players.length, comeout: comeout, ratio: ODDS_R[n], players: players, d: anyDice(n), fields: fields };
+    return { trainer: 'numbers', force7: force7, kind: kind, statKey: kind, n: n, np: players.length, comeout: comeout, ratio: ODDS_R[n], players: players, d: anyDice(n), fields: fields };
   }
 
   /* props */
@@ -1965,7 +1967,8 @@ function fxFree(x, y, w, skip) {
 function fxPlace(src, c) { /* clone src so that its bottom chip centre is at screen point c */
   const R = src.getBoundingClientRect(), sc = R.width / src.offsetWidth, c0 = fxCenter(src);
   src.style.left = src.style.left; const cl = src.cloneNode(true); cl.removeAttribute('id'); cl.classList.remove('fchip'); cl.classList.add('ghost'); cl.dataset.k = 'copy'; cl.style.translate = ''; cl.style.transition = 'none';
-  cl.style.left = (parseFloat(src.style.left) + (c[0] - c0.x) / sc) + 'px'; cl.style.top = (parseFloat(src.style.top) + (c[1] - c0.y) / sc) + 'px'; cl.style.opacity = '1';
+  let dx = (c[0] - c0.x) / sc, dy = (c[1] - c0.y) / sc; const pl = fxPlane(); if (pl) { const a = pl(c[0], c[1]), o = pl(c0.x, c0.y); dx = a[0] - o[0]; dy = a[1] - o[1]; }
+  cl.style.left = (parseFloat(src.style.left) + dx) + 'px'; cl.style.top = (parseFloat(src.style.top) + dy) + 'px'; cl.style.opacity = '1';
   return cl;
 }
 function fxFlatSwipe(n, ux, uy, i) {
@@ -2016,6 +2019,7 @@ let fxTT = 0;
 function fxBand(el) {
   /* the banner covers the top interface: from the top of the screen down to the end of the roll panel */
   const r = document.querySelector('#board .qrow') || document.querySelector('.qrow');
+  const mc = document.querySelector('meta[name="theme-color"]'); if (mc) el.style.setProperty('--sb', mc.getAttribute('content'));
   el.style.setProperty('--bh', Math.max(150, r ? r.getBoundingClientRect().bottom + 18 : 200) + 'px');
 }
 function fxNote(k, pulse) {
@@ -2023,6 +2027,7 @@ function fxNote(k, pulse) {
   let el = document.getElementById('fxtoast'); if (!el) { el = document.createElement('div'); el.id = 'fxtoast'; document.body.appendChild(el); }
   const fr = settings.lang === 'fr', fld = /^fld/.test(k);
   el.innerHTML = '<b>' + (fld ? (fr ? 'Mise Field' : 'Field bet') : /^sev/.test(k) ? 'Seven out' : (fr ? 'Ordre de paiement' : 'Payout order')) + '</b><span></span>'; el.lastChild.textContent = t(k);
+  el.classList.toggle('sev', /^sev/.test(k));
   fxBand(el); void el.offsetWidth; el.classList.add('on');
   clearTimeout(fxTT); fxTT = setTimeout(() => el.classList.remove('on'), 2600);
   if (pulse) fxHint();
@@ -2086,7 +2091,7 @@ function fxGesture() {
   let st = null;
   board.addEventListener('pointerdown', e => {
     if (!q || q.answered || q.trainer !== 'numbers') return;
-    const n = e.target.closest && e.target.closest('.nbox .nt');
+    const n = fxHitChip(e);
     if (q.sev && !q.sev.line && !n && e.isPrimary && fxSevBand(e.clientX, e.clientY)) { fxSevScoop(e, 'line'); e.preventDefault(); return; }
     if (!n) return;
     if (q.sev && fxSevDown(e, n)) return;
@@ -2102,7 +2107,7 @@ function fxGesture() {
   });
   board.addEventListener('pointermove', e => {
     if (!st || e.pointerId !== st.id) return;
-    if (st.drag) { const R = st.n.closest('.nbox').getBoundingClientRect(), sc = R.width / st.n.closest('.nbox').offsetWidth; st.n.style.translate = ((e.clientX - st.x) / sc) + 'px ' + ((e.clientY - st.y) / sc) + 'px';
+    if (st.drag) { const R = st.n.closest('.nbox').getBoundingClientRect(), sc = R.width / st.n.closest('.nbox').offsetWidth; const pl_ = fxPlane(); let ddx = (e.clientX - st.x) / sc, ddy = (e.clientY - st.y) / sc; if (pl_) { const a = pl_(e.clientX, e.clientY), o = pl_(st.x, st.y); ddx = a[0] - o[0]; ddy = a[1] - o[1]; } st.n.style.translate = ddx + 'px ' + ddy + 'px';
       const bn = window.__bin; if (bn) { const dist = (bn.top + 12) - e.clientY, inX = e.clientX >= bn.x0 - 30 && e.clientX <= bn.x1 + 30, p = inX ? Math.max(0, Math.min(1, (80 - dist) / 80)) : 0, el = document.querySelector('.fxbin'); if (el) el.style.setProperty('--p', p.toFixed(3)); st.n.style.scale = (1 - 0.07 * p).toFixed(3); } }
     e.preventDefault();
   });
@@ -2125,9 +2130,9 @@ function fxGesture() {
 }
 function fxPersp() {
   /* tilted dealer view; pass-line questions stay flat until answered because chip swipes need flat geometry */
-  const flatNow = !!(q && q.kind === 'pass' && !q.answered), on = settings.persp === 'on';
-  document.body.classList.toggle('fxpersp', on && !flatNow);
-  if (on && !flatNow) fx3d();
+  const on = settings.persp === 'on';
+  document.body.classList.toggle('fxpersp', on);
+  if (on) { try { fxDigits(); } catch (e) { /* ignore */ } fx3d(); }
   const dt = document.getElementById('dtog');
   if (dt) { dt.hidden = !q || q.trainer !== 'numbers'; dt.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.d === '3') === on))); if (!dt.dataset.w) { dt.dataset.w = '1'; dt.addEventListener('click', e => { const b = e.target.closest('button[data-d]'); if (!b) return; settings.persp = b.dataset.d === '3' ? 'on' : 'off'; saveSettings(); fxPersp(); }); } }
   if (!window.__fxPT) window.__fxPT = setInterval(() => { try { fxPersp(); } catch (e) { /* ignore */ } }, 250);
@@ -2136,11 +2141,11 @@ function fxPersp() {
 function fx3d() {
   /* dealer view: every chip tower gets real thickness (discs stacked along Z); the flat SVG stays in the DOM, hidden.
      A tower is split into stacks wherever chips jump apart (bet chip + payout stack); the 2D lean of each stack is kept in the table plane */
-  const TH = 4.3, NS = 3, STEP = 2.126, pt = g => { const m = /translate\(([-\d.]+) ([-\d.]+)\)/.exec(g.getAttribute('transform') || ''); return m ? [+m[1], +m[2]] : [26.55, 26.55]; };
+  const TH = 5.375, NS = 3, STEP = 2.126, pt = g => { const m = /translate\(([-\d.]+) ([-\d.]+)\)/.exec(g.getAttribute('transform') || ''); return m ? [+m[1], +m[2]] : [26.55, 26.55]; };
   document.querySelectorAll('#board .nt').forEach(el => {
     if (el.dataset.d3 === '1') return;
     const sv = el.querySelector(':scope > svg.tower'); if (!sv) return;
-    const gs = [...sv.querySelectorAll(':scope > g')]; if (!gs.length) return;
+    const gs = [...sv.querySelectorAll(':scope > g')].filter(g => g.querySelectorAll('circle').length > 1); if (!gs.length) return;
     el.dataset.d3 = '1';
     const vb = (sv.getAttribute('viewBox') || '0 0 53.1 53.1').split(' ').map(Number), W = vb[2], H = vb[3];
     const box = document.createElement('div'); box.className = 't3d'; box.style.cssText = 'position:absolute;left:0;top:0;width:' + W + 'px;height:' + H + 'px;transform-style:preserve-3d;pointer-events:none';
@@ -2169,7 +2174,9 @@ function fxDigits() {
   if (!q || q.trainer !== 'numbers') return; const sq = q.kind !== 'pass';
   document.querySelectorAll('#board .nt:not(.deco) svg').forEach(sv => {
     const t = sv.querySelector('text'); if (!t || !sv.viewBox || !sv.viewBox.baseVal.width) return;
-    const sc = sv.getBoundingClientRect().width / sv.viewBox.baseVal.width; if (!sc) return;
+    let sc = sv.getBoundingClientRect().width / sv.viewBox.baseVal.width;
+    if (document.body.classList.contains('fxpersp')) { const nb = sv.closest('.nbox'), tr = nb && getComputedStyle(nb).transform; sc = (+sv.getAttribute('width') / sv.viewBox.baseVal.width) * (tr && tr !== 'none' ? new DOMMatrix(tr).a : 1); }
+    if (!sc) return;
     if (!t.dataset.f0) { const m = /font:\s*800\s+([\d.]+)px/.exec(t.getAttribute('style') || ''); if (!m) return; t.dataset.f0 = m[1]; t.dataset.rest = (t.getAttribute('style') || '').replace(/font:[^;]*;?/, ''); [...t.querySelectorAll('tspan[dy]')].forEach(x => { x.dataset.d0 = x.getAttribute('dy'); }); }
     const f0 = +t.dataset.f0, nf = sq ? f0 / 0.869 : f0 * 0.8205 / sc, k = nf / f0;
     t.setAttribute('style', 'font:800 ' + nf.toFixed(3) + 'px var(--display);' + t.dataset.rest); t.querySelectorAll('tspan[dy]').forEach(x => x.setAttribute('dy', (+x.dataset.d0 * k).toFixed(2)));
@@ -2178,6 +2185,7 @@ function fxDigits() {
 function fxObs() { const bd = document.getElementById('board'); if (!bd || bd.dataset.fxo) return; bd.dataset.fxo = '1'; let tm = 0; let busy = 0; new MutationObserver(() => { if (busy) return; busy = 1; try { fxDigits(); fxCenterPL(); fxNumGap(); fxPassBlur(); fxEndFlush(); fxSnapLines(); setTimeout(fxEndFlush, 120); setTimeout(fxEndFlush, 600); } catch (e) { /* ignore */ } busy = 0; clearTimeout(tm); tm = setTimeout(() => { try { fxDigits(); } catch (e) { /* ignore */ } }, 30); }).observe(bd, { childList: true, subtree: true }); }
 let __fxft = 0, __fxftT = 0;
 function fxFelt() {
+  if (fxFlat(fxFelt)) return;
   const nw = performance.now(); if (nw - __fxft < 160) { if (!__fxftT) __fxftT = setTimeout(() => { __fxftT = 0; fxFelt(); }, 170); return; } __fxft = nw;
   try { fxDigits(); } catch (e) { /* ignore */ }
   try { fxCenterPL(); } catch (e) { /* ignore */ }
@@ -2189,7 +2197,7 @@ function fxFelt() {
   f.style.removeProperty('height'); const top = f.getBoundingClientRect().top, h = Math.round(dk.getBoundingClientRect().top - (new DOMMatrix(getComputedStyle(dk).transform)).m42 - 2 - top);
   f.style.setProperty('height', Math.max(240, Math.min(h, 600)) + 'px', 'important');
 }
-function fxInit() { try { fxPinch(); fxTip(); } catch (e) { /* ignore */ } try { fxKeys(); } catch (e) { /* ignore */ } try { fxTex(); setInterval(() => { try { fxTex(); } catch (e) { /* ignore */ } }, 500); } catch (e) { /* ignore */ } try { fxPersp(); fxObs(); } catch (e) { /* ignore */ } [250, 900].forEach(ms => setTimeout(() => { try { fitBoard(); } catch (e) { /* ignore */ } }, ms)); [350, 1000].forEach(ms => setTimeout(() => { try { fxEndFlush(); } catch (e) { /* ignore */ } }, ms)); try { fxOddsInit(); fxGesture(); } catch (e) { /* ignore */ } }
+function fxInit() { try { fxPinch(); fxTip(); } catch (e) { /* ignore */ } try { fxKeys(); } catch (e) { /* ignore */ } try { fxTex(); setInterval(() => { try { fxTex(); } catch (e) { /* ignore */ } }, 500); } catch (e) { /* ignore */ } try { fxPersp(); fxObs(); fx88Init(); } catch (e) { /* ignore */ } [250, 900].forEach(ms => setTimeout(() => { try { fitBoard(); } catch (e) { /* ignore */ } }, ms)); [350, 1000].forEach(ms => setTimeout(() => { try { fxEndFlush(); } catch (e) { /* ignore */ } }, ms)); try { fxOddsInit(); fxGesture(); } catch (e) { /* ignore */ } }
 function fxCpay() {
   /* BUY: after the payout is paid, the bet chips turn translucent yellow and pulse until the commission is paid */
   if (!q || q.trainer !== 'numbers') return;
@@ -2373,6 +2381,7 @@ function fxKeys() {
 }
 
 function fxEndFlush() {
+  if (fxFlat(fxEndFlush)) return;
   /* pass row: on the end cell at the screen wall (12 on base 2, 2 on base 3) the outer border and the row lines touch the screen edge */
   const rc = document.querySelector('#board .rowc'); if (!rc || rc.dataset.ef || !q || q.kind !== 'pass') return;
   const b3 = settings.base === 3, last = !q.comeout && (b3 ? [2, 3] : [12, 11]).indexOf(q.n) >= 0; /* is 12 (base 2) / 2 (base 3) the cell at the wall? */
@@ -2417,8 +2426,8 @@ function fxPinch() {
 function fxTipText(n) {
   /* short payout rule of the bet under the finger; never the answer itself */
   const fr = settings.lang === 'fr';
-  if (n.classList.contains('fchip')) return ['Field', fr ? '3, 4, 9, 10, 11 paient 1:1. 2 et 12 paient double (2:1).' : '3, 4, 9, 10, 11 pay 1:1. 2 and 12 pay double (2:1).'];
   if (q.sev) return null;
+  if (n.classList.contains('fchip')) return ['Field', fr ? '3, 4, 9, 10, 11 paient 1:1. 2 et 12 paient double (2:1).' : '3, 4, 9, 10, 11 pay 1:1. 2 and 12 pay double (2:1).'];
   const pl = n.closest('.pl'); if (!pl) return null; const p = q.players[+pl.getAttribute('data-pl')]; if (!p) return null;
   const idx = [...pl.querySelectorAll(':scope > .nt:not(.ghost)')].indexOf(n), N = q.n;
   const how = r => { const a = r[0], c = r[1]; if (c === 1) return fr ? 'mise × ' + a : 'bet × ' + a; if (c === 2) return fr ? 'moitié de la mise × ' + a : 'half the bet × ' + a; return fr ? 'mise ÷ ' + c + ' × ' + a : 'bet ÷ ' + c + ' × ' + a; };
@@ -2436,7 +2445,7 @@ function fxTip() {
   const hide = () => { clearTimeout(tm); const el = document.getElementById('fxtip'); if (el) el.classList.remove('on'); };
   b.addEventListener('pointerdown', e => {
     hide(); if (!q || q.trainer !== 'numbers' || !e.isPrimary) return;
-    const n = e.target.closest && e.target.closest('.nbox .nt'); if (!n || n.classList.contains('deco') || n.classList.contains('ghost')) return;
+    const n = fxHitChip(e); if (!n || n.classList.contains('deco') || n.classList.contains('ghost')) return;
     x = e.clientX; y = e.clientY;
     tm = setTimeout(() => {
       try {
@@ -2457,7 +2466,7 @@ function fxSevMake(lv) {
   if (!q || q.kind !== 'pass' || q.trainer !== 'numbers') { return; }
   /* every 5th pass line situation is a seven out (if the 5th is a come-out roll, the next one is) */
   fxSevMake.n = (fxSevMake.n || 0) + 1;
-  const force = window.__SEVP; if (q.comeout || (force === undefined ? fxSevMake.n < 5 : !force)) return;
+  const force = q.force7 === 'out' ? true : window.__SEVP; if (q.comeout || (force === undefined ? fxSevMake.n < 5 : !force)) return;
   fxSevMake.n = 0;
   const T = settings.table || 5; /* the Come bet is sized into, so it is rarely big (about 1 time in 10) */
   q.sev = { amt: Math.random() < 0.1 ? randFlat(T, lv) : pickAmount(T, T, Math.min(Math.max(T, TMAX), T * 5), 1), x: 135 + Math.random() * 160, y: 302 + Math.random() * 20, line: false, deco: false, paid: false, leaving: false };
@@ -2479,7 +2488,7 @@ function fxSevBand(x, y) {
   /* is the finger inside the pass line (between its two white lines, top run, bend or side)? */
   const g = document.querySelector('#board .nbox.pass svg.nlines g'); if (!g) return false;
   const inner = [...g.querySelectorAll('path:not(.sevg)')].pop(), m = inner && /H([\d.]+)/.exec(inner.getAttribute('d')), ctm = g.getScreenCTM(); if (!m || !ctm) return false;
-  const CX = +m[1], p = new DOMPoint(x, y).matrixTransform(ctm.inverse()), lo = 38.168 - 8, hi = 93.832 + 8;
+  const CX = +m[1], pl = fxPlane(), l_ = pl && pl(x, y), p = l_ ? new DOMPoint(settings.base === 3 ? g.ownerSVGElement.viewBox.baseVal.width - l_[0] : l_[0], l_[1]) : new DOMPoint(x, y).matrixTransform(ctm.inverse()), lo = 38.168 - 8, hi = 93.832 + 8;
   if (p.y <= 174) { const d = p.x <= CX ? 174 - p.y : Math.hypot(p.x - CX, p.y - 174); return d >= lo && d <= hi; }
   return p.x - CX >= lo && p.x - CX <= hi;
 }
@@ -2505,24 +2514,28 @@ function fxSevScoop(e, kind) {
   const qq = q, id = e.pointerId, nb = chips[0].closest('.nbox'), sc = nb.getBoundingClientRect().width / nb.offsetWidth, x0 = e.clientX, y0 = e.clientY;
   let x = x0, y = y0, t0 = 0, raf = 0;
   const items = chips.map(c => { const r = fxCenter(c), b = (c.style.translate || '0px 0px').split(' ').map(parseFloat); return { c: c, cx: r.x, cy: r.y, bx: b[0] || 0, by: b[1] || 0, d: Math.hypot(r.x - x0, r.y - y0), was: c.style.translate, z: c.style.zIndex }; });
-  items.sort((a, b) => a.d - b.d).forEach((it, i) => { it.delay = Math.min(i * 26, 260); it.ox = (Math.random() - 0.5) * 24; it.oy = (Math.random() - 0.5) * 12 - i * 1.6; it.spin = (Math.random() - 0.5) * 70; });
+  const plane = fxPlane();
+  items.sort((a, b) => a.d - b.d).forEach((it, i) => { it.delay = Math.min(i * 12, 120); it.ox = (Math.random() - 0.5) * 18; it.oy = (Math.random() - 0.5) * 8 - i * 1.6; it.l = plane ? plane(it.cx, it.cy) : null; it.c.style.willChange = 'translate'; });
+  let sx = x0, sy = y0, last = 0;
   const frame = now => {
+    const dt = last ? Math.min(48, now - last) : 16; last = now; const a = 1 - Math.exp(-dt / 36); sx += (x - sx) * a; sy += (y - sy) * a;
     const bin = window.__bin, el = document.querySelector('.fxbin');
-    let p = 0; if (bin) { const inX = x >= bin.x0 - 30 && x <= bin.x1 + 30; p = inX ? Math.max(0, Math.min(1, (80 - (bin.top + 12 - y)) / 80)) : 0; if (el) el.style.setProperty('--p', p.toFixed(3)); }
+    let p = 0; if (bin) { const inX = x >= bin.x0 - 30 && x <= bin.x1 + 30; p = inX ? Math.max(0, Math.min(1, (80 - (bin.top + 12 - y)) / 80)) : 0; const ps = p.toFixed(2); if (el && el.dataset.p !== ps) { el.dataset.p = ps; el.style.setProperty('--p', ps); } }
+    const F = plane ? plane(sx, sy - 28) : null;
     items.forEach((it, i) => {
-      const u = Math.max(0, Math.min(1, (now - t0 - it.delay) / 360)), k = 1 + 2.2 * Math.pow(u - 1, 3) + 1.2 * Math.pow(u - 1, 2), arc = Math.sin(Math.PI * u);
-      const tx = (x + it.ox - it.cx) * k, ty = (y - 28 + it.oy - it.cy) * k - arc * 26;
-      it.c.style.translate = (it.bx + tx / sc).toFixed(2) + 'px ' + (it.by + ty / sc).toFixed(2) + 'px';
-      it.c.style.rotate = (arc * it.spin).toFixed(1) + 'deg'; it.c.style.scale = (1 + arc * 0.12 - 0.07 * p).toFixed(3); it.c.style.zIndex = String(40 + i);
+      const u = Math.max(0, Math.min(1, (now - t0 - it.delay) / 420)), k = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(2 - 2 * u, 3) / 2;
+      const tx = F ? (F[0] + it.ox - it.l[0]) * k : (sx + it.ox - it.cx) * k / sc, ty = F ? (F[1] + it.oy - it.l[1]) * k : (sy - 28 + it.oy - it.cy) * k / sc;
+      it.c.style.translate = (it.bx + tx).toFixed(2) + 'px ' + (it.by + ty).toFixed(2) + 'px';
+      it.c.style.scale = (1 - 0.07 * p * k).toFixed(3); if (!it.zs) { it.zs = 1; it.c.style.zIndex = String(40 + i); }
     });
     raf = requestAnimationFrame(frame);
   };
   const move = ev => {
     if (ev.pointerId !== id) return; x = ev.clientX; y = ev.clientY; ev.preventDefault();
-    if (!t0 && Math.hypot(x - x0, y - y0) > 6) { t0 = performance.now(); items.forEach(it => { it.c.style.transition = 'none'; }); fxBin(true); raf = requestAnimationFrame(frame); }
+    if (!t0 && Math.hypot(x - x0, y - y0) > 6) { t0 = performance.now(); items.forEach(it => { it.c.style.transition = 'none'; }); nb.classList.add('scooping'); fxBin(true); raf = requestAnimationFrame(frame); }
   };
   const up = ev => {
-    if (ev.pointerId !== id) return; window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); cancelAnimationFrame(raf); fxSevScoop.on = false;
+    if (ev.pointerId !== id) return; window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); cancelAnimationFrame(raf); fxSevScoop.on = false; nb.classList.remove('scooping');
     if (!t0) return;
     const hit = ev.type === 'pointerup' && !window.__pinch && q === qq && fxBinHit(ev.clientX, ev.clientY), el = document.querySelector('.fxbin');
     fxBin(false); if (el) el.style.setProperty('--p', '0');
@@ -2567,8 +2580,8 @@ function fxBuyRing(el, on) {
   el.querySelectorAll('.bring').forEach(r => r.remove()); if (!on) return;
   const nb = el.closest('.nbox'), tag = el.querySelector('.buytag'), sv = el.querySelector('.nt svg'), face = sv && [...sv.querySelectorAll('circle.cyel:not([cy])')].pop(); if (!nb || !nb.offsetWidth || !tag || !face) return;
   const R = nb.getBoundingClientRect(), sc = R.width / nb.offsetWidth, f = face.getBoundingClientRect(), b = tag.getBoundingClientRect(); if (!sc || !f.width) return;
-  const sw = (3.4 / 1.75) * (f.width / 51.2) / sc, d = (b.bottom - f.top) / sc + sw, r = d / 2 - sw / 2, c = d / 2, cx = (f.left + f.width / 2 - R.left) / sc, top = (f.top - R.top) / sc;
-  const arc = sweep => '<path pathLength="100" d="M' + c + ' ' + (c + r) + ' A' + r + ' ' + r + ' 0 0 ' + sweep + ' ' + c + ' ' + (c - r) + '" fill="none" stroke="url(#fxbring)" stroke-width="' + sw + '" stroke-linecap="round"/>';
+  const sw = (3.4 / 1.75) * 0.6 * (f.width / 51.2) / sc, d = (b.bottom - f.top) / sc + sw, r = d / 2 - sw / 2, c = d / 2, cx = (f.left + f.width / 2 - R.left) / sc, top = (f.top - R.top) / sc;
+  const arc = sweep => '<path pathLength="100" d="M' + c + ' ' + (c - r) + ' A' + r + ' ' + r + ' 0 0 ' + sweep + ' ' + c + ' ' + (c + r) + '" fill="none" stroke="url(#fxbring)" stroke-width="' + sw + '" stroke-linecap="round"/>';
   const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('class', 'bring'); s.setAttribute('width', d); s.setAttribute('height', d); s.setAttribute('viewBox', '0 0 ' + d + ' ' + d);
   s.style.cssText = 'left:' + (cx - c) + 'px;top:' + top + 'px';
   s.innerHTML = '<defs><linearGradient id="fxbring" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7E85A"/><stop offset="1" stop-color="#EBCB1E"/></linearGradient></defs>' + arc(0) + arc(1);
@@ -2586,6 +2599,7 @@ function fxSevGlow(nb) {
   }));
 }
 function fxSqNum() {
+  if (fxFlat(fxSqNum)) return;
   /* place / buy / come board: every number (the big one, its neighbours, SIX / NINE) is 4px taller and sits in the middle of its own box */
   const nb = document.querySelector('#board .nbox:not(.pass):not(.pb3)'); if (!nb || !nb.offsetWidth) return;
   const box = nb.querySelector('svg.nlines path'); if (!box) return;
@@ -2608,6 +2622,107 @@ function fxSqNum() {
     const p = pb.getBoundingClientRect(), cy = p.top + (M.b * dx + M.d * dy) * ns;
     el.style.top = (+el.dataset.top + (mid - cy) / ns).toFixed(2) + 'px';
   });
+}
+
+/* ===== build 88 ===== */
+function fxPlane() {
+  /* tilted view only: returns screen point -> point on the board plane (null when the board is flat) */
+  const nb = document.querySelector('#board .nbox'); if (!nb || !document.body.classList.contains('fxpersp')) return null;
+  const pts = [[0, 0], [300, 0], [300, 300], [0, 300]];
+  const scr = pts.map(p => { const d = document.createElement('i'); d.style.cssText = 'position:absolute;left:' + p[0] + 'px;top:' + p[1] + 'px;width:0;height:0;display:block'; nb.appendChild(d); const r = d.getBoundingClientRect(); d.remove(); return [r.left, r.top]; });
+  const M = []; scr.forEach((s, i) => { const x = s[0], y = s[1], u = pts[i][0], v = pts[i][1]; M.push([x, y, 1, 0, 0, 0, -u * x, -u * y, u]); M.push([0, 0, 0, x, y, 1, -v * x, -v * y, v]); });
+  for (let c = 0; c < 8; c++) {
+    let p = c; for (let r = c + 1; r < 8; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r; const t_ = M[c]; M[c] = M[p]; M[p] = t_; if (!M[c][c]) return null;
+    for (let r = 0; r < 8; r++) { if (r === c) continue; const f = M[r][c] / M[c][c]; for (let k = c; k < 9; k++) M[r][k] -= f * M[c][k]; }
+  }
+  const h = M.map((r, i) => r[8] / r[i]);
+  return (x, y) => { const w = h[6] * x + h[7] * y + 1; return [(h[0] * x + h[1] * y + h[2]) / w, (h[3] * x + h[4] * y + h[5]) / w]; };
+}
+function fxFlat(fn) {
+  /* run a function that measures the board with the tilt switched off for a moment */
+  const nf = document.querySelector('#board .nfit'); if (!nf || !document.body.classList.contains('fxpersp') || nf.dataset.flat) return false;
+  nf.dataset.flat = '1'; nf.style.transition = 'none'; nf.style.transform = 'none';
+  try { fn(); } finally { nf.style.transform = ''; void nf.offsetWidth; nf.style.transition = ''; delete nf.dataset.flat; }
+  return true;
+}
+function fxGiveUp() {
+  /* long press on the answer button: show the answer with the explanation, then Next */
+  if (!q || q.answered) return;
+  q.peek = true; q.gave = true;
+  if (q.fld) q.fld.bets.forEach(b => { b.done = true; });
+  if (q.sev) { q.sev.line = true; q.sev.deco = true; }
+  q.fields.forEach(f => { const inp = document.getElementById('in-' + f.id); if (inp && !f.skip) inp.value = dispVal(String(f.ans)); f.done = true; });
+  finish(false);
+  if (sheetId === 'sheetFb') expandFb(document.getElementById('sheetFb'));
+}
+function fxSevSign() {
+  let el = document.getElementById('sevsign');
+  const nb = document.querySelector('#board .nbox.pass'), r = document.querySelector('#board .qrow') || document.querySelector('.qrow');
+  const on = !!(q && q.sev && !q.answered && nb && r && nb.offsetWidth);
+  if (!on) { if (el) el.hidden = true; return; }
+  if (!el) { el = document.createElement('div'); el.id = 'sevsign'; el.textContent = 'Seven out'; document.body.appendChild(el); }
+  el.hidden = !!sheetId; el.style.top = Math.round(r.getBoundingClientRect().bottom + 10) + 'px';
+}
+function fx88Init() {
+  if (fx88Init.done) return; fx88Init.done = true;
+  const st = document.createElement('style'); st.id = 'b88'; st.textContent = `#kpPop{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;box-sizing:border-box}
+#kpPop>*{flex:none}
+#kpPop .kpisl{display:flex;flex-direction:column;gap:8px;background:rgba(255,255,255,.085);border-radius:16px;padding:12px}
+#kpPop .kpisl>b{font:600 16px/1.2 var(--body,system-ui);color:#fff}
+#kpPop .kpisl .seg:last-child,#kpPop .kpisl .kpsw{margin-bottom:0}
+#kpPop .kpisl .seg{margin-bottom:4px}
+.f .nx,#fields .nxl,#go{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#hintbtn{display:none!important}
+html body .qrow .qbtns{display:flex!important;flex-direction:column!important;align-items:flex-end!important;width:auto!important;gap:6px!important}html body .qrow .qbtns #basetog{order:1}html body .qrow .qbtns #dtog{order:2}
+#pnSetup .grp.isl{flex-direction:column!important;flex-wrap:nowrap;align-items:stretch;gap:14px!important}
+#pnSetup .grp.isl>.grp{background:transparent;padding:0;border:0}
+#sevsign{position:fixed;left:0;right:0;z-index:6;text-align:center;pointer-events:none;white-space:nowrap;font:italic 700 36px/1.1 var(--tserif,'Times New Roman',serif);letter-spacing:.03em;color:rgb(255,48,48);-webkit-text-stroke:.8px #ff8a80;text-shadow:0 0 4px rgb(255,48,48),0 0 10px rgb(255,48,48),0 0 20px rgba(255,48,48,.85),0 0 34px rgba(255,48,48,.6);animation:sevp 1.2s ease-in-out infinite}
+#sevsign[hidden]{display:none}
+#board .nbox.scooping .sevgg{animation-play-state:paused}
+html body #fxtoast,html body #fxtip{background:linear-gradient(to bottom,var(--sb,var(--felt)) 0,var(--sb,var(--felt)) 6px,transparent 64px)!important;justify-content:flex-end!important;padding-bottom:34px!important}
+html body #fxtoast.sev b{color:rgb(255,48,48)!important}
+html body #fxtoast.sev b::before{background:linear-gradient(to right,transparent,rgb(255,48,48))!important}
+html body #fxtoast.sev b::after{background:linear-gradient(to left,transparent,rgb(255,48,48))!important}
+#board{perspective:1100px}
+body.fxpersp #board .nfit{transform:rotateX(27deg) scale(1.3)}
+body.fxpersp #board .nfit:has(.nbox.pass){transform:rotateX(27deg) scale(1.04)}
+`; document.body.appendChild(st);
+  setInterval(() => { try { fxSevSign(); } catch (e) { /* ignore */ } }, 200);
+  /* long press on the answer button */
+  let tm = 0, fired = 0, x0 = 0, y0 = 0;
+  const stop = () => clearTimeout(tm);
+  document.addEventListener('pointerdown', e => {
+    stop(); fired = 0; const b = e.target.closest && e.target.closest('#fields .nx, #fields .nxl, #go'); if (!b || !q || q.answered) return;
+    x0 = e.clientX; y0 = e.clientY; tm = setTimeout(() => { fired = Date.now(); try { fxGiveUp(); } catch (err) { /* ignore */ } }, 550);
+  }, true);
+  document.addEventListener('pointermove', e => { if (Math.hypot(e.clientX - x0, e.clientY - y0) > 14) stop(); }, true);
+  ['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, stop, true));
+  document.addEventListener('click', e => { if (!fired) return; const late = Date.now() - fired; if (e.target.closest && e.target.closest('#fields .nx, #fields .nxl, #go, #goNext, #scrim') && late < 1500) { e.preventDefault(); e.stopImmediatePropagation(); } fired = 0; }, true);
+  document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('#fields .nx, #fields .nxl')) e.preventDefault(); }, true);
+  /* quick settings: swipe left to close */
+  const pop = document.getElementById('kpPop');
+  if (pop) {
+    let p0 = null, dir = '';
+    pop.addEventListener('touchstart', e => { p0 = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now(), dx: 0 } : null; dir = ''; pop.style.transition = 'none'; }, { passive: true });
+    pop.addEventListener('touchmove', e => {
+      if (!p0) return; const dx = e.touches[0].clientX - p0.x, dy = e.touches[0].clientY - p0.y;
+      if (!dir) { if (Math.hypot(dx, dy) < 8) return; dir = Math.abs(dx) > Math.abs(dy) * 1.2 ? 'x' : 'y'; }
+      if (dir !== 'x') return; if (e.cancelable) e.preventDefault(); p0.dx = Math.min(0, dx); pop.style.transform = 'translateX(' + p0.dx + 'px)';
+    }, { passive: false });
+    const end = () => {
+      if (!p0) return; const d = p0.dx, v = -d / Math.max(1, Date.now() - p0.t); p0 = null; pop.style.transition = 'transform .22s ease';
+      if (dir === 'x' && (d < -90 || (v > 0.5 && d < -30))) { pop.style.transform = 'translateX(-110%)'; setTimeout(() => { pop.hidden = true; pop.style.transform = ''; pop.style.transition = ''; }, 230); }
+      else pop.style.transform = '';
+    };
+    pop.addEventListener('touchend', end); pop.addEventListener('touchcancel', end);
+  }
+}
+function fxHitChip(e) {
+  /* the chip under the finger; in the tilted view the browser often misses 3D chips, so take the nearest one on screen */
+  const n = e.target.closest && e.target.closest('.nbox .nt'); if (n || !document.body.classList.contains('fxpersp')) return n;
+  let best = null, bd = 1e9;
+  document.querySelectorAll('#board .nbox .nt').forEach(c => { const cs = getComputedStyle(c); if (cs.visibility === 'hidden' || cs.opacity === '0') return; const r = c.getBoundingClientRect(), d = Math.hypot((r.left + r.right) / 2 - e.clientX, r.bottom - r.width / 2 - e.clientY); if (d < Math.max(20, r.width * 0.65) && d < bd) { bd = d; best = c; } });
+  return best;
 }
 
   function numberBoard() {
@@ -3009,12 +3124,12 @@ function fxSqNum() {
   }
 
   function renderFeedback(vals, oks, ok, timeout, secs) {
-    const head = (timeout ? t('r_time') : ok ? t('r_ok') : t('r_no')) + streakSuffix();
+    const head = (q.gave ? (settings.lang === 'fr' ? 'Réponse' : 'Answer') : timeout ? t('r_time') : ok ? t('r_ok') : t('r_no')) + streakSuffix();
     const fields = q.fields.map((f, i) => {
       if (f.skip) return '';
       const mine = isNaN(vals[i]) ? '—' : (f.id === 'units' ? vals[i] : m(vals[i]));
       const right = f.id === 'units' ? f.ans : m(f.ans);
-      return '<li class="' + (oks[i] ? 'ok' : 'no') + '"><div><span class="t">' + fieldLabel(f) + '</span><div class="calc">' + t('you') + ': ' + mine + ' · ' + t('answer') + ': ' + right + '</div></div><div class="d">' + (oks[i] ? '✓' : '✗') + '</div></li>';
+      return '<li class="' + (oks[i] ? 'ok' : 'no') + '"><div><span class="t">' + fieldLabel(f) + '</span><div class="calc">' + (q.gave ? '' : t('you') + ': ' + mine + ' · ') + t('answer') + ': ' + right + '</div></div><div class="d">' + (oks[i] ? '✓' : '✗') + '</div></li>';
     }).join('');
     const body = q.trainer === 'layout' ? fbLayout() : q.trainer === 'numbers' ? fbNumbers() : fbProps();
     const fb = $('#fb');
@@ -3774,16 +3889,16 @@ function fxSqNum() {
     const seg = (key, opts) => '<div class="seg" role="group">' + opts.map(o => '<button type="button" data-key="' + key + '" data-v="' + o[0] + '" aria-pressed="' + (String(settings[key]) === String(o[0])) + '">' + o[1] + '</button>').join('') + '</div>';
     const tog = (key, label, on) => '<button type="button" class="kptog" data-tog="' + key + '" aria-pressed="' + on + '">' + label + '<i>' + (on ? t('st_on') : t('st_off')) + '</i></button>';
     function build() {
-      pop.innerHTML = '<h6>' + t('set_kp') + '</h6>' + seg('kpskin', [['def', t('kp_def')], ['auto', t('kp_auto')], ['cls', t('kp_cls')]]) +
-        '<h6>' + t('set_palette') + '</h6><div class="kpsw">' + PALETTES.map(k => '<button type="button" data-key="palette" data-v="' + k + '" aria-pressed="' + (settings.palette === k) + '" aria-label="' + t('pal_' + k) + '" style="background:' + SWATCH[k] + '"></button>').join('') + '</div>' +
-        '<h6>' + t('set_chip') + '</h6>' + seg('chip', [['old', t('chip_old')], ['new', t('chip_new')], ['suit', t('chip_suit')]]) + '<h6>' + t('set_cd') + '</h6>' + seg('cdig', [['s', t('cd_s')], ['m', t('cd_m')], ['b', t('cd_b')]]) + '<h6>' + t('set_anim') + '</h6>' + seg('anim', [['on', t('hl_on')], ['off', t('hl_off')]]) +
-        tog('fast', t('fast_mode'), settings.fast === 'on') + tog('ohint', t('ord_hint'), settings.ohint !== 'off') + tog('wbauth', t('wb_auth'), settings.wbauth !== 'off');
+      const top_ = pop.scrollTop; pop.innerHTML = '<div class="kpisl"><b>' + (settings.lang === 'fr' ? 'Apparence' : 'Appearance') + '</b><h6>' + t('set_palette') + '</h6><div class="kpsw">' + PALETTES.map(k => '<button type="button" data-key="palette" data-v="' + k + '" aria-pressed="' + (settings.palette === k) + '" aria-label="' + t('pal_' + k) + '" style="background:' + SWATCH[k] + '"></button>').join('') + '</div>' +
+        '<h6>' + t('set_chip') + '</h6>' + seg('chip', [['old', t('chip_old')], ['new', t('chip_new')], ['suit', t('chip_suit')]]) + '<h6>' + t('set_cd') + '</h6>' + seg('cdig', [['s', t('cd_s')], ['m', t('cd_m')], ['b', t('cd_b')]]) + '<h6>' + t('set_anim') + '</h6>' + seg('anim', [['on', t('hl_on')], ['off', t('hl_off')]]) + '<h6>' + t('set_kp') + '</h6>' + seg('kpskin', [['def', t('kp_def')], ['auto', t('kp_auto')], ['cls', t('kp_cls')]]) + '</div>' +
+        '<div class="kpisl"><b>Trainer</b>' + tog('fast', t('fast_mode'), settings.fast === 'on') + tog('ohint', t('ord_hint'), settings.ohint !== 'off') + '</div>' + tog('wbauth', t('wb_auth'), settings.wbauth !== 'off');
+      pop.scrollTop = top_;
     }
     const close = () => { pop.hidden = true; };
     document.addEventListener('click', e => {
       const tg = e.target.closest ? e.target : null; if (!tg) return;
       const g = tg.closest('.kpgear');
-      if (g) { e.stopPropagation(); e.preventDefault(); if (pop.hidden) { build(); const r = $('#fields').getBoundingClientRect(); pop.style.bottom = Math.round(window.innerHeight - r.top + 10) + 'px'; pop.hidden = false; } else close(); return; }
+      if (g) { e.stopPropagation(); e.preventDefault(); if (pop.hidden) { build(); const r = $('#fields').getBoundingClientRect(); pop.style.bottom = Math.round(window.innerHeight - r.top + 10) + 'px'; pop.style.maxHeight = 'calc(' + Math.round(r.top - 18) + 'px - env(safe-area-inset-top, 0px))'; pop.style.transform = ''; pop.hidden = false; pop.scrollTop = 0; } else close(); return; }
       const b = tg.closest('#kpPop button');
       if (b && b.hasAttribute('data-tog')) {
         const k = b.getAttribute('data-tog'), on = b.getAttribute('aria-pressed') === 'true';
@@ -3857,10 +3972,10 @@ function fxSqNum() {
     const lvOpts = [1, 2, 3, 4].concat(tr === 'layout' ? [5] : []).map(v => [v, String(v)]);
     let h = '';
     if (tr === 'props') h += grpHTML(t('set_bets'), segHTML('bets', [1, 2, 3, 4, 5, 6, 10, 15, 25].map(v => [v, String(v)])) + segHTML('betsMode', [['upto', t('bets_upto')], ['exact', t('bets_exact')]]));
-    if (tr === 'numbers') h += grpHTML(t('set_players'), segHTML('players', [[0, t('pl_random')]].concat([1, 2, 3, 4, 5, 6, 7, 8].map(v => [v, String(v)]))));
-    h += tr === 'props' ? grpHTML(t('set_level') + (settings.ptmax ? '<em>' + t('max_custom') + '</em>' : ''), segHTML('plevel', PLOPTS())) : tr === 'numbers' ? grpHTML(t('set_level') + (settings.tmax ? '<em>' + t('max_custom') + '</em>' : ''), segHTML('nlevel', NLOPTS())) : grpHTML(t('set_level'), segHTML('level', lvOpts));
-    if (tr === 'numbers') h += grpHTML(t('set_pairs'), '<div class="seg pairs" role="group">' + [2, 3, 4, 5, 6].map(v => '<button type="button" data-pair="' + v + '" aria-pressed="' + (settings.pairs.indexOf(v) >= 0) + '">' + v + '&amp;' + (14 - v) + '</button>').join('') + '</div>');
-    if (tr === 'numbers') h += maxGrp('S') + tableGrp();
+    const isl = x => '<div class="grp isl">' + x + '</div>';
+    if (tr === 'numbers') h += isl(grpHTML(t('set_level') + (settings.tmax ? '<em>' + t('max_custom') + '</em>' : ''), segHTML('nlevel', NLOPTS())) + grpHTML(t('set_players'), segHTML('players', [[0, t('pl_random')]].concat([1, 2, 3, 4, 5, 6, 7, 8].map(v => [v, String(v)]))))) + isl(tableGrp() + maxGrp('S'));
+    if (tr !== 'numbers') h += tr === 'props' ? grpHTML(t('set_level') + (settings.ptmax ? '<em>' + t('max_custom') + '</em>' : ''), segHTML('plevel', PLOPTS())) : tr === 'numbers' ? grpHTML(t('set_level') + (settings.tmax ? '<em>' + t('max_custom') + '</em>' : ''), segHTML('nlevel', NLOPTS())) : grpHTML(t('set_level'), segHTML('level', lvOpts));
+    if (tr === 'numbers') h += grpHTML(t('set_pairs'), '<div class="seg pairs" role="group">' + [2, 3, 4, 5, 6].map(v => '<button type="button" data-pair="' + v + '" aria-pressed="' + (settings.pairs.indexOf(v) >= 0) + '">' + v + '&amp;' + (14 - v) + '</button>').join('') + '<button type="button" data-pair="7" aria-pressed="' + (settings.pairs.indexOf(7) >= 0) + '">Seven</button></div>');
     if (tr === 'props') h += maxGrp('S') + tableGrp() + kindsGrp('props');
     if (tr === 'numbers') h += grpHTML(t('set_kinds'), '<div class="chips">' + KINDS[tr].map(k => '<button type="button" class="tog" data-cat="' + k + '" aria-pressed="' + !!settings.cats[k] + '">' + kindName(k) + '</button>').join('') + '</div>');
     box.innerHTML = h;
