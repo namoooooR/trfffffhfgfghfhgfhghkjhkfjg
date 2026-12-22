@@ -862,7 +862,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-
   </div>
 </div>
 
-<script type="application/json" id="appLog">{"ver": 55, "build": 84, "en": ["New Props difficulty: Floor, 1, 2, 3", "Props situations are picked differently and feel closer to a real game", "Keypad: you can choose a different keypad style", "“Check for updates” button in the settings", "Send feedback (an idea or a bug) straight from the app", "New look: full-screen table colour, taller answer row, updated keypad", "Shake to roll: press and hold the dice at the top to turn it on or off", "New look of the settings", "Quick settings next to the answer field (dice button)", "Fast mode: after a correct answer you go straight to the next situation", "World bet authentic: the World chip sits on the line between Any Seven and Horn High"], "fr": ["Nouvelle difficulté Props : Floor, 1, 2, 3", "Les situations Props sont choisies autrement et ressemblent plus à une vraie partie", "Clavier : vous pouvez choisir un autre style de clavier", "Bouton « Vérifier les mises à jour » dans les réglages", "Envoyez un commentaire (idée ou bug) directement depuis l’app", "Nouveau look : couleur de table plein écran, ligne de réponse plus haute, clavier mis à jour", "Secouer pour lancer : maintenez les dés en haut pour l’activer ou le désactiver", "Nouveau look des réglages", "Réglages rapides à côté du champ de réponse (bouton dé)", "Mode rapide : après une bonne réponse, vous passez directement à la situation suivante", "World bet authentique : la mise World est posée sur la ligne entre Any Seven et Horn High"]}</script>
+<script type="application/json" id="appLog">{"ver": 55, "build": 65, "en": ["New Props difficulty: Floor, 1, 2, 3", "Props situations are picked differently and feel closer to a real game", "Keypad: you can choose a different keypad style", "“Check for updates” button in the settings", "Send feedback (an idea or a bug) straight from the app", "New look: full-screen table colour, taller answer row, updated keypad", "Shake to roll: press and hold the dice at the top to turn it on or off", "New look of the settings", "Quick settings next to the answer field (dice button)", "Fast mode: after a correct answer you go straight to the next situation", "World bet authentic: the World chip sits on the line between Any Seven and Horn High"], "fr": ["Nouvelle difficulté Props : Floor, 1, 2, 3", "Les situations Props sont choisies autrement et ressemblent plus à une vraie partie", "Clavier : vous pouvez choisir un autre style de clavier", "Bouton « Vérifier les mises à jour » dans les réglages", "Envoyez un commentaire (idée ou bug) directement depuis l’app", "Nouveau look : couleur de table plein écran, ligne de réponse plus haute, clavier mis à jour", "Secouer pour lancer : maintenez les dés en haut pour l’activer ou le désactiver", "Nouveau look des réglages", "Réglages rapides à côté du champ de réponse (bouton dé)", "Mode rapide : après une bonne réponse, vous passez directement à la situation suivante", "World bet authentique : la mise World est posée sur la ligne entre Any Seven et Horn High"]}</script>
 <script>
 (function () {
   'use strict';
@@ -1340,6 +1340,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-
       situation: 'Situation {n}', says: 'Player says', paywith: 'Player pays with {p}', rolled: 'Rolled {n}',
       hint: 'Hint', hint_hide: 'Hide hint', check: 'Check', next: 'Next',
       err_empty: 'Fill in every field with a number.',
+      q_sev: 'Seven out. Take the losing bets, then pay the Come bet.', f_come: 'Come bet', b_come_win: 'Come bet (seven wins)', h_sev: 'Seven out: take the pass line, the Field and the place bets. The Come bet wins 1:1.', sev_line: 'Take the line bets first.', sev_place: 'Take the place bets first.',
       bk_exp: 'Export data', bk_imp: 'Import data', bk_ok: 'Data imported', bk_bad: 'This file is not a Crapless backup',
       sw_flat: 'Swipe the flat bet chip first.', sw_odds: 'Keep the order: odds, then flat, player by player.', fld_todo: 'Pay the Field bet.', fld_pay: 'Pay the Field bet first.', fld_p1: 'Pay the first player first.', fld_first: 'Take the Field bet first.', ord_hint: 'Order hints', persp_view: 'Dealer view (tilt)',
       r_ok: '✓ Correct', r_no: '✗ Not quite', r_time: 'Time is up', time_s: 'Time: {s} s',
@@ -1435,6 +1436,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-
       situation: 'Situation {n}', says: 'Le joueur dit', paywith: 'Le joueur paie avec {p}', rolled: 'Lancer : {n}',
       hint: 'Indice', hint_hide: 'Masquer l’indice', check: 'Vérifier', next: 'Suivant',
       err_empty: 'Remplissez chaque champ avec un nombre.',
+      q_sev: 'Seven out. Ramassez les mises perdantes, puis payez la mise Come.', f_come: 'Mise Come', b_come_win: 'Mise Come (le sept gagne)', h_sev: 'Seven out : ramassez la pass line, le Field et les mises Place. La mise Come paie 1:1.', sev_line: 'Ramassez d’abord les mises de la ligne.', sev_place: 'Ramassez d’abord les mises Place.',
       bk_exp: 'Exporter les données', bk_imp: 'Importer les données', bk_ok: 'Données importées', bk_bad: 'Ce fichier n’est pas une sauvegarde Crapless',
       sw_flat: 'Faites d’abord glisser la mise plate.', sw_odds: 'Respectez l’ordre : cotes, puis mise plate, joueur par joueur.', fld_todo: 'Payez la mise Field.', fld_pay: 'Payez d’abord la mise Field.', fld_p1: 'Payez d’abord le premier joueur.', fld_first: 'Ramassez d’abord la mise Field.', ord_hint: 'Aide sur l’ordre', persp_view: 'Vue du croupier (inclinée)',
       r_ok: '✓ Correct', r_no: '✗ Pas tout à fait', r_time: 'Temps écoulé', time_s: 'Temps : {s} s',
@@ -1979,7 +1981,7 @@ function fxFlatTyped(i) {
 }
 function fxPaid(f) {
   /* called after a field is answered by typing */
-  if (!q || q.kind !== 'pass' || q.trainer !== 'numbers') return; const p = q.players[f.pl]; if (!p) return;
+  if (!q || q.kind !== 'pass' || q.trainer !== 'numbers') return; if (f.sub === 'come') { fxSevPaid(); return; } const p = q.players[f.pl]; if (!p) return;
   if (f.sub === 'flat' || (f.sub === 'payout' && p.comeout)) fxFlatTyped(f.pl);
   else if (f.sub === 'total') { fxOdds(f.pl); setTimeout(() => { try { fxFlatTyped(f.pl); } catch (e) { /* ignore */ } }, 380); }
 }
@@ -2002,7 +2004,7 @@ function fxNote(k, pulse) {
   if (settings.ohint === 'off') return;
   let el = document.getElementById('fxtoast'); if (!el) { el = document.createElement('div'); el.id = 'fxtoast'; document.body.appendChild(el); }
   const fr = settings.lang === 'fr', fld = /^fld/.test(k);
-  el.innerHTML = '<b>' + (fld ? (fr ? 'Mise Field' : 'Field bet') : (fr ? 'Ordre de paiement' : 'Payout order')) + '</b><span></span>'; el.lastChild.textContent = t(k);
+  el.innerHTML = '<b>' + (fld ? (fr ? 'Mise Field' : 'Field bet') : /^sev/.test(k) ? 'Seven out' : (fr ? 'Ordre de paiement' : 'Payout order')) + '</b><span></span>'; el.lastChild.textContent = t(k);
   void el.offsetWidth; el.classList.add('on');
   clearTimeout(fxTT); fxTT = setTimeout(() => el.classList.remove('on'), 2600);
   if (pulse) fxHint();
@@ -2060,13 +2062,14 @@ function fxMkFld(qq) {
   const b1 = mk(), bets = [b1]; if (Math.random() < 0.35) bets.push(mk(b1.x));
   return { bets: bets, get done() { return this.bets.every(b => b.done); } };
 }
-function fxFieldHTML() { if (!q.fld) return ''; return q.fld.bets.map((b, i) => nt(b.amt, b.x, b.y, NC).replace('class="nt"', 'class="nt fchip" data-fi="' + i + '"')).join(''); }
+function fxFieldHTML() { const c = q.sev ? nt(q.sev.amt, q.sev.x, q.sev.y, NC).replace('class="nt"', 'class="nt cbet"') : ''; if (!q.fld) return c; return q.fld.bets.map((b, i) => nt(b.amt, b.x, b.y, NC).replace('class="nt"', 'class="nt fchip" data-fi="' + i + '"')).join('') + c; }
 function fxGesture() {
   const board = document.getElementById('board'); if (!board || board.dataset.fxg) return; board.dataset.fxg = '1';
   let st = null;
   board.addEventListener('pointerdown', e => {
     if (!q || q.answered || q.trainer !== 'numbers') return;
     const n = e.target.closest && e.target.closest('.nbox .nt'); if (!n) return;
+    if (q.sev && fxSevDown(e, n)) return;
     const pl = n.closest('.pl'); let kind = null, i = -1;
     if (n.classList.contains('fchip') || n.classList.contains('fghost')) kind = 'f';
     else if (pl && !n.classList.contains('ghost') && n === pl.querySelector(':scope > .nt:first-child')) { kind = 'p'; i = +pl.getAttribute('data-pl'); }
@@ -2170,6 +2173,7 @@ function fxInit() { try { fxPinch(); fxTip(); } catch (e) { /* ignore */ } try {
 function fxCpay() {
   /* BUY: after the payout is paid, the bet chips turn translucent yellow and pulse until the commission is paid */
   if (!q || q.trainer !== 'numbers') return;
+  try { fxSevSync(); } catch (e) { /* ignore */ }
   document.querySelectorAll('#board .pl').forEach(el => {
     const i = Number(el.getAttribute('data-pl')), p = q.players[i];
     const on = !!p && p.type === 'buy' && !q.answered && q.fields.some(f => f.pl === i && f.sub === 'payout' && f.done) && q.fields.some(f => f.pl === i && f.sub === 'cont' && !f.done && !f.skip);
@@ -2186,9 +2190,11 @@ function fxCpay() {
       [...sv.querySelectorAll('circle')].filter(c => c.getAttribute('r') === '25.6' && c.hasAttribute('cy') && /^rgb\(/.test(c.getAttribute('fill') || '')).forEach(c => { const e = mk(); e.setAttribute('cy', c.getAttribute('cy')); e.setAttribute('fill', '#B59A31'); c.parentNode.insertBefore(e, c.nextSibling); });
       sv.querySelectorAll('polygon[stroke="rgba(8,10,8,.55)"]').forEach(g => { g.dataset.f0 = g.getAttribute('fill'); g.setAttribute('fill', '#DDBB3C'); });
     });
+    try { fxBuyRing(el, on); } catch (e) { /* ignore */ }
   });
 }
 function fxNumGap() {
+  try { fxSqNum(); } catch (e) { /* ignore */ }
   /* pass board: every big number (3, 5, 8, 9, 10...) starts exactly the same distance below the last line of the number row, whatever the digit shapes are (old-style figures have different heights) */
   const nb = document.querySelector('#board .nbox.pass'); if (!nb || !nb.offsetWidth) return;
   const hls = [...nb.querySelectorAll('.rowc .hl')].map(e => e.getBoundingClientRect()).filter(r => r.height > 0).sort((a, b) => b.top - a.top); if (!hls.length) return;
@@ -2357,9 +2363,7 @@ function fxEndFlush() {
   if (Math.abs(d) > 30) return;
   end[0].style.left = (parseFloat(end[0].style.left) + d / sc) + 'px';
   rc.querySelectorAll('.hl').forEach(h => { const l = parseFloat(h.style.left), w = parseFloat(h.style.width); if (b3) h.style.width = (w + (W - h.getBoundingClientRect().right) / sc) + 'px'; else { const dd = -h.getBoundingClientRect().left / sc; h.style.left = (l + dd) + 'px'; h.style.width = (w - dd) + 'px'; } });
-  const top = nb.querySelector('svg.nlines path'); nb.querySelectorAll('.ef2').forEach(e => e.remove());
-  if (top) { const tr = top.getBoundingClientRect(), nr = nb.getBoundingClientRect(), er = end[0].getBoundingClientRect(), sp = document.createElement('span'); sp.className = 'vl ef2';
-    sp.style.cssText = 'left:' + ((er.left - nr.left) / sc) + 'px;top:' + ((tr.top - nr.top) / sc) + 'px;height:' + ((er.top - tr.top) / sc + 45.5) + 'px'; nb.appendChild(sp); end[0].style.display = 'none'; }
+  /* the wall line stays inside the number section only: it starts at the section's top line and never runs up through COME / FIELD / PASS LINE */
   rc.dataset.ef = '1';
 }
 
@@ -2393,6 +2397,7 @@ function fxTipText(n) {
   /* short payout rule of the bet under the finger; never the answer itself */
   const fr = settings.lang === 'fr';
   if (n.classList.contains('fchip')) return ['Field', fr ? '3, 4, 9, 10, 11 paient 1:1. 2 et 12 paient double (2:1).' : '3, 4, 9, 10, 11 pay 1:1. 2 and 12 pay double (2:1).'];
+  if (q.sev) return null;
   const pl = n.closest('.pl'); if (!pl) return null; const p = q.players[+pl.getAttribute('data-pl')]; if (!p) return null;
   const idx = [...pl.querySelectorAll(':scope > .nt:not(.ghost)')].indexOf(n), N = q.n;
   const how = r => { const a = r[0], c = r[1]; if (c === 1) return fr ? 'mise × ' + a : 'bet × ' + a; if (c === 2) return fr ? 'moitié de la mise × ' + a : 'half the bet × ' + a; return fr ? 'mise ÷ ' + c + ' × ' + a : 'bet ÷ ' + c + ' × ' + a; };
@@ -2427,6 +2432,155 @@ function fxTip() {
   b.addEventListener('pointermove', e => { if (Math.hypot(e.clientX - x, e.clientY - y) > 10) hide(); });
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => document.addEventListener(n, hide));
   b.addEventListener('contextmenu', e => e.preventDefault());
+}
+
+/* ===== seven out (pass line): take the line bets, the Field and the place bets, then pay the Come bet ===== */
+function fxSevMake(lv) {
+  if (!q || q.kind !== 'pass' || q.trainer !== 'numbers') { return; }
+  /* every 5th pass line situation is a seven out (if the 5th is a come-out roll, the next one is) */
+  fxSevMake.n = (fxSevMake.n || 0) + 1;
+  const force = window.__SEVP; if (q.comeout || (force === undefined ? fxSevMake.n < 5 : !force)) return;
+  fxSevMake.n = 0;
+  q.sev = { amt: randFlat(settings.table, lv), x: 135 + Math.random() * 160, y: 302 + Math.random() * 20, line: false, deco: false, paid: false, leaving: false };
+  q.d = anyDice(7);
+  q.fields = [{ id: 'come', pl: -1, sub: 'come', ans: q.sev.amt }];
+  q.fld = fxMkFld({ n: 7, comeout: false });
+}
+const fxSevDeco = () => [...document.querySelectorAll('#board .nbox .nt.deco')];
+const fxSevLine = () => [...document.querySelectorAll('#board .nbox .pl > .nt:not(.ghost)')];
+const fxSevSeen = c => { const r = c.getBoundingClientRect(), fe = document.getElementById('fields'), x = (r.left + r.right) / 2, y = r.bottom - r.width / 2; return r.width > 0 && x > 8 && x < document.documentElement.clientWidth - 8 && (!fe || y < fe.getBoundingClientRect().top - 4); };
+function fxSevWait() {
+  if (!q || !q.sev) return null;
+  if (!q.sev.line) return 'sev_line';
+  if (q.fld && !q.fld.done) return 'fld_first';
+  if (!q.sev.deco && fxSevDeco().some(fxSevSeen)) return 'sev_place';
+  return null;
+}
+function fxSevSync() {
+  const nb = document.querySelector('#board .nbox.pass'); if (!nb || !q || !q.sev) return;
+  nb.classList.add('sev'); fxSevGlow(nb);
+  if (q.sev.line) fxSevLine().forEach(c => c.classList.add('fgone'));
+  if (q.fld && q.fld.done) nb.querySelectorAll('.fchip').forEach(c => c.classList.add('fgone'));
+  if (q.sev.deco) fxSevDeco().forEach(c => c.classList.add('fgone'));
+  if (q.sev.paid) nb.querySelectorAll('.cbet, .cwin').forEach(c => c.classList.add('fgone'));
+}
+function fxSevDown(e, n) {
+  /* true = the touch is handled here, false = leave it to the Field gesture */
+  if (n.classList.contains('fchip')) { if (q.sev.line) return false; fxNote('sev_line', false); e.preventDefault(); return true; }
+  if (n.classList.contains('cbet')) { fxSevSwipe(e, n); return true; }
+  if (n.classList.contains('deco')) { if (!q.sev.line) fxNote('sev_line', false); else if (!q.sev.deco) fxSevScoop(e, 'deco'); e.preventDefault(); return true; }
+  if (n.closest('.pl')) { if (!q.sev.line) fxSevScoop(e, 'line'); e.preventDefault(); return true; }
+  return false;
+}
+function fxSevScoop(e, kind) {
+  /* drag any of the chips: all of them fly together into one pile under the finger; drop the pile on the red zone to take it */
+  const chips = (kind === 'line' ? fxSevLine() : fxSevDeco()).filter(c => !c.classList.contains('fgone')); if (!chips.length || fxSevScoop.on) return;
+  const qq = q, id = e.pointerId, nb = chips[0].closest('.nbox'), sc = nb.getBoundingClientRect().width / nb.offsetWidth, x0 = e.clientX, y0 = e.clientY;
+  let x = x0, y = y0, t0 = 0, raf = 0;
+  const items = chips.map(c => { const r = fxCenter(c), b = (c.style.translate || '0px 0px').split(' ').map(parseFloat); return { c: c, cx: r.x, cy: r.y, bx: b[0] || 0, by: b[1] || 0, d: Math.hypot(r.x - x0, r.y - y0), was: c.style.translate, z: c.style.zIndex }; });
+  items.sort((a, b) => a.d - b.d).forEach((it, i) => { it.delay = Math.min(i * 26, 260); it.ox = (Math.random() - 0.5) * 24; it.oy = (Math.random() - 0.5) * 12 - i * 1.6; it.spin = (Math.random() - 0.5) * 70; });
+  const frame = now => {
+    const bin = window.__bin, el = document.querySelector('.fxbin');
+    let p = 0; if (bin) { const inX = x >= bin.x0 - 30 && x <= bin.x1 + 30; p = inX ? Math.max(0, Math.min(1, (80 - (bin.top + 12 - y)) / 80)) : 0; if (el) el.style.setProperty('--p', p.toFixed(3)); }
+    items.forEach((it, i) => {
+      const u = Math.max(0, Math.min(1, (now - t0 - it.delay) / 360)), k = 1 + 2.2 * Math.pow(u - 1, 3) + 1.2 * Math.pow(u - 1, 2), arc = Math.sin(Math.PI * u);
+      const tx = (x + it.ox - it.cx) * k, ty = (y - 28 + it.oy - it.cy) * k - arc * 26;
+      it.c.style.translate = (it.bx + tx / sc).toFixed(2) + 'px ' + (it.by + ty / sc).toFixed(2) + 'px';
+      it.c.style.rotate = (arc * it.spin).toFixed(1) + 'deg'; it.c.style.scale = (1 + arc * 0.12 - 0.07 * p).toFixed(3); it.c.style.zIndex = String(40 + i);
+    });
+    raf = requestAnimationFrame(frame);
+  };
+  const move = ev => {
+    if (ev.pointerId !== id) return; x = ev.clientX; y = ev.clientY; ev.preventDefault();
+    if (!t0 && Math.hypot(x - x0, y - y0) > 6) { t0 = performance.now(); items.forEach(it => { it.c.style.transition = 'none'; }); fxBin(true); raf = requestAnimationFrame(frame); }
+  };
+  const up = ev => {
+    if (ev.pointerId !== id) return; window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); cancelAnimationFrame(raf); fxSevScoop.on = false;
+    if (!t0) return;
+    const hit = ev.type === 'pointerup' && !window.__pinch && q === qq && fxBinHit(ev.clientX, ev.clientY), el = document.querySelector('.fxbin');
+    fxBin(false); if (el) el.style.setProperty('--p', '0');
+    if (hit) {
+      qq.sev[kind] = true;
+      items.forEach(it => { const t = it.c.style.translate.split(' ').map(parseFloat); it.c.style.transition = 'translate .28s ease-in,scale .28s ease-in,opacity .28s ease-in'; it.c.style.translate = t[0] + 'px ' + ((t[1] || 0) + 30) + 'px'; it.c.style.scale = '.5'; it.c.style.opacity = '0'; });
+      setTimeout(() => { items.forEach(it => { it.c.classList.add('fgone'); }); }, 320);
+    } else {
+      items.forEach(it => { it.c.style.transition = 'translate .26s cubic-bezier(.2,.8,.2,1),rotate .26s,scale .26s'; it.c.style.translate = it.was; it.c.style.rotate = ''; it.c.style.scale = ''; });
+      setTimeout(() => items.forEach(it => { it.c.style.transition = ''; it.c.style.zIndex = it.z; }), 280);
+    }
+  };
+  fxSevScoop.on = true;
+  window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+}
+function fxSevSwipe(e, n) {
+  /* size into the Come bet: swipe it and the payout chip appears beside it */
+  e.preventDefault(); if (q.sev.leaving || q.sev.paid) return;
+  const qq = q, id = e.pointerId, x0 = e.clientX, y0 = e.clientY;
+  const up = ev => {
+    if (ev.pointerId !== id) return; window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+    const dx = ev.clientX - x0, dy = ev.clientY - y0; if (ev.type !== 'pointerup' || q !== qq || Math.hypot(dx, dy) < 22 || qq.sev.leaving) return;
+    const w = fxSevWait(); if (w) { fxNote(w, true); return; }
+    fxSevWin(n, dx, dy);
+    const inp = document.getElementById('in-come'); if (inp) { setActive(0); inp.value = dispVal(String(qq.fields[0].ans)); numEnter(); }
+  };
+  window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+}
+function fxSevWin(n, dx, dy) {
+  if (n.parentNode.querySelector('.cwin')) return;
+  const c0 = fxCenter(n), l = Math.hypot(dx, dy) || 1, w = c0.w, cl = fxPlace(n, fxFree(c0.x + dx / l * w, c0.y + dy / l * w, w, n));
+  cl.classList.remove('cbet'); cl.classList.add('cwin'); n.parentNode.appendChild(cl);
+}
+function fxSevPaid() {
+  const qq = q, n = document.querySelector('#board .nbox .cbet'); if (!qq.sev || !n) return;
+  qq.sev.leaving = true; fxSevWin(n, settings.base === 3 ? -1 : 1, 0);
+  const els = () => [...document.querySelectorAll('#board .nbox .cbet, #board .nbox .cwin')];
+  setTimeout(() => { if (q !== qq) return; els().forEach(c => c.classList.add('sfo')); setTimeout(() => { if (q !== qq) return; qq.sev.paid = true; fxSevSync(); }, 320); }, 550);
+}
+
+function fxBuyRing(el, on) {
+  el.querySelectorAll('.bring').forEach(r => r.remove()); if (!on) return;
+  const nb = el.closest('.nbox'), tag = el.querySelector('.buytag'), sv = el.querySelector('.nt svg'), face = sv && [...sv.querySelectorAll('circle.cyel:not([cy])')].pop(); if (!nb || !nb.offsetWidth || !tag || !face) return;
+  const R = nb.getBoundingClientRect(), sc = R.width / nb.offsetWidth, f = face.getBoundingClientRect(), b = tag.getBoundingClientRect(); if (!sc || !f.width) return;
+  const sw = (3.4 / 1.75) * (f.width / 51.2) / sc, d = (b.bottom - f.top) / sc + sw, r = d / 2 - sw / 2, c = d / 2, cx = (f.left + f.width / 2 - R.left) / sc, top = (f.top - R.top) / sc;
+  const arc = sweep => '<path pathLength="100" d="M' + c + ' ' + (c + r) + ' A' + r + ' ' + r + ' 0 0 ' + sweep + ' ' + c + ' ' + (c - r) + '" fill="none" stroke="url(#fxbring)" stroke-width="' + sw + '" stroke-linecap="round"/>';
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('class', 'bring'); s.setAttribute('width', d); s.setAttribute('height', d); s.setAttribute('viewBox', '0 0 ' + d + ' ' + d);
+  s.style.cssText = 'left:' + (cx - c) + 'px;top:' + top + 'px';
+  s.innerHTML = '<defs><linearGradient id="fxbring" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7E85A"/><stop offset="1" stop-color="#EBCB1E"/></linearGradient></defs>' + arc(0) + arc(1);
+  el.appendChild(s);
+}
+
+function fxSevGlow(nb) {
+  /* seven out: a faint red glow around the white PASS LINE lines (layered soft strokes, no filters, so it renders the same in Safari) */
+  const g = nb.querySelector('svg.nlines g'); if (!g || g.querySelector('.sevg')) return;
+  const first = g.firstChild, ns = 'http://www.w3.org/2000/svg';
+  [...g.querySelectorAll('path')].forEach(p => [[17, 0.05], [12, 0.08], [8.5, 0.14], [6, 0.26]].forEach(a => {
+    const c = document.createElementNS(ns, 'path'); c.setAttribute('class', 'sevg'); c.setAttribute('d', p.getAttribute('d'));
+    c.style.setProperty('stroke', 'rgb(255,48,48)', 'important'); c.style.setProperty('stroke-width', String(a[0]), 'important'); c.style.setProperty('stroke-opacity', String(a[1]), 'important'); c.style.fill = 'none';
+    g.insertBefore(c, first);
+  }));
+}
+function fxSqNum() {
+  /* place / buy / come board: every number (the big one, its neighbours, SIX / NINE) is 4px taller and sits in the middle of its own box */
+  const nb = document.querySelector('#board .nbox:not(.pass):not(.pb3)'); if (!nb || !nb.offsetWidth) return;
+  const box = nb.querySelector('svg.nlines path'); if (!box) return;
+  const br = box.getBoundingClientRect(), ns = nb.getBoundingClientRect().width / nb.offsetWidth; if (!ns || !br.height) return;
+  const mid = (br.top + br.bottom) / 2;
+  const cv = fxSqNum.cv || (fxSqNum.cv = document.createElement('canvas').getContext('2d'));
+  nb.querySelectorAll('.bignum').forEach(el => {
+    const txt = (el.textContent || '').trim(); if (!txt) return;
+    if (el.dataset.tr === undefined) { el.dataset.tr = el.style.transform || ''; el.dataset.top = String(parseFloat(el.style.top) || 0); }
+    let pb = el.querySelector(':scope > .nprobe'); if (!pb) { pb = document.createElement('span'); pb.className = 'nprobe'; pb.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline'; el.appendChild(pb); }
+    el.style.top = el.dataset.top + 'px'; el.style.transform = el.dataset.tr;
+    const cs = getComputedStyle(el), fs = parseFloat(cs.fontSize); cv.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+    const m = cv.measureText(txt);
+    /* 3, 4, 5, 8 are redrawn as lining figures (see lining()): baseline to 1205 font units */
+    const lin = !!el.querySelector(':scope > span:not(.nprobe)');
+    const asc = lin ? fs * 1205 / 2048 : m.actualBoundingBoxAscent, desc = lin ? 0 : m.actualBoundingBoxDescent;
+    const sy = +(/scaleY\(([\d.]+)\)/.exec(el.dataset.tr) || [0, 1])[1], h = (asc + desc) * sy * ns; if (!h) return;
+    el.style.transform = el.dataset.tr + ' scaleY(' + (1 + 4 / h).toFixed(4) + ')';
+    const M = new DOMMatrix(getComputedStyle(el).transform), dx = -m.width / 2, dy = -(asc - desc) / 2;
+    const p = pb.getBoundingClientRect(), cy = p.top + (M.b * dx + M.d * dy) * ns;
+    el.style.top = (+el.dataset.top + (mid - cy) / ns).toFixed(2) + 'px';
+  });
 }
 
   function numberBoard() {
@@ -2513,6 +2667,7 @@ function fxTip() {
     try { fxCpay(); } catch (e) { /* ignore */ }
   }
   function numFieldLabel(f) {
+    if (f.sub === 'come') return t('f_come');
     const mine = q.fields.filter(x => x.pl === f.pl).length, p = q.players[f.pl];
     const sub = t('f_' + (f.sub === 'total' ? 'totalpay' : f.sub));
     if (q.np === 1) return sub;
@@ -2660,6 +2815,7 @@ function fxTip() {
   function questionText() {
     if (q.trainer === 'layout') return t(q.kind === 'handed' ? 'q_handed' : 'q_units');
     const n = q.d[0] + q.d[1];
+    if (q.sev) return t('q_sev');
     if (q.trainer === 'props') return t(q.kind === 'hopStack' ? 'q_hopStack' : q.kind === 'multi' ? 'q_multi' : 'q_roll', { n: n });
     if (q.np > 1 && !q.comeout) return t('q_pay', { n: n });
     if (q.kind === 'buy') return t('q_buy', { n: n });
@@ -2755,6 +2911,7 @@ function fxTip() {
       '<p class="note">' + t('h_notes') + '</p>';
   }
   function hintNumbers() {
+    if (q.sev) return '<p>' + t('h_sev') + '</p>';
     if (q.comeout) return '<p>' + t('h_comeout') + '</p>';
     const has = ty => q.players.some(p => p.type === ty);
     let h = '';
@@ -2782,6 +2939,7 @@ function fxTip() {
     return rows.join('');
   }
   function fbNumbers() {
+    if (q.sev) return fbRow(t('b_come_win'), m(q.sev.amt) + ' × 1 = ' + m(q.sev.amt), m(q.sev.amt));
     let h = '';
     q.players.forEach((p, i) => {
       const who = q.np > 1 ? '#' + (i + 1) + ' ' : '';
@@ -2905,6 +3063,7 @@ function fxTip() {
   function numEnter() {
     if (q.answered) { if (!sheetId) newQuestion(); return; }
     if (q.trainer === 'numbers' && q.kind !== 'pass' && q.fld && !q.fld.done) { fxNote(fxTrashPending() ? 'fld_first' : 'fld_pay', true); try { pressKey('clr'); } catch (x) { /* ignore */ } return; }
+    if (q.sev) { if (q.sev.leaving) return; const w = fxSevWait(); if (w) { fxNote(w, true); try { pressKey('clr'); } catch (x) { /* ignore */ } return; } }
     if (q.trainer === 'numbers' && fxTrashPending()) { fxNote('fld_first', true); try { pressKey('clr'); } catch (x) { /* ignore */ } return; }
     const f = q.fields[kpIdx], row = document.querySelector('.f[data-id="' + f.id + '"]');
     const nextIdx = () => { for (let i = 0; i < q.fields.length; i++) if (!q.fields[i].skip && !q.fields[i].done) return i; return -1; };
@@ -2931,6 +3090,7 @@ function fxTip() {
     }
     const n = nextIdx();
     if (n >= 0) { setActive(n); return; }
+    if (q.sev) { const qq = q; setTimeout(() => { if (q === qq) finish(false); }, 1000); return; }
     finish(false);
   }
   function finish(timeout) {
@@ -2988,7 +3148,7 @@ function fxTip() {
       q = retry;
     }
     lastKind = q.kind;
-    if (q.trainer === 'numbers' && q.kind === 'pass') { q.sw = {}; q.fld = Math.random() < 0.43 ? fxMkFld(q) : null; }
+    if (q.trainer === 'numbers' && q.kind === 'pass') { q.sw = {}; q.fld = Math.random() < 0.43 ? fxMkFld(q) : null; fxSevMake(lv); }
     else if (q.trainer === 'numbers') { q.sw = {}; q.fld = Math.random() < 0.5 ? fxMkFld(q) : null; }
     if (sheetId && sheetId !== 'sheetMenu') closeSheet(true);
     renderQuestion();
@@ -3954,6 +4114,20 @@ html body #fxtoast.on{translate:0 0}
 html body #board .nbox:not(.pass) .tx.fld b{font-size:41px!important}
 html body:has(#board .nbox:not(.pb3)) .qrow{height:74px!important;min-height:74px!important;box-sizing:border-box}
 .qrow .qbtns #basetog{grid-column:2!important;grid-row:2!important}
+</style>
+
+<style id="b85">
+.nbox.sev .nt.deco{pointer-events:auto;touch-action:none;cursor:grab}.nbox.sev .pl>.nt,.nbox .nt.cbet{touch-action:none;cursor:grab}.nbox .nt.cbet,.nbox .nt.cwin{z-index:9}.nbox .nt.cwin{pointer-events:none}.nbox .nt.sfo{opacity:0!important;transition:opacity .3s ease!important}
+.nbox .bring{position:absolute;overflow:visible;pointer-events:none;z-index:5}.nbox .bring path{stroke-dasharray:100 100;animation:bring 1.1s ease-in-out infinite}
+@keyframes bring{0%{stroke-dashoffset:100;opacity:0}8%{opacity:1}50%{stroke-dashoffset:0}72%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+html body #fxtoast{top:50%!important;left:50%;width:min(92vw,420px);padding:0;border:0;border-radius:0;background:none!important;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;text-align:center;color:#fff8dc;translate:0 calc(-50% + 16px);scale:.92;filter:blur(8px);opacity:0;transition:opacity .25s ease,translate .45s cubic-bezier(.2,.8,.2,1),scale .45s cubic-bezier(.2,.9,.25,1.3),filter .35s ease}
+html body #fxtoast.on{opacity:1;translate:0 -50%;scale:1;filter:blur(0)}
+html body #fxtoast b{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 6px;opacity:1;color:#F7E85A;font:700 13px/1 'Times New Roman','Liberation Serif',Times,serif;text-transform:uppercase;letter-spacing:.55em;text-indent:.25em;text-shadow:0 1px 2px #000,0 0 10px rgba(0,0,0,.9);transition:letter-spacing .6s cubic-bezier(.2,.8,.2,1)}
+html body #fxtoast.on b{letter-spacing:.26em}
+html body #fxtoast b::before,html body #fxtoast b::after{content:"";width:0;height:1.5px;flex:none;background:linear-gradient(to right,transparent,#F7E85A);box-shadow:0 0 6px rgba(0,0,0,.8);transition:width .55s cubic-bezier(.2,.8,.2,1) .08s}
+html body #fxtoast b::after{background:linear-gradient(to left,transparent,#F7E85A)}
+html body #fxtoast.on b::before,html body #fxtoast.on b::after{width:54px}
+html body #fxtoast span{display:block;padding:0 10px;font:italic 700 27px/1.18 'Times New Roman','Liberation Serif',Times,serif;text-wrap:balance;text-shadow:0 2px 3px rgba(0,0,0,.95),0 0 12px rgba(0,0,0,.95),0 0 26px rgba(0,0,0,.9),0 0 48px rgba(0,0,0,.7)}
 </style>
 <style id="p46np">.nbox .pl.gone,.nbox .nt.gone{visibility:hidden!important;opacity:0!important;transition:none!important}.nbox .pl.done{opacity:1!important}</style>
 <style id="p46sh">body:has(#sheetFb:not([hidden])) #fields,body:has(#sheetFb:not([hidden])) #itabs{visibility:hidden!important}</style>
