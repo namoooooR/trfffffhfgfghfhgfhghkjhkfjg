@@ -900,7 +900,7 @@ background:linear-gradient(180deg,var(--felt),transparent 150px),radial-gradient
   </div>
 </div>
 
-<script type="application/json" id="appLog">{"ver": 55, "build": 97, "en": ["New Props difficulty: Floor, 1, 2, 3", "Props situations are picked differently and feel closer to a real game", "Keypad: you can choose a different keypad style", "“Check for updates” button in the settings", "Send feedback (an idea or a bug) straight from the app", "New look: full-screen table colour, taller answer row, updated keypad", "Shake to roll: press and hold the dice at the top to turn it on or off", "New look of the settings", "Quick settings next to the answer field (dice button)", "Fast mode: after a correct answer you go straight to the next situation", "World bet authentic: the World chip sits on the line between Any Seven and Horn High"], "fr": ["Nouvelle difficulté Props : Floor, 1, 2, 3", "Les situations Props sont choisies autrement et ressemblent plus à une vraie partie", "Clavier : vous pouvez choisir un autre style de clavier", "Bouton « Vérifier les mises à jour » dans les réglages", "Envoyez un commentaire (idée ou bug) directement depuis l’app", "Nouveau look : couleur de table plein écran, ligne de réponse plus haute, clavier mis à jour", "Secouer pour lancer : maintenez les dés en haut pour l’activer ou le désactiver", "Nouveau look des réglages", "Réglages rapides à côté du champ de réponse (bouton dé)", "Mode rapide : après une bonne réponse, vous passez directement à la situation suivante", "World bet authentique : la mise World est posée sur la ligne entre Any Seven et Horn High"]}</script>
+<script type="application/json" id="appLog">{"ver": 55, "build": 98, "en": ["New Props difficulty: Floor, 1, 2, 3", "Props situations are picked differently and feel closer to a real game", "Keypad: you can choose a different keypad style", "“Check for updates” button in the settings", "Send feedback (an idea or a bug) straight from the app", "New look: full-screen table colour, taller answer row, updated keypad", "Shake to roll: press and hold the dice at the top to turn it on or off", "New look of the settings", "Quick settings next to the answer field (dice button)", "Fast mode: after a correct answer you go straight to the next situation", "World bet authentic: the World chip sits on the line between Any Seven and Horn High"], "fr": ["Nouvelle difficulté Props : Floor, 1, 2, 3", "Les situations Props sont choisies autrement et ressemblent plus à une vraie partie", "Clavier : vous pouvez choisir un autre style de clavier", "Bouton « Vérifier les mises à jour » dans les réglages", "Envoyez un commentaire (idée ou bug) directement depuis l’app", "Nouveau look : couleur de table plein écran, ligne de réponse plus haute, clavier mis à jour", "Secouer pour lancer : maintenez les dés en haut pour l’activer ou le désactiver", "Nouveau look des réglages", "Réglages rapides à côté du champ de réponse (bouton dé)", "Mode rapide : après une bonne réponse, vous passez directement à la situation suivante", "World bet authentique : la mise World est posée sur la ligne entre Any Seven et Horn High"]}</script>
 <script>
 (function () {
   'use strict';
@@ -2818,9 +2818,11 @@ function fxMenu() {
   function fit() {
     /* drawn for 402 x 815: sections and the bar stay at the bottom, the logo takes the room above them */
     const W = window.innerWidth, H = window.innerHeight, k = Math.min(W / 402, H / 680), h = H / k, top0 = by('installBtn').hidden ? 0 : 40 / k;
-    const free = h - 552 - top0, gap = Math.max(12, Math.min(29, 29 * free / 263)), s = Math.min(1, Math.max(0.4, (free - gap - 12) / 143));
+    /* build 98: logo and sections sit 30px higher, the bottom bar stays */
+    const up = Math.max(0, Math.min(30, h - 782));
+    const free = h - 552 - top0 - up, gap = Math.max(12, Math.min(29, 29 * free / 263)), s = Math.min(1, Math.max(0.4, (free - gap - 12) / 143));
     st.style.height = h + 'px'; st.style.transform = 'translate(' + (W - 402 * k) / 2 + 'px,0) scale(' + k + ')';
-    g.style.top = (h - 815) + 'px'; logo.style.top = (h - 552 - gap - 143 * s) + 'px'; logo.style.transform = 'scale(' + s + ')';
+    g.style.top = (h - 815 - up) + 'px'; g.querySelector('.mmtb').style.transform = 'translateY(' + up + 'px)'; logo.style.top = (h - 552 - up - gap - 143 * s) + 'px'; logo.style.transform = 'scale(' + s + ')';
   }
   function labels() {
     const fr = settings.lang === 'fr', busy = by('upd').disabled, set = (id, x) => { const l = by(id).querySelector('.mml'); if (l.textContent !== x) l.textContent = x; };
@@ -2862,20 +2864,20 @@ function fxEnter(b, tr) {
       const an = (p, k, duration, easing, delay) => de.animate(k, { duration, easing, delay: delay || 0, fill: 'both', pseudoElement: '::view-transition-' + p });
       const grow = 'cubic-bezier(.45,.05,.1,1)', G = 760, soft = 'cubic-bezier(.22,.8,.25,1)', px = (...v) => v.map(x => x + 'px').join(' ');
       /* 1. the section itself grows to the whole screen: a clean sheet of felt with its glass edge */
-      an('new(root)', { clipPath: ['inset(' + px(r.top, W - r.right, H - r.bottom, r.left) + ' round 30px)', 'inset(0px 0px 0px 0px round 48px)'] }, G, grow);
-      an('group(mmcard)', { transform: ['translate(' + px(r.left) + ',' + px(r.top) + ')', 'translate(0px,0px)'], width: [px(r.width), px(W)], height: [px(r.height), px(H)], borderRadius: ['30px', '48px'] }, G, grow);
+      an('new(root)', { clipPath: ['inset(' + px(r.top, W - r.right, H - r.bottom, r.left) + ' round 30px)', 'inset(0px 0px 0px 0px round 0px)'] }, G, grow);
+      an('group(mmcard)', { transform: ['translate(' + px(r.left) + ',' + px(r.top) + ')', 'translate(0px,0px)'], width: [px(r.width), px(W)], height: [px(r.height), px(H)], borderRadius: ['30px', '0px'] }, G, grow);
       an('group(mmcard)', { boxShadow: ['inset 0 0 0 1.2px rgba(255,255,255,.4)', 'inset 0 0 0 1.2px rgba(255,255,255,0)'] }, G * 0.8, 'ease-in');
       /* 2. its art comes closer and dissolves, always in the middle of the sheet */
       an('image-pair(mmcard)', { transform: ['translateY(0px)', 'translateY(' + (H - r.height * W / r.width) / 2 + 'px)'] }, G, grow);
-      an('old(mmcard)', { transform: ['scale(1)', 'scale(1.22)'], filter: ['blur(0px)', 'blur(9px)'], opacity: [1, 0] }, 400, 'cubic-bezier(.4,0,.6,1)');
-      /* 3. the rest of the menu goes out of focus */
-      an('old(root)', { transform: ['scale(1)', 'scale(1.07)'], filter: ['blur(0px) brightness(1)', 'blur(10px) brightness(.55)'] }, G, grow);
+      an('old(mmcard)', { transform: ['scale(1)', 'scale(1.22)'], opacity: [1, 0] }, 400, 'cubic-bezier(.4,0,.6,1)');
+      /* 3. the rest of the menu fades back (no blur: it drops frames on iPhone) */
+      an('old(root)', { transform: ['scale(1)', 'scale(1.07)'], opacity: [1, 0.35] }, G, grow);
       /* 4. the trainer settles in part by part, only when the art is gone */
       const come = (p, y, s, delay) => { an('new(' + p + ')', { transform: ['translateY(' + y + 'px) scale(' + s + ')', 'none'] }, 640, soft, delay); an('new(' + p + ')', { opacity: [0, 1] }, 420, 'ease-out', delay); };
       come('mmfelt', 0, 0.94, 330); come('mmbar', -14, 1, 400); come('mmslip', 34, 1, 410); come('mmdock', 70, 1, 460);
     }).catch(() => {});
     /* the side blur of 2 and 12 is left out of the flight (it is drawn wrong there) and fades in after it */
-    const land = () => { end(); de.classList.add('fxaft'); setTimeout(() => de.classList.remove('fxaft'), 450); };
+    const land = () => { end(); document.getAnimations().forEach(x => { if (x.effect && /view-transition/.test(x.effect.pseudoElement || '')) x.cancel(); }); de.classList.add('fxaft'); setTimeout(() => de.classList.remove('fxaft'), 450); };
     vt.finished.then(land, land);
     return;
   }
