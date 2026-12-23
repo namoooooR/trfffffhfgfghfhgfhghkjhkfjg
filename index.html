@@ -900,7 +900,7 @@ background:linear-gradient(180deg,var(--felt),transparent 150px),radial-gradient
   </div>
 </div>
 
-<script type="application/json" id="appLog">{"ver": 55, "build": 107, "en": ["New Props difficulty: Floor, 1, 2, 3", "Props situations are picked differently and feel closer to a real game", "Keypad: you can choose a different keypad style", "“Check for updates” button in the settings", "Send feedback (an idea or a bug) straight from the app", "New look: full-screen table colour, taller answer row, updated keypad", "Shake to roll: press and hold the dice at the top to turn it on or off", "New look of the settings", "Quick settings next to the answer field (dice button)", "Fast mode: after a correct answer you go straight to the next situation", "World bet authentic: the World chip sits on the line between Any Seven and Horn High"], "fr": ["Nouvelle difficulté Props : Floor, 1, 2, 3", "Les situations Props sont choisies autrement et ressemblent plus à une vraie partie", "Clavier : vous pouvez choisir un autre style de clavier", "Bouton « Vérifier les mises à jour » dans les réglages", "Envoyez un commentaire (idée ou bug) directement depuis l’app", "Nouveau look : couleur de table plein écran, ligne de réponse plus haute, clavier mis à jour", "Secouer pour lancer : maintenez les dés en haut pour l’activer ou le désactiver", "Nouveau look des réglages", "Réglages rapides à côté du champ de réponse (bouton dé)", "Mode rapide : après une bonne réponse, vous passez directement à la situation suivante", "World bet authentique : la mise World est posée sur la ligne entre Any Seven et Horn High"]}</script>
+<script type="application/json" id="appLog">{"ver": 55, "build": 108, "en": ["New Props difficulty: Floor, 1, 2, 3", "Props situations are picked differently and feel closer to a real game", "Keypad: you can choose a different keypad style", "“Check for updates” button in the settings", "Send feedback (an idea or a bug) straight from the app", "New look: full-screen table colour, taller answer row, updated keypad", "Shake to roll: press and hold the dice at the top to turn it on or off", "New look of the settings", "Quick settings next to the answer field (dice button)", "Fast mode: after a correct answer you go straight to the next situation", "World bet authentic: the World chip sits on the line between Any Seven and Horn High"], "fr": ["Nouvelle difficulté Props : Floor, 1, 2, 3", "Les situations Props sont choisies autrement et ressemblent plus à une vraie partie", "Clavier : vous pouvez choisir un autre style de clavier", "Bouton « Vérifier les mises à jour » dans les réglages", "Envoyez un commentaire (idée ou bug) directement depuis l’app", "Nouveau look : couleur de table plein écran, ligne de réponse plus haute, clavier mis à jour", "Secouer pour lancer : maintenez les dés en haut pour l’activer ou le désactiver", "Nouveau look des réglages", "Réglages rapides à côté du champ de réponse (bouton dé)", "Mode rapide : après une bonne réponse, vous passez directement à la situation suivante", "World bet authentique : la mise World est posée sur la ligne entre Any Seven et Horn High"]}</script>
 <script>
 (function () {
   'use strict';
@@ -3074,7 +3074,7 @@ function fxLeave() {
 /* ---------- build 99: the only swipe left: from the left edge of a trainer back to the main menu ---------- */
 {
   let sx = null, sy = 0;
-  document.addEventListener('touchstart', e => { const t = e.touches[0]; sx = e.touches.length === 1 && t.clientX < 24 && e.target.closest && e.target.closest('#trainer') && !e.target.closest('.kpgear') ? t.clientX : null; sy = t.clientY; }, { capture: true, passive: true });
+  document.addEventListener('touchstart', e => { const t = e.touches[0]; sx = e.touches.length === 1 && t.clientX < 24 && e.target.closest && e.target.closest('#trainer') && !e.target.closest('.kpgear') && !e.target.closest('#dice') ? t.clientX : null; sy = t.clientY; }, { capture: true, passive: true });
   document.addEventListener('touchend', e => {
     if (sx === null) return; const t = e.changedTouches[0], dx = t.clientX - sx, dy = Math.abs(t.clientY - sy); sx = null;
     if (dx > 80 && dy < dx * 0.6 && document.documentElement.classList.contains('in-trainer')) fxLeave();
@@ -3478,15 +3478,31 @@ function fxLvRoll(L) {
   }
   L.rolls.push(s);
   if (out.length && !out[0].sev && Math.random() < FXLV.field) out[0].fld = fxMkFld({ n: s, comeout: out[0].comeout });
+  if (!out.length) out.push(fxLvIdle(L, s, snap));
   if (L.point) fxLvBets(L);
   return out;
 }
+function fxLvIdle(L, s, snap) { /* a screen with no payout: the come-out, a roll that pays nobody, or the wait for the first throw */
+  const on = snap.point, pl = on ? fxLvPass(L, on) : L.seats.slice(0, 3).map(p => ({ type: 'pass', pos: p.pos, flat: p.flat, total: p.flat, comeout: true }));
+  const x = numQ('pass', on || s, pl, !on, '', settings.payMode); x.fld = null;
+  if (on) { x.n = on; x.ratio = ODDS_R[on]; x.d = fxLvDice(s); }
+  x.live = { hand: L, roll: L.rolls.length, point: on, snap: snap, co: true };
+  return x;
+}
+function fxLvBar() { /* the input bar of a screen with no payout: throw, or go on when the rolls run by themselves */
+  const fr = fx104fr(), thr = settings.dthrow !== 'come' || !(fxLv && fxLv.point);
+  $('#fields').innerHTML = thr ? '<div class="cogo">' + (fr ? 'Lancez les dés' : 'Throw the dice') + '</div>' : '<button type="button" class="cogo">' + (fr ? 'Suivant' : 'Next') + '</button>';
+  const b = $('#fields button.cogo'); if (b) b.addEventListener('click', () => newQuestion());
+}
+let fxFly = false; /* the dice are in the air: the message waits until they land */
+const fxLvDice = s => { const a = ri(Math.max(1, s - 6), Math.min(6, s - 1)); return [a, s - a]; };
 function fxLvNext(T, lv) {
   if (fxLv && fxLv.over && !fxLv.queue.length) { fxLvLast = fxLv.done ? fxLv : null; fxLv = null; }
   if (!fxLv || fxLv.sig !== fxLvSig()) { fxLv = fxLvStart(T, lv); }
   const L = fxLv; let news = [];
-  if (!L.queue.length) { news = L.news; L.news = []; while (!L.queue.length) L.queue = fxLvRoll(L); }
-  const x = L.queue.shift(); x.live.news = news; x.live.set = !!L.set && x.live.point > 0; if (x.live.set) L.set = false; return x;
+  if (!L.queue.length && !L.opened) { L.opened = true; const w = fxLvIdle(L, 8, fxLvSnap(L)); w.live.wait = true; L.queue = [w]; }
+  if (!L.queue.length) { news = L.news; L.news = []; do { L.queue = fxLvRoll(L); } while (settings.dthrow === 'come' && L.queue[0].live.co && L.queue[0].live.point); }
+  const x = L.queue.shift(); x.live.news = news; x.live.set = !!L.set && (x.live.point > 0 || !!x.live.co); if (x.live.set) L.set = false; return x;
 }
 /* the chips of the bets that stay */
 function fxLvDeco(n) {
@@ -3496,12 +3512,13 @@ function fxLvDeco(n) {
 const fxLvLine = () => q.live.snap.line.slice(0, 2).map((s, i) => ({ k: 'side', sl: ['m', 't'][i], flat: s.flat, odds: s.odds }));
 function fxLvTitle() {
   if (!fxLvOn() || !q || !q.live) return ''; const fr = fx104fr(), l = q.live;
+  if (l.wait) return fr ? 'Nouveau lanceur' : 'New shooter';
   return (fr ? 'Lancer ' : 'Roll ') + l.roll + ' · ' + (l.point ? 'Point ' + l.point : 'Come-out');
 }
 function fxLvSay() {
   /* one line at the top: what happened since the last payout */
-  const l = q.live, fr = fx104fr(), a = []; if (!l || q.sev || sheetId || fxPg) return;
-  if (l.set) a.push(fr ? 'Le point est ' + l.point + '.' : 'The point is ' + l.point + '.');
+  const l = q.live, fr = fx104fr(), a = []; if (!l || l.wait || fxFly || q.sev || sheetId || fxPg) return;
+  if (l.set) a.push((fr ? 'Le point est ' : 'The point is ') + (l.point || q.n) + '.');
   l.news.slice(0, 2).forEach(e => a.push(e[2] ? (fr ? 'Le ' + e[0] + ' monte de ' : 'The ' + e[0] + ' goes up from ') + m(e[1]) + (fr ? ' à ' : ' to ') + m(e[2]) + '.' : (fr ? 'Le ' + e[0] + ' de ' + m(e[1]) + ' est retiré.' : 'The ' + m(e[1]) + ' on the ' + e[0] + ' comes down.')));
   if (q.players.some(p => p.off)) a.push(fr ? 'Les odds sont off : payez la mise.' : 'Odds are off: pay the flat.');
   if (!a.length) return;
@@ -3521,6 +3538,9 @@ function fxLvHTML() {
 {
   const nq = newQuestion; newQuestion = function () {
     const r = nq.apply(this, arguments); $('#trname').textContent = fxWeakTitle() || fxLvTitle() || t('tab_' + settings.trainer);
+    const co = !!(q && q.live && q.live.co); document.body.classList.toggle('fxco', co); document.body.classList.toggle('fxlive', !!(q && q.live));
+    if (co) { stopTimer(); q.answered = true; q.fld = null; fxLvBar();
+      if (q.live.wait) { $('#sum').textContent = fx104fr() ? 'Vos dés' : 'Your dice'; $('#stick').textContent = fx104fr() ? 'Glissez-les' : 'Drag them out'; } }
     if (q && q.live) { if (fxLvLast) { stopTimer(); const e = document.getElementById('fxtoast'); if (e) e.classList.remove('on'); fxPgOpen('hand'); } else fxLvSay(); }
     return r;
   };
@@ -3532,8 +3552,130 @@ function fxLvHTML() {
   const fi = finish; finish = function () { const qq = q; if (qq && qq.live && qq.live.end) qq.live.hand.done = true; return fi.apply(this, arguments); };
   const oh = openHome; openHome = function () { fxLv = null; fxLvLast = null; return oh.apply(this, arguments); }; /* leaving the table ends the hand */
   if (settings.live !== 'on') settings.live = 'off';
+  if (settings.dthrow !== 'come') settings.dthrow = 'all'; /* live table: throw every roll, or the come-out only */
   const s = document.createElement('style'); s.id = 'b105';
-  s.textContent = `#fxpg .rl{display:flex;flex-wrap:wrap;gap:6px}#fxpg .rl span{min-width:34px;padding:6px 0;border-radius:11px;text-align:center;background:rgba(0,0,0,.24);font-weight:650;font-variant-numeric:tabular-nums}#fxpg .rl .s7{background:#A51C1C}`;
+  s.textContent = `body.fxlive #dice{touch-action:none;cursor:grab}body.fxco .cogo{flex:1;border:0;padding:0;margin:0;height:56px;display:flex;align-items:center;justify-content:center;border-radius:18px;background:rgba(0,0,0,.32);color:#fff;font:700 20px/1 var(--display)}body.fxco #dock .kp,body.fxco #dock [data-k]{opacity:.35;pointer-events:none}#fxthrow{position:fixed!important;left:0!important;top:0!important;width:0!important;height:0!important;min-height:0!important;margin:0!important;padding:0!important;background:none!important;border:0!important;overflow:visible!important;z-index:9000;pointer-events:none;display:block!important}#fxthrow>span{position:absolute;display:block;will-change:transform}#fxthrow>span>*{display:block;width:100%!important;height:100%!important}#fxpg .rl{display:flex;flex-wrap:wrap;gap:6px}#fxpg .rl span{min-width:34px;padding:6px 0;border-radius:11px;text-align:center;background:rgba(0,0,0,.24);font-weight:650;font-variant-numeric:tabular-nums}#fxpg .rl .s7{background:#A51C1C}`;
+  document.head.appendChild(s);
+}
+
+/* ---------- casino dice: clear red glass, razor edges, flush white spots, the far faces show through ---------- */
+const FXPIP = { 1: [[50, 50]], 2: [[24, 24], [76, 76]], 3: [[24, 24], [50, 50], [76, 76]], 4: [[24, 24], [76, 24], [24, 76], [76, 76]], 5: [[24, 24], [76, 24], [50, 50], [24, 76], [76, 76]], 6: [[27, 22], [73, 22], [27, 50], [73, 50], [27, 78], [73, 78]] };
+const fxDots = (n, r, a) => FXPIP[n].map(p => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + r + '" ' + a + '/>').join('');
+const fxFace = n => '<path d="M0 0H100V100H0Z" fill="url(#gzF)"/>' + fxDots(7 - n, 8.4, 'fill="#FF9C90" opacity=".13"') + '<path d="M0 0H100V100H0Z" fill="url(#gzL)"/><path d="M0 0H58L30 100H0Z" fill="url(#gzS)"/>' +
+  FXPIP[n].map(p => '<circle cx="' + p[0] + '" cy="' + (p[1] + 1.2) + '" r="11" fill="#4A0006" opacity=".4"/>').join('') + fxDots(n, 10.4, 'fill="#fff"') + '<path d="M1 1H99V99H1Z" fill="none" stroke="#6E0610" stroke-opacity=".3" stroke-width="1.6"/>';
+const FXSTICK = '<path d="M-603.7 -703.1L-528.4 -617.8L-453.0 -532.6L-377.7 -447.4L-302.3 -362.2L-227.0 -277.0L-151.6 -191.8L-76.3 -106.5L-0.9 -21.3L0.1 -20.0L1.2 -18.7L2.2 -17.5L3.1 -16.2L4.0 -14.9L4.8 -13.6L5.6 -12.3L6.3 -11.0L6.9 -9.6L7.4 -8.1L7.7 -6.6L7.8 -5.0L7.7 -3.3L7.2 -1.7L6.6 -0.2L5.7 1.3L4.6 2.5L3.4 3.7L2.0 4.7L0.5 5.7L-1.2 6.6L-3.1 7.5L-5.1 8.3L-7.3 9.2L-9.9 10.5L-12.6 11.5L-15.4 12.4L-18.1 13.3L-20.9 14.1L-23.8 14.9L-26.6 15.7L-29.5 16.5L-32.4 17.2L-35.4 17.9L-38.4 18.5L-41.5 19.2L-44.5 19.8L-47.7 20.5L-50.9 21.1L-54.1 21.7L-57.4 22.3L-60.7 23.0L-64.1 23.6L-67.6 24.2L-71.1 24.9L-74.7 25.6L-78.4 26.2L-82.2 26.9L-82.3 26.3L-78.7 25.1L-75.2 23.9L-71.7 22.8L-68.3 21.7L-64.9 20.6L-61.6 19.5L-58.4 18.5L-55.2 17.5L-52.1 16.5L-49.0 15.5L-46.0 14.5L-43.0 13.5L-40.1 12.6L-37.2 11.6L-34.3 10.6L-31.5 9.7L-28.8 8.7L-26.1 7.7L-23.4 6.8L-20.7 5.8L-18.1 4.8L-15.5 3.8L-12.9 2.7L-10.2 2.0L-8.3 1.1L-6.6 0.3L-5.2 -0.6L-4.0 -1.3L-3.1 -2.1L-2.5 -2.7L-2.0 -3.3L-1.8 -3.7L-1.7 -4.1L-1.7 -4.3L-1.8 -4.4L-1.8 -4.5L-1.9 -4.8L-2.1 -5.1L-2.4 -5.6L-2.7 -6.1L-3.2 -6.8L-3.8 -7.6L-4.6 -8.4L-5.4 -9.3L-6.3 -10.3L-7.3 -11.4L-8.4 -12.5L-9.6 -13.7L-85.2 -98.6L-160.9 -183.6L-236.5 -268.5L-312.1 -353.5L-387.8 -438.4L-463.4 -523.4L-539.1 -608.3L-614.7 -693.3Z" transform="translate(9 13)" fill="#000" opacity=".28" filter="url(#gzSh)"/><path d="M-603.7 -703.1L-528.4 -617.8L-453.0 -532.6L-377.7 -447.4L-302.3 -362.2L-227.0 -277.0L-151.6 -191.8L-76.3 -106.5L-0.9 -21.3L0.1 -20.0L1.2 -18.7L2.2 -17.5L3.1 -16.2L4.0 -14.9L4.8 -13.6L5.6 -12.3L6.3 -11.0L6.9 -9.6L7.4 -8.1L7.7 -6.6L7.8 -5.0L7.7 -3.3L7.2 -1.7L6.6 -0.2L5.7 1.3L4.6 2.5L3.4 3.7L2.0 4.7L0.5 5.7L-1.2 6.6L-3.1 7.5L-5.1 8.3L-7.3 9.2L-9.9 10.5L-12.6 11.5L-15.4 12.4L-18.1 13.3L-20.9 14.1L-23.8 14.9L-26.6 15.7L-29.5 16.5L-32.4 17.2L-35.4 17.9L-38.4 18.5L-41.5 19.2L-44.5 19.8L-47.7 20.5L-50.9 21.1L-54.1 21.7L-57.4 22.3L-60.7 23.0L-64.1 23.6L-67.6 24.2L-71.1 24.9L-74.7 25.6L-78.4 26.2L-82.2 26.9L-82.3 26.3L-78.7 25.1L-75.2 23.9L-71.7 22.8L-68.3 21.7L-64.9 20.6L-61.6 19.5L-58.4 18.5L-55.2 17.5L-52.1 16.5L-49.0 15.5L-46.0 14.5L-43.0 13.5L-40.1 12.6L-37.2 11.6L-34.3 10.6L-31.5 9.7L-28.8 8.7L-26.1 7.7L-23.4 6.8L-20.7 5.8L-18.1 4.8L-15.5 3.8L-12.9 2.7L-10.2 2.0L-8.3 1.1L-6.6 0.3L-5.2 -0.6L-4.0 -1.3L-3.1 -2.1L-2.5 -2.7L-2.0 -3.3L-1.8 -3.7L-1.7 -4.1L-1.7 -4.3L-1.8 -4.4L-1.8 -4.5L-1.9 -4.8L-2.1 -5.1L-2.4 -5.6L-2.7 -6.1L-3.2 -6.8L-3.8 -7.6L-4.6 -8.4L-5.4 -9.3L-6.3 -10.3L-7.3 -11.4L-8.4 -12.5L-9.6 -13.7L-85.2 -98.6L-160.9 -183.6L-236.5 -268.5L-312.1 -353.5L-387.8 -438.4L-463.4 -523.4L-539.1 -608.3L-614.7 -693.3Z" fill="url(#gzW)" stroke="#5a3212" stroke-width="1.4" stroke-linejoin="round"/><path d="M-606.2 -700.9L-530.7 -615.8L-455.3 -530.6L-379.9 -445.4L-304.5 -360.3L-229.1 -275.1L-153.7 -190.0L-78.2 -104.8L-2.8 -19.6L-1.8 -18.4L-0.7 -17.1L0.3 -15.9L1.2 -14.7L2.1 -13.5L2.9 -12.3L3.7 -11.1L4.3 -9.9L4.8 -8.7L5.3 -7.5L5.6 -6.2L5.7 -4.9L5.6 -3.6L5.3 -2.3L4.8 -1.0L4.0 0.2L3.2 1.2L2.1 2.3L0.9 3.2L-0.5 4.1L-2.1 5.0L-3.8 5.9L-5.8 6.7L-7.9 7.6L-10.5 8.8L-13.2 9.8L-16.0 10.7L-18.7 11.6L-21.5 12.5L-24.3 13.4L-27.1 14.2L-30.0 15.0L-32.9 15.7L-35.8 16.5L-38.8 17.2L-41.8 17.9L-44.9 18.7L-48.0 19.4L-51.1 20.1L-54.3 20.8L-57.6 21.5" fill="none" stroke="#f1c795" stroke-width="2" stroke-opacity=".75"/><path d="M-611.4 -696.2L-535.9 -611.2L-460.3 -526.2L-384.8 -441.1L-309.2 -356.1L-233.6 -271.1L-158.1 -186.0L-82.5 -101.0L-7.0 -16.0L-5.8 -14.7L-4.8 -13.6L-3.8 -12.5L-2.8 -11.4L-2.0 -10.4L-1.2 -9.4L-0.6 -8.5L-0.0 -7.6L0.4 -6.8L0.7 -6.0L0.9 -5.3L1.1 -4.7L1.1 -4.1L1.0 -3.5L0.8 -2.9L0.5 -2.2L-0.0 -1.6L-0.7 -0.8L-1.6 -0.0L-2.7 0.8L-4.0 1.6L-5.5 2.4L-7.3 3.3L-9.3 4.2L-12.0 5.1L-14.6 6.1L-17.3 7.1L-19.9 8.0L-22.6 9.0L-25.4 9.9L-28.1 10.8L-30.9 11.7L-33.8 12.6L-36.6 13.5L-39.6 14.4L-42.5 15.2L-45.5 16.1" fill="none" stroke="#6e3f18" stroke-width="1.4" stroke-opacity=".6"/>';
+die = function (n) { return '<svg class="die gz" viewBox="0 0 100 100" role="img" aria-label="' + n + '">' + '<path d="M0 0H100V100H0Z" fill="#8E0912"/>' + fxFace(n) + '</svg>'; };
+{
+  const d = document.createElement('div'); d.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+  d.innerHTML = '<svg width="0" height="0"><defs><linearGradient id="gzB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D9202A"/><stop offset=".5" stop-color="#B40C18"/><stop offset="1" stop-color="#C4121E"/></linearGradient>' +
+    '<radialGradient id="gzL" cx=".8" cy=".84" r=".6"><stop offset="0" stop-color="#FF6A4C" stop-opacity=".38"/><stop offset=".5" stop-color="#FF3B2E" stop-opacity=".14"/><stop offset="1" stop-color="#FF3B2E" stop-opacity="0"/></radialGradient>' +
+    '<linearGradient id="gzS" x1="0" y1="0" x2=".8" y2=".8"><stop offset="0" stop-color="#fff" stop-opacity=".17"/><stop offset="1" stop-color="#fff" stop-opacity=".02"/></linearGradient>' +
+    '<linearGradient id="gzF" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#CF1A24" stop-opacity=".93"/><stop offset="1" stop-color="#A80C17" stop-opacity=".94"/></linearGradient><linearGradient id="gzW" gradientUnits="userSpaceOnUse" x1="0" y1="-12" x2="12" y2="0" spreadMethod="pad"><stop offset="0" stop-color="#d9a066"/><stop offset=".5" stop-color="#c58a52"/><stop offset="1" stop-color="#a9682f"/></linearGradient><filter id="gzSh" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="5"/></filter></defs></svg>';
+  document.body.appendChild(d);
+  const s = document.createElement('style'); s.id = 'b108dice';
+  s.textContent = 'html body #fxtoast:not(.sev) b,html body #fxtip b,html body #fxtoast span,html body #fxtip span{color:#E6C25A!important}html body #fxtoast:not(.sev) b::before{background:linear-gradient(to right,transparent,#E6C25A)!important}html body #fxtoast:not(.sev) b::after{background:linear-gradient(to left,transparent,#E6C25A)!important}#dice .die.gz{background:none!important;border-radius:1px!important;box-shadow:0 2px 5px rgba(0,0,0,.45)!important}#dice .die.gz circle{r:auto}#dice .die.gz circle[opacity]{display:inline}#dice .cf{background:none!important;box-shadow:none!important}#dice .cf .die.gz{box-shadow:none!important}' +
+    '#fxthrow .stk{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;will-change:transform}#fxthrow .cb{position:absolute;inset:0;transform-style:preserve-3d}#fxthrow .cb>svg{position:absolute;left:-100%;top:-100%;width:300%;height:300%;display:block}#fxthrow .sh{position:absolute;inset:9%;border-radius:3px;background:rgba(0,0,0,.5);box-shadow:0 0 5px 3px rgba(0,0,0,.5);transform:translate(7px,11px)}#fxthrow .sh i{position:absolute;inset:30%;border-radius:50%;background:rgba(190,24,20,.26);box-shadow:0 0 7px 6px rgba(190,24,20,.26)}';
+  document.head.appendChild(s);
+}
+/* ---------- live table: the dealer throws the dice. Drag them from the corner, they leave the screen, land on the table and go back ---------- */
+{
+  let thr = false, busy = false, g = null; 
+  const at = (x, y, r, k) => 'translate(' + x + 'px,' + y + 'px) rotate(' + r + 'deg) scale(' + (k || 1) + ')';
+  const need = () => fxLvOn() && q && q.live && fxLv && q.live.hand === fxLv && !fxLv.queue.length && !fxLv.over && fxLv.sig === fxLvSig() && (settings.dthrow !== 'come' || !fxLv.point);
+  const nq = newQuestion; newQuestion = function () {
+    if (need() && !thr) { if (sheetId === 'sheetFb') closeSheet(true); if (q.live.co) fxLvBar(); if (!sheetId) nudge(); return; }
+    return nq.apply(this, arguments);
+  };
+  const fi = finish; finish = function () { const was = settings.fast; if (need()) settings.fast = 'off'; try { return fi.apply(this, arguments); } finally { settings.fast = was; if (need() && q.answered) $('#stick').textContent = fx104fr() ? 'Lancez les dés' : 'Throw the dice'; } };
+  function nudge() { const d = $('#dice'); if (d && d.animate) d.animate([{ transform: 'none' }, { transform: 'translate(6px,5px) rotate(5deg)' }, { transform: 'translate(-3px,-2px) rotate(-3deg)' }, { transform: 'none' }], { duration: 320 }); }
+  function cube(n, z) {
+    const s = [1, 2, 3, 4, 5, 6].filter(k => k !== n && k !== 7 - n), a = s[0], v = k => { const i = k < 4 ? k - 1 : 6 - k, r = [0, 0, 0]; r[i] = k < 4 ? 1 : -1; return r; }, N = v(n), A = v(a), c = [N[1] * A[2] - N[2] * A[1], N[2] * A[0] - N[0] * A[2], N[0] * A[1] - N[1] * A[0]], b = [1, 2, 3, 4, 5, 6].find(k => v(k).every((x, i) => x === -c[i])), /* 1-2-3 run counterclockwise, as on real dice */ e = document.createElement('div'); e.className = 'cb';
+    e.innerHTML = [[7 - n, 'rotateY(180deg)'], [7 - a, 'rotateX(-90deg)'], [7 - b, 'rotateY(-90deg)'], [a, 'rotateX(90deg)'], [b, 'rotateY(90deg)'], [n, '']].map(f => '<svg viewBox="0 0 100 100" style="transform:' + f[1] + ' translateZ(' + (z / 2 - 0.2) + 'px) scale(.33333)">' + fxFace(f[0]) + '</svg>').join(''); e.style.transform = spin(0, 0, 0); return e;
+  }
+  const spin = (x, y, z) => 'perspective(420px) rotateX(' + x + 'deg) rotateY(' + y + 'deg) rotateZ(' + z + 'deg)';
+  function lift() {
+    const d = $('#dice'), o = document.createElement('div'); o.id = 'fxthrow'; o.className = 'qrow';
+    const list = Array.from(d.children).map(c => { const r = c.getBoundingClientRect(), w = document.createElement('span'), n = Number(c.getAttribute('aria-label')) || 1, cc = cube(n, r.width); w.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px'; const sh = document.createElement('div'); sh.className = 'sh'; sh.innerHTML = '<i></i>'; w.append(sh, cc); o.appendChild(w); return { w: w, c: cc, sh: sh, x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+    document.body.appendChild(o); d.style.visibility = 'hidden'; return { o: o, list: list };
+  }
+  const drop = h => { h.o.remove(); $('#dice').style.visibility = ''; };
+  const hide = v => ['#sum', '#stick'].forEach(id => { $(id).style.visibility = v ? 'hidden' : ''; });
+  function toss(h, dx, dy, ux, uy) {
+    busy = true; const W = innerWidth, H = innerHeight, far = Math.hypot(W, H);
+    const out = h.list.map((d, i) => d.w.animate([{ transform: d.w.style.transform || 'none' }, { transform: at(dx + ux * far + (i ? 26 : -26), dy + uy * far, 0, 1.3) }], { duration: 330, easing: 'cubic-bezier(.3,0,.9,.7)', fill: 'forwards' }));
+    h.list.forEach((d, i) => d.c.animate([{ transform: d.c.style.transform }, { transform: spin(-uy * 700 - i * 60, ux * 640, 160) }], { duration: 330, fill: 'forwards' }));
+    setTimeout(() => {
+      drop(h); thr = true; fxFly = true; setTimeout(() => { fxFly = false; if (q && q.live) fxLvSay(); }, 1000); try { newQuestion(); } finally { thr = false; }
+      hide(true); const n = lift(), br = $('#board').getBoundingClientRect(), dr = $('#dock').getBoundingClientRect(), line = q.kind === 'pass', cx = W * (line ? (settings.base === 3 ? 0.68 : 0.3) : 0.5), cy = Math.round(br.top + (Math.min(br.bottom, dr.top) - br.top) * (line ? 0.66 : 0.5)), M = settings.base === 3 ? -1 : 1, /* the stickman stands on the other side: everything is mirrored */ T = 950, LIE = 2250, SW = 480, PULL = 620, til = settings.persp === 'on' ? FX3.tilt : 0;
+      n.list.forEach((d, i) => {
+        const ox = M > 0 ? 0 : W + 60 - d.x + (i ? 24 : -24), oy = M > 0 ? 0 : 34, tx = cx + (i ? 36 : -30) - d.x, ty = cy + (i ? 12 : -9) - d.y, k = 1.42, rz = i ? 19 : -13, rest = spin(til, 0, rz);
+        const step = (x, y, z, o, ez) => ({ transform: at(tx + x * M, ty + y, 0, z), offset: o, easing: ez || 'linear' });
+        d.w.animate([step(M > 0 ? W - tx : tx + d.x + 70, 90 + i * 40, 1.8, 0, 'cubic-bezier(.3,.6,.6,1)'), step(70, -16, 1.42, 0.4, 'cubic-bezier(.2,.5,.6,1)'), step(34, -34, 1.64, 0.56, 'cubic-bezier(.4,0,.8,.5)'), step(14, 0, 1.42, 0.74, 'ease-out'), step(4, -6, 1.48, 0.86, 'ease-in'), step(0, 0, k, 1)], { duration: T, fill: 'both' });
+        d.sh.animate([{ transform: 'translate(34px,52px)', opacity: 0.25 }, { transform: 'translate(3px,5px)', opacity: 1, offset: 0.4 }, { transform: 'translate(18px,27px)', opacity: 0.5, offset: 0.56 }, { transform: 'translate(2px,4px)', opacity: 1, offset: 0.74 }, { transform: 'translate(2px,4px)', opacity: 1 }], { duration: T, fill: 'both' });
+        d.c.animate([{ transform: spin(til - 540 - i * 180, -540 * M, rz - 160 * M), easing: 'cubic-bezier(.25,.5,.4,1)' }, { transform: spin(til, 0, rz + (i ? -5 : 6)), offset: 0.76, easing: 'ease-out' }, { transform: rest }], { duration: T, fill: 'both' });
+        setTimeout(() => { /* the blade gathers the pair, then pulls it to the corner */
+          const gx = tx + (i ? -6 : 4), gy = ty + (i ? -8 : 6), o = { duration: SW * 0.4, easing: 'ease-out', fill: 'forwards' };
+          d.w.animate([{ transform: at(tx, ty, 0, k) }, { transform: at(gx, gy, 0, k) }], o); d.c.animate([{ transform: rest }, { transform: spin(til, 0, rz * 0.4) }], o);
+          setTimeout(() => {
+            const e = { duration: PULL, easing: 'cubic-bezier(.45,0,.3,1)', fill: 'forwards' };
+            d.w.animate([{ transform: at(gx, gy, 0, k) }, { transform: at(ox, oy, 0, M > 0 ? 1.091 : k) }], e); d.c.animate([{ transform: spin(til, 0, rz * 0.4) }, { transform: spin(0, 0, 0) }], e); d.sh.animate([{ opacity: 1 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }], e);
+          }, SW * 0.4);
+        }, LIE + SW * 0.6);
+      });
+      const stk = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); stk.setAttribute('class', 'stk'); stk.innerHTML = FXSTICK; stk.style.transform = 'translate(-900px,-900px)'; n.o.appendChild(stk);
+      setTimeout(() => {
+        const R = M > 0 ? n.list[1] : { x: W + 60 - 24, y: n.list[0].y + 40 }, X = cx + 66 * M, Y = cy + 44, p = (x, y) => ({ transform: 'translate(' + x + 'px,' + y + 'px) scale(' + M + ',1)' }), sx = R.x + 46 * M - X, sy = R.y + 34 - Y;
+        stk.animate([Object.assign(p(X - 200 * M, Y - 420), { easing: 'cubic-bezier(.2,.6,.4,1)' }), Object.assign(p(X + 46 * M, Y + 6), { offset: 0.62, easing: 'ease-in-out' }), p(X, Y)], { duration: SW, fill: 'both' });
+        setTimeout(() => {
+          stk.animate([p(X, Y), p(X + sx, Y + sy)], { duration: PULL, easing: 'cubic-bezier(.45,0,.3,1)', fill: 'both' });
+          setTimeout(() => stk.animate([p(X + sx, Y + sy), p(X + sx - 170 * M, Y + sy - 190)], { duration: 260, easing: 'ease-in', fill: 'both' }), PULL);
+        }, SW);
+      }, LIE);
+      setTimeout(() => { drop(n); hide(false); busy = false; if (M < 0) $('#dice').animate([{ transform: 'translateX(-110px)' }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.8,.3,1)' }); if (q) q.start = Date.now(); }, LIE + SW + PULL + 270);
+    }, 340);
+  }
+  const onDice = e => e.target.closest && e.target.closest('#dice') && fxLvOn() && q && q.live;
+  addEventListener('pointerdown', e => {
+    if (!onDice(e)) return; e.stopPropagation(); e.preventDefault(); if (busy || g || !e.isPrimary) return;
+    g = { id: e.pointerId, x0: e.clientX, y0: e.clientY, p: [[e.timeStamp, e.clientX, e.clientY]], far: 0, h: null };
+  }, true);
+  addEventListener('pointermove', e => {
+    if (!g || e.pointerId !== g.id) return; const dx = e.clientX - g.x0, dy = e.clientY - g.y0; g.far = Math.max(g.far, Math.hypot(dx, dy));
+    g.p.push([e.timeStamp, e.clientX, e.clientY]); while (g.p.length > 2 && e.timeStamp - g.p[0][0] > 90) g.p.shift();
+    if (g.far > 8) { if (!g.h) g.h = lift(); g.h.list.forEach((d, i) => { d.w.style.transform = at(dx + (i ? 6 : -6), dy, 0, 1.3); d.c.style.transform = spin(-dy * 0.8 + (i ? 14 : 0), dx * 0.8 - (i ? 0 : 12), dx * (i ? 0.3 : 0.2)); }); }
+  }, true);
+  const up = (e, cancel) => {
+    if (!g || e.pointerId !== g.id) return; const c = g; g = null; e.stopPropagation();
+    const dx = e.clientX - c.x0, dy = e.clientY - c.y0, ok = need() && q.answered;
+    if (cancel || !ok || (c.far > 8 && c.far < 60)) { if (c.h) drop(c.h); if (!cancel && !ok) nudge(); return; }
+    let ux = 0.75, uy = 0.66; if (c.far > 8) { const l = Math.hypot(dx, dy) || 1; ux = dx / l; uy = dy / l; }
+    toss(c.h || lift(), c.h ? dx : 0, c.h ? dy : 0, ux, uy);
+  };
+  addEventListener('pointerup', e => up(e), true); addEventListener('pointercancel', e => up(e, true), true);
+  addEventListener('click', e => { if (onDice(e)) { e.stopPropagation(); e.preventDefault(); } }, true);
+}
+
+/* ---------- the header: base and Live / shuffle are single buttons, like 2D / 3D ---------- */
+{
+  const SHUF = '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17h3.2c1.6 0 2.7-.8 3.6-2l4.4-6c.9-1.2 2-2 3.6-2H21M18 4l3 3-3 3M3 7h3.2c1.6 0 2.7.8 3.6 2M14.2 15c.9 1.2 2 2 3.6 2H21M18 14l3 3-3 3"/></svg>';
+  const bt = () => document.getElementById('basetog');
+  addEventListener('click', e => { /* the only visible base button switches to the other one */
+    const b = e.target.closest && e.target.closest('#basetog button[aria-pressed="true"]'); if (!b) return;
+    e.stopPropagation(); e.preventDefault(); const o = bt().querySelector('button[aria-pressed="false"]'); if (o) o.click();
+  }, true);
+  const sync = () => {
+    const tg = bt(); if (!tg) return; let el = document.getElementById('lrtog');
+    if (!el) {
+      el = document.createElement('span'); el.id = 'lrtog'; el.className = 'btog'; el.setAttribute('role', 'group'); el.innerHTML = '<button type="button" aria-pressed="true"></button>'; tg.parentNode.insertBefore(el, tg);
+      el.addEventListener('click', () => { settings.live = settings.live === 'on' ? 'off' : 'on'; saveSettings(); fxLv = null; fxLvLast = null; renderSettings(); newQuestion(); });
+    }
+    el.hidden = !q || q.trainer !== 'numbers' || !!fxWeak;
+    const on = settings.live === 'on', b = el.firstChild;
+    if (b.dataset.on !== String(on)) { b.dataset.on = String(on); b.innerHTML = on ? 'Live' : SHUF; b.setAttribute('aria-label', on ? 'Live table' : 'Random'); }
+  };
+  const nq = newQuestion; newQuestion = function () { const r = nq.apply(this, arguments); sync(); return r; };
+  const s = document.createElement('style'); s.id = 'b108hd';
+  s.textContent = 'html body .qrow .qbtns #lrtog{order:0}html body .qrow .qbtns #lrtog button,html body .qrow .qbtns #basetog button{min-width:40px;display:flex!important;align-items:center;justify-content:center}html body .qrow .qbtns #basetog button[aria-pressed=false]{display:none!important}';
   document.head.appendChild(s);
 }
 
@@ -4587,6 +4729,7 @@ function fxLvHTML() {
     h += grpHTML(t('set_mode'), segHTML('mode', [['free', t('mode_free')], ['streak', t('mode_streak')]]));
     if (tr === 'layout') h += grpHTML(t('set_layout_mode'), segHTML('layoutMode', [['steps', t('mode_steps')], ['total', t('mode_total')]]));
     if (tr === 'numbers') h += grpHTML(settings.lang === 'fr' ? 'Situations' : 'Situations', segHTML('live', [['off', settings.lang === 'fr' ? 'Au hasard' : 'Random'], ['on', settings.lang === 'fr' ? 'Table en direct' : 'Live table']]));
+    if (tr === 'numbers' && settings.live === 'on') h += grpHTML(settings.lang === 'fr' ? 'Lancer les dés' : 'Throw the dice', segHTML('dthrow', [['come', settings.lang === 'fr' ? 'Come-out seul' : 'Come-out only'], ['all', settings.lang === 'fr' ? 'Chaque lancer' : 'Every roll']]));
     if (tr === 'numbers') h += grpHTML(t('set_players'), segHTML('players', [[0, t('pl_random')]].concat([1, 2, 3, 4, 5, 6, 7, 8].map(v => [v, String(v)]))));
     if (tr === 'numbers') h += grpHTML(t('set_pay_mode'), segHTML('payMode', [['default', t('pay_default')], ['total', t('pay_total')], ['steps', t('pay_steps')]]));
     h += kindsGrp(tr);
