@@ -900,7 +900,7 @@ background:linear-gradient(180deg,var(--felt),transparent 150px),radial-gradient
   </div>
 </div>
 
-<script type="application/json" id="appLog">{"ver": 55, "build": 108, "en": ["New Props difficulty: Floor, 1, 2, 3", "Props situations are picked differently and feel closer to a real game", "Keypad: you can choose a different keypad style", "“Check for updates” button in the settings", "Send feedback (an idea or a bug) straight from the app", "New look: full-screen table colour, taller answer row, updated keypad", "Shake to roll: press and hold the dice at the top to turn it on or off", "New look of the settings", "Quick settings next to the answer field (dice button)", "Fast mode: after a correct answer you go straight to the next situation", "World bet authentic: the World chip sits on the line between Any Seven and Horn High"], "fr": ["Nouvelle difficulté Props : Floor, 1, 2, 3", "Les situations Props sont choisies autrement et ressemblent plus à une vraie partie", "Clavier : vous pouvez choisir un autre style de clavier", "Bouton « Vérifier les mises à jour » dans les réglages", "Envoyez un commentaire (idée ou bug) directement depuis l’app", "Nouveau look : couleur de table plein écran, ligne de réponse plus haute, clavier mis à jour", "Secouer pour lancer : maintenez les dés en haut pour l’activer ou le désactiver", "Nouveau look des réglages", "Réglages rapides à côté du champ de réponse (bouton dé)", "Mode rapide : après une bonne réponse, vous passez directement à la situation suivante", "World bet authentique : la mise World est posée sur la ligne entre Any Seven et Horn High"]}</script>
+<script type="application/json" id="appLog">{"ver": 55, "build": 110, "en": ["New Props difficulty: Floor, 1, 2, 3", "Props situations are picked differently and feel closer to a real game", "Keypad: you can choose a different keypad style", "“Check for updates” button in the settings", "Send feedback (an idea or a bug) straight from the app", "New look: full-screen table colour, taller answer row, updated keypad", "Shake to roll: press and hold the dice at the top to turn it on or off", "New look of the settings", "Quick settings next to the answer field (dice button)", "Fast mode: after a correct answer you go straight to the next situation", "World bet authentic: the World chip sits on the line between Any Seven and Horn High"], "fr": ["Nouvelle difficulté Props : Floor, 1, 2, 3", "Les situations Props sont choisies autrement et ressemblent plus à une vraie partie", "Clavier : vous pouvez choisir un autre style de clavier", "Bouton « Vérifier les mises à jour » dans les réglages", "Envoyez un commentaire (idée ou bug) directement depuis l’app", "Nouveau look : couleur de table plein écran, ligne de réponse plus haute, clavier mis à jour", "Secouer pour lancer : maintenez les dés en haut pour l’activer ou le désactiver", "Nouveau look des réglages", "Réglages rapides à côté du champ de réponse (bouton dé)", "Mode rapide : après une bonne réponse, vous passez directement à la situation suivante", "World bet authentique : la mise World est posée sur la ligne entre Any Seven et Horn High"]}</script>
 <script>
 (function () {
   'use strict';
@@ -1806,7 +1806,7 @@ let ov = ''; o += '<g transform="scale(1.035)">';     o += '<g transform="scale(
   const lining = (n, w) => { const g = GLYPH[n]; if (!g) return w; const r = 1205 / (g[1] - g[0]); return '<span style="display:inline-block;transform-origin:50% .849em;transform:translateY(' + (r * g[0] / 2048).toFixed(4) + 'em) scale(' + ((1 + r) / 2).toFixed(3) + ',' + r.toFixed(3) + ');-webkit-text-stroke:.014em currentColor">' + w + '</span>'; };
   const bigNum = (n, x, y, k) => { k = k || 1;
     const w = n === 6 ? 'SIX' : n === 9 ? 'NINE' : String(n), diag = n === 6 || n === 9;
-    const sq = q.kind !== 'pass', fs = Math.round((sq && diag ? 88 : n === 6 ? 60 : n === 9 ? 50 : n >= 10 ? 84 : 104) * (q.kind === 'pass' ? 1.3 : 1.35) * 0.9483 * k * (n >= 10 && q.kind !== 'pass' ? 1.07 : 1));
+    const sq = q.kind !== 'pass', fs = Math.round((sq && diag ? 88 : n === 6 ? 60 : n === 9 ? 50 : n >= 10 ? 84 : 104) * (q.kind === 'pass' ? 1.3 : 1.35) * 0.9483 * k * (diag ? 0.7735 : 1) * (n >= 10 && q.kind !== 'pass' ? 1.07 : 1));
     return '<span class="bignum" style="left:' + mx(x) + 'px;top:' + y + 'px;font-size:' + fs + 'px;transform:translate(-50%,-50%)' + (diag ? ' skewX(' + ((settings.base === 3 && q.kind === 'pass') ? 15 : -15) + 'deg)' : '') + ' rotate(' + (((settings.base === 3 && q.kind === 'pass') ? 45 - 23 : -45 + 23) * (diag ? 1 : 0) + 180) + 'deg)' + (q.kind === 'pass' ? '' : ' scaleY(1.07)') + (sq && diag ? ' scaleX(' + (n === 9 ? .66 : .74) + ')' : '') + '">' + (sq ? lining(n, w) : w) + '</span>';
   };
   const tickLine = (x1, y1, x2, y2) => '<path d="M' + x1 + ' ' + y1 + ' L' + x2 + ' ' + y2 + '"/>';
@@ -1843,6 +1843,7 @@ let ov = ''; o += '<g transform="scale(1.035)">';     o += '<g transform="scale(
       h += '</div>';
     });
     try { h += fxDecoSq(NBW, X1, Y0, NC2, nt); } catch (e) { /* ignore */ }
+    try { h += fxNearSq(NBW, X0, X1, Y0, Y1, xs, NC2, nt, one); } catch (e) { /* ignore */ }
     try { h += fxFieldSq(NBW, X1, Y0, NC2, nt); } catch (e) { /* ignore */ }
     return { h: h, w: NBW, hh: HH };
   }
@@ -1876,7 +1877,7 @@ let ov = ''; o += '<g transform="scale(1.035)">';     o += '<g transform="scale(
         const bounds = new Set(); RL.forEach(c => { bounds.add(c.a.toFixed(2)); bounds.add(c.b.toFixed(2)); });
         bounds.forEach(v => { const x = +v; if (x > XL + 1 && x < XR - 1) r += '<span class="vl" style="left:' + (loc(x) - 1) + 'px;top:0"></span>'; });
         { const LN = (x1, x2, y) => '<span class="hl" style="left:' + Math.min(loc(x1), loc(x2)) + 'px;top:' + (y - 1) + 'px;width:' + Math.abs(x2 - x1) + 'px"></span>', XV = CX + 38.168 + 23.7; const fe = b3 ? 2 : 12, xe = (q.n === fe && RL.length && RL[0].n === fe) ? RL[0].a : -600; r += LN(xe, XV, 43.85) + LN(xe, XV, 19.9).replace('class="hl"', 'class="hl hl2"'); }
-        RL.forEach(c => { const cx = (c.a + c.b) / 2, win = c.n === q.n; if (c.n !== undefined) r += '<span class="tx num" style="left:' + loc(cx) + 'px;top:' + (NY - L3 + NUMDY - (c.n === 9 ? 8.4 : 0) - (c.n === 6 || c.n === 9 ? 0.6 : c.n >= 10 ? 20.8 : 14)) + 'px"><b style="transform:rotate(' + (c.n === 6 || c.n === 9 ? 160 : 180) + 'deg)' + (c.n === 6 || c.n === 9 ? ' skewX(-12deg)' : '') + (c.n >= 10 && c.n !== 6 && c.n !== 9 ? ' scaleY(1.2267)' : '') + (c.n === 9 ? ';font-size:45px;translate:0 10px' : c.n === 6 ? ';font-size:58px' : (c.n <= 8 ? ';font-size:101px;translate:0 10px' : ';font-size:82px;translate:0 16.8px')) + '">' + wd(c.n) + '</b></span>';  });
+        RL.forEach(c => { const cx = (c.a + c.b) / 2, win = c.n === q.n; if (c.n !== undefined) r += '<span class="tx num" style="left:' + loc(cx) + 'px;top:' + (NY - L3 + NUMDY - (c.n === 9 ? 8.4 : 0) - (c.n === 6 || c.n === 9 ? 0.6 : c.n >= 10 ? 20.8 : 14)) + 'px"><b style="transform:rotate(' + (c.n === 6 || c.n === 9 ? 160 : 180) + 'deg)' + (c.n === 6 || c.n === 9 ? ' skewX(-12deg)' : '') + (c.n >= 10 && c.n !== 6 && c.n !== 9 ? ' scaleY(1.2267)' : '') + (c.n === 9 ? ';font-size:34.8px;translate:0 10px' : c.n === 6 ? ';font-size:44.9px' : (c.n <= 8 ? ';font-size:101px;translate:0 10px' : ';font-size:82px;translate:0 16.8px')) + '">' + wd(c.n) + '</b></span>';  });
         h += r + '</span>'; h += fxDeco(RL, b3); WPX = PX; }
       h += '<span class="pk' + (q.comeout ? ' off' : '') + '" style="left:' + (mx(WPX) + (b3 ? 23.7 : -23.7)) + 'px;top:' + ((q.comeout ? (q.deco && q.deco.some(Boolean) ? 431 : 409.2) : 436.35) + 21.2) + 'px">' + fxPkWord(q.comeout) + '</span>';
       }
@@ -2108,7 +2109,7 @@ function fxDeco(RL, b3) {
     if (!q.deco.some(Boolean)) { const ci = RL.findIndex(c => c.n !== undefined && (full || c.n !== q.n)); if (ci >= 0) q.deco[ci] = [{ buy: false, amt: dAmt(RL[ci].n, false, T, lv), p: [0, 1, 2][Math.floor(Math.random() * 3)] }]; }
   }
   let o = '';
-  RL.forEach((c, k) => { const d = q.deco[k]; if (!d) return; const cw = c.b - c.a; d.forEach(e => { if (c.m !== undefined && c.a + (b3 ? [137.5, 83, 28.5] : [28.5, 83, 137.5])[e.p] + 28 > c.m) return; const P = POS[e.p], X = c.a + (b3 ? [137.5, 83, 28.5][e.p] : [28.5, 83, 137.5][e.p]) - 23.7, Y0d = 387.5 + P[1] * 46, Hd = +/height="([\d.]+)"/.exec(towerSVG(e.amt, S))[1], Y = Y0d + (Hd - S) / 2; window.__NOTXT = true; try { o += nt(e.amt, X, Y, S).replace('class="nt"', 'class="nt deco"'); } finally { window.__NOTXT = false; } if (e.buy) o += '<span class="buytag deco" style="left:' + mx(X) + 'px;top:' + (Y + S / 2 - 1) + 'px;z-index:6;pointer-events:none">BUY</span>'; }); });
+  RL.forEach((c, k) => { const d = q.deco[k]; if (!d) return; const cw = c.b - c.a; d.forEach(e => { if (c.m !== undefined && c.a + (b3 ? [137.5, 83, 28.5] : [28.5, 83, 137.5])[e.p] + 28 > c.m) return; const P = POS[e.p], X = c.a + (b3 ? [137.5, 83, 28.5][e.p] : [28.5, 83, 137.5][e.p]) - 23.7, Y0d = 387.5 + P[1] * 46, Hd = +/height="([\d.]+)"/.exec(towerSVG(e.amt, S))[1], Y = Y0d + (Hd - S) / 2; window.__NOTXT = !q.live; /* live table: the chips show the real bet */ try { o += nt(e.amt, X, Y, S).replace('class="nt"', 'class="nt deco"'); } finally { window.__NOTXT = false; } if (e.buy) o += '<span class="buytag deco" style="left:' + mx(X) + 'px;top:' + (Y + S / 2 - 1) + 'px;z-index:6;pointer-events:none">BUY</span>'; }); });
   return o;
 }
 function fxTrashPending() { return !!(q && q.fld && q.fld.bets.some(b => b.need === 't' && !b.done)); }
@@ -2182,7 +2183,7 @@ function fxPersp() {
   if (on) { try { fxDigits(); } catch (e) { /* ignore */ } fx3d(); }
   { const bd = document.getElementById('board'); if (bd && !bd.dataset.fx3) { bd.dataset.fx3 = '1'; new MutationObserver(() => { if (document.body.classList.contains('fxpersp')) try { fx3d(); } catch (e) { /* ignore */ } }).observe(bd, { childList: true, subtree: true }); } }
   const dt = document.getElementById('dtog');
-  if (dt) { dt.hidden = !q || (q.trainer !== 'numbers' && q.trainer !== 'props'); dt.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.d === '3') === on))); if (!dt.dataset.w) { dt.dataset.w = '1'; dt.addEventListener('click', e => { const b = e.target.closest('button[data-d]'); if (!b) return; settings.persp = settings.persp === 'on' ? 'off' : 'on'; saveSettings(); fxPersp(); }); } }
+  if (dt) { dt.hidden = !q || (q.trainer !== 'numbers' && q.trainer !== 'props'); dt.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.d === '3') === on))); if (!dt.dataset.w) { dt.dataset.w = '1'; dt.addEventListener('click', e => { const b = e.target.closest('button[data-d]'); if (!b) return; settings.persp = settings.persp === 'on' ? 'off' : 'on'; saveSettings(); fxTilt = { nf: document.querySelector('#board .nfit'), till: performance.now() + 760 }; fxPersp(); }); } }
   if (!window.__fxPT) window.__fxPT = setInterval(() => { try { fxPersp(); } catch (e) { /* ignore */ } }, 250);
 }
 
@@ -2401,6 +2402,25 @@ function fxCenterPL() {
     const mg = cur + (want - have) / s; el.dataset.mg = mg; el.style.marginLeft = mg.toFixed(2) + 'px';
   });
 }
+function fxNearSq(NBW, X0, X1, Y0, Y1, xs, NC2, nt0, one0) {
+  /* the pass line is in sight only on the 2 and 12 boards: the ON puck stands on the neighbour number (3, 11), so it is clear that the pass line belongs to another point.
+     live table: only when that number really is the point of the hand */
+  let o = ''; const n = { 2: 3, 12: 11 }[q.n], SL = (X1 - X0) / 4;
+  if (n && !q.comeout && (!q.live || q.live.point === n)) o += '<span class="pk pksq' + (q.live ? ' under' : '') + '" style="left:' + mx(q.n === 2 ? X0 - SL * 2 : X1 + SL * 2) + 'px;top:' + (Y1 - 74) + 'px">' + fxPkWord(false) + '</span>';
+  if (!q.live) return o;
+  /* live table: the bets of the same hand on the numbers next door, every player in the same spot as when that number is paid */
+  const NB = [12, 11, 10, 9, 8, 6, 5, 4, 3, 2], wi = NB.indexOf(q.n), W = X1 - X0, near = h => h.replace('class="nt"', 'class="nt deco near"');
+  [-1, 1].forEach(d => (q.live.snap.bets[NB[wi + d]] || []).forEach(b => {
+    const top = b.sq < 4, x = xs[top ? b.sq : 7 - b.sq] + d * W;
+    if (b.type === 'come') {
+      const sh = .27 * NC + 10.9, y = top ? Y0 + .5 + NC + 3 + NC / 2 + sh - 6.4 : Y1 - .5 - NC - 3 - NC / 2;
+      window.__TY = 14.5; try { o += near(one0(b.flat, x, y, NC2)); } finally { window.__TY = 0; } if (b.odds) o += near(nt0(b.odds, x, y - sh + 3.5, NC2, 3)); return;
+    }
+    const y = (top ? Y0 + NC / 2 + .5 - 6.4 : Y1 - NC / 2 - .5) + 6.5; o += near(nt0(b.amt, x, y, NC2));
+    if (b.type === 'buy') { const k = (nt0(b.amt, 0, 0, NC2).match(/<g transform="translate\([^)]*\) rotate/g) || [1]).length; o += '<span class="buytag near" style="left:' + mx(x) + 'px;top:' + (y - (k - 1) * NC2 * 0.04 + 20.5) + 'px">BUY</span>'; }
+  }));
+  return o;
+}
 function fxDecoSq(NBW, X1, Y0, NC2, nt0) {
   /* place / buy / come situations: decorative pass line bets. Flat chips on the top PASS LINE band (always) or on the side band (2 / 12 boards);
      odds only beside a flat on the side band (outward from the line), they may run off the screen */
@@ -2418,7 +2438,7 @@ function fxDecoSq(NBW, X1, Y0, NC2, nt0) {
     q.decoSq = list;
   }
   const mxf = x => (b3 ? NBW - x : x), topY = Y0 + 2.9 + K * ((135.832 - WB / 2) - 370.3), sideX = NBW / 2 + K * sg * (E + WB / 2);
-  let o = ''; window.__NOTXT = true;
+  let o = ''; window.__NOTXT = !q.live;
   try {
     q.decoSq.forEach(d => {
       const mk = (a, x, y) => nt0(a, x, y, NC2).replace('class="nt"', 'class="nt deco"');
@@ -2795,9 +2815,12 @@ function fxPlane() {
   const h = M.map((r, i) => r[8] / r[i]);
   return (x, y) => { const w = h[6] * x + h[7] * y + 1; return [(h[0] * x + h[1] * y + h[2]) / w, (h[3] * x + h[4] * y + h[5]) / w]; };
 }
+let fxTilt = null, fxTiltT = 0;
 function fxFlat(fn) {
   /* run a function that measures the board with the tilt switched off for a moment */
   const nf = document.querySelector('#board .nfit'); if (!nf || !document.body.classList.contains('fxpersp') || nf.dataset.flat) return false;
+  /* the table is turning right now: measuring would cut the animation, so do it once the turn is over */
+  if (fxTilt && fxTilt.nf === nf && performance.now() < fxTilt.till) { if (!fxTiltT) fxTiltT = setTimeout(() => { fxTiltT = 0; fxTilt = null; try { fitBoard(); fxEndFlush(); fxSqNum(); } catch (e) { /* ignore */ } }, fxTilt.till - performance.now() + 30); return true; }
   nf.dataset.flat = '1'; nf.style.transition = 'none'; nf.style.transform = 'none';
   try { fn(); } finally { nf.style.transform = ''; void nf.offsetWidth; nf.style.transition = ''; delete nf.dataset.flat; }
   return true;
@@ -2862,8 +2885,9 @@ body.fxpersp #board .nfit:has(.pb3){outline:10px solid transparent}
 body.fxpersp #board .nbox .pl.act{filter:none}
 .t3d .t3gl{fill:none;stroke:none;stroke-width:4;stroke-linejoin:round}.pl.act .t3gl{stroke:rgba(127,217,168,.85)}
 .t3d .t3buy{transition:opacity .25s}.nbox.cphase .t3buy{opacity:.35}
-body.fxpersp #board .nbox .pk{box-shadow:0 2px 0 #b9b6ab,0 4px 0 #97948a,0 6px 0 #77756d,0 12px 14px rgba(0,0,0,.5)!important}
-body.fxpersp #board .nbox .pk.off{box-shadow:0 2px 0 #1d1d1d,0 4px 0 #111,0 6px 0 #000,0 12px 14px rgba(0,0,0,.5)!important}
+/* the puck is turned by 180 degrees, so its near edge is drawn with a negative offset */
+body.fxpersp #board .nbox .pk{box-shadow:0 -2px 0 #1d1d1d,0 -4px 0 #111,0 -6px 0 #000,0 -12px 14px rgba(0,0,0,.5)!important}
+body.fxpersp #board .nbox .pk.off{box-shadow:0 -2px 0 #1d1d1d,0 -4px 0 #111,0 -6px 0 #000,0 -12px 14px rgba(0,0,0,.5)!important}
 `; document.body.appendChild(st);
   setInterval(() => { try { fxSevSign(); } catch (e) { /* ignore */ } }, 200);
   /* long press on the answer button */
@@ -3404,7 +3428,7 @@ const FXLV = {
   styles: [['line', 0.3], ['place', 0.45], ['come', 0.25]], /* what a player mostly plays */
   place: { 6: 0.8, 8: 0.8, 5: 0.6, 9: 0.6, 4: 0.45, 10: 0.45, 3: 0.25, 11: 0.25, 2: 0.15, 12: 0.15 }, /* number covered by a place player */
   buy: 0.8,        /* 2 3 4 10 11 12: buy instead of place */
-  lineToo: 0.12,   /* a line / come player with a place bet on a number, times the table above */
+  lineToo: 0.12,   /* a line player who also has place bets */
   press: 0.4, down: 0.07, /* after a paid place / buy bet: raise it, take it down */
   reraise: 0.25,   /* new line bet after a made point differs from the last one */
   come: 0.7, comeMax: 3, /* a come player puts a Come bet out; most numbers at once */
@@ -3420,20 +3444,28 @@ function fxLvStart(T, lv) {
   const seats = line.map((pos, i) => {
     let r = Math.random(), st = 'line'; for (const s of FXLV.styles) { if (r < s[1]) { st = s[0]; break; } r -= s[1]; }
     if (st === 'place' && !c.place && !c.buy) st = 'line'; if (st === 'come' && !c.come) st = 'line';
-    return { pos: pos, sq: sq[i], style: st, flat: randFlat(T, lv), odds: 0, num: {}, come: {}, box: 0 };
+    /* one player = one size of money: the place unit u and the line bet go together, r tells how far from the 6 / 8 the player goes */
+    const near = v => Math.min(Math.max(T, Math.round(v / T) * T), Math.max(T, Math.floor(TMAX / T) * T)); let u, flat;
+    if (st === 'place') { u = randPlace(5, T, lv); flat = near(u * pick([0.5, 1, 1])); } else { flat = randFlat(T, lv); u = Math.min(Math.max(T, TMAX), flat * pick([1, 1, 2])); }
+    return { pos: pos, sq: sq[i], style: st, flat: flat, u: u, r: Math.random() * FXLV.place[6], out: pick([1, 1, 0.5]), buys: Math.random() < FXLV.buy, odds: 0, num: {}, come: {}, box: 0 };
   });
   return { sig: fxLvSig(), T: T, lv: lv, seats: seats, point: 0, rolls: [], news: [], queue: [], made: 0, pays: 0, clean: 0, secs: 0, paid: 0, over: false };
 }
-function fxLvAmt(n, L) {
-  const c = settings.cats, buy = fxLvBuyN(n) && c.buy && (!c.place || Math.random() < FXLV.buy);
+function fxLvAmt(n, L, s) {
+  /* the same money on every number: 6 / 8 in units of 6, the outer numbers the same or half */
+  const c = settings.cats, buy = fxLvBuyN(n) && c.buy && (!c.place || s.buys), u = s.u * (fxLvBuyN(n) && n !== 4 && n !== 10 ? s.out : 1), top = Math.max(L.T, TMAX);
   if (!buy && !c.place) return null;
-  return { type: buy ? 'buy' : 'place', amt: buy ? randBuy(L.T, L.lv) : randPlace(n, L.T, L.lv) };
+  if (buy) return { type: 'buy', amt: Math.max(buyMin(L.T), Math.min(top, Math.round(u / 5) * 5)) };
+  const st = Math.max(5, PLACE_STEP[n]), mn = Math.ceil(L.T / st) * st, x = st === 6 ? Math.floor(u / 5) * 6 : Math.round(u / st) * st;
+  return { type: 'place', amt: Math.max(mn, Math.min(Math.floor((st === 6 ? top * 1.2 : top) / st) * st, x)) };
 }
 function fxLvBets(L) {
-  /* between the rolls, with the point on: place bets go up, Come bets go out */
+  /* between the rolls, with the point on: place bets go up (in pairs from the 6 / 8 outwards, 2 / 12 last), Come bets go out */
+  const up = (s, n) => { const b = s.num[n] || s.come[n] ? null : fxLvAmt(n, L, s); if (b) s.num[n] = b; };
   L.seats.forEach(s => {
-    if (!s.set) { s.set = 1; ALLN.forEach(n => { if (n === L.point || s.num[n]) return; if (Math.random() < FXLV.place[n] * (s.style === 'place' ? 1 : FXLV.lineToo)) { const b = fxLvAmt(n, L); if (b) s.num[n] = b; } }); }
-    if (s.style === 'come' && !L.seats.some(p => p.box) && /* one bet in the Come box at a time */ Object.keys(s.come).length < FXLV.comeMax && Math.random() < FXLV.come) s.box = Math.random() < 0.7 ? s.flat : randFlat(L.T, L.lv);
+    if (!s.set) { s.set = 1; if (s.style === 'place' || (s.style === 'line' && Math.random() < FXLV.lineToo)) ALLN.forEach(n => { if (s.r >= FXLV.place[n]) return; if (n === L.point) s.gap = n; else up(s, n); }); }
+    else if (s.gap && s.gap !== L.point) { up(s, s.gap); s.gap = 0; } /* the number that was the point gets its bet once the point moves */
+    if (s.style === 'come' && !L.seats.some(p => p.box) && /* one bet in the Come box at a time */ Object.keys(s.come).length < FXLV.comeMax && Math.random() < FXLV.come) s.box = Math.random() < 0.8 ? s.flat : Math.min(s.flat * 2, Math.max(s.flat, TMAX));
   });
 }
 function fxLvPress(s, n, L, win) {
@@ -3446,7 +3478,8 @@ function fxLvPress(s, n, L, win) {
 }
 const fxLvPass = (L, n) => L.seats.map(s => { const r = ODDS_R[n], w = s.odds * r[0] / r[1]; return { type: 'pass', pos: s.pos, flat: s.flat, odds: s.odds, ratio: r, oddsWin: w, total: w + s.flat }; });
 function fxLvSnap(L) { /* what stands on the table at this moment, for the chips that are not paid */
-  return { line: L.seats.map(s => ({ flat: s.flat, odds: s.odds })), nums: ALLN.reduce((o, n) => { o[n] = L.seats.reduce((a, s) => a.concat(s.num[n] ? [s.num[n].amt] : [], s.come[n] ? [s.come[n].flat + s.come[n].odds] : []), []); return o; }, {}), point: L.point };
+  return { line: L.seats.map(s => ({ flat: s.flat, odds: s.odds })), nums: ALLN.reduce((o, n) => { o[n] = L.seats.reduce((a, s) => a.concat(s.num[n] ? [s.num[n].amt] : [], s.come[n] ? [s.come[n].flat + s.come[n].odds] : []), []); return o; }, {}),
+    bets: ALLN.reduce((o, n) => { o[n] = L.seats.reduce((a, s, i) => a.concat(s.num[n] ? [{ seat: i, sq: s.sq, type: s.num[n].type, amt: s.num[n].amt }] : [], s.come[n] ? [{ seat: i, sq: s.sq, type: 'come', flat: s.come[n].flat, odds: s.come[n].odds }] : []), []); return o; }, {}), point: L.point };
 }
 function fxLvRoll(L) {
   const s = ri(1, 6) + ri(1, 6), out = [], pm = settings.payMode, snap = fxLvSnap(L);
@@ -3474,7 +3507,7 @@ function fxLvRoll(L) {
     /* the table after the roll */
     paid.forEach(e => fxLvPress(e[0], s, L, e[1]));
     L.seats.forEach(p => { delete p.come[s]; if (p.box) { p.come[s] = { flat: p.box, odds: randOdds(s, p.box, L.lv) }; p.box = 0; } });
-    if (s === L.point) { L.point = 0; L.seats.forEach(p => { p.odds = 0; if (Math.random() < FXLV.reraise) p.flat = randFlat(L.T, L.lv); }); }
+    if (s === L.point) { L.point = 0; L.seats.forEach(p => { p.odds = 0; if (Math.random() < FXLV.reraise) { const f = Math.round(p.flat * pick([0.5, 2, 2]) / L.T) * L.T; if (f >= L.T && f <= Math.max(L.T, TMAX)) p.flat = f; } }); }
   }
   L.rolls.push(s);
   if (out.length && !out[0].sev && Math.random() < FXLV.field) out[0].fld = fxMkFld({ n: s, comeout: out[0].comeout });
@@ -3507,7 +3540,11 @@ function fxLvNext(T, lv) {
 /* the chips of the bets that stay */
 function fxLvDeco(n) {
   const L = q.live, a = L && n !== L.point ? L.snap.nums[n] : null; if (!a || !a.length) return null;
-  return a.slice(0, 3).map((amt, i) => ({ buy: false, amt: amt, p: (i + n) % 3 }));
+  /* a bet keeps its spot as long as it stays on the table */
+  const H = L.hand.spots || (L.hand.spots = {}), was = H[n] || {}, now = {}, key = b => b.seat + b.type, bs = L.snap.bets[n], amt = b => (b.type === 'come' ? b.flat + b.odds : b.amt);
+  bs.forEach(b => { const p = was[key(b)]; if (p !== undefined) now[key(b)] = p; });
+  bs.forEach(b => { if (now[key(b)] !== undefined) return; const p = [0, 1, 2].map(k => (k + n) % 3).find(k => !Object.values(now).includes(k)); if (p !== undefined) now[key(b)] = p; });
+  H[n] = now; return bs.filter(b => now[key(b)] !== undefined).map(b => ({ buy: false, amt: amt(b), p: now[key(b)] }));
 }
 const fxLvLine = () => q.live.snap.line.slice(0, 2).map((s, i) => ({ k: 'side', sl: ['m', 't'][i], flat: s.flat, odds: s.odds }));
 function fxLvTitle() {
@@ -3524,7 +3561,7 @@ function fxLvSay() {
   if (!a.length) return;
   let el = document.getElementById('fxtoast'); if (!el) { el = document.createElement('div'); el.id = 'fxtoast'; document.body.appendChild(el); }
   el.innerHTML = '<b></b><span></span>'; el.firstChild.textContent = l.set || !l.point ? 'Come-out' : 'Point ' + l.point; el.lastChild.textContent = a.join(' ');
-  el.classList.remove('sev'); fxBand(el); void el.offsetWidth; el.classList.add('on'); clearTimeout(fxTT); fxTT = setTimeout(() => el.classList.remove('on'), 700 + 700 * a.length);
+  el.classList.remove('sev'); fxBand(el); void el.offsetWidth; el.classList.add('on'); clearTimeout(fxTT); fxTT = setTimeout(() => el.classList.remove('on'), 1400 + 700 * a.length);
 }
 function fxLvHTML() {
   const L = fxLvLast, fr = fx104fr(); if (!L) return '';
@@ -5249,8 +5286,8 @@ html body #fxtip span{font-size:22px}
 <style id="b94rot">#rotlock{display:none}html.rotland #rotlock{display:flex;position:fixed;inset:0;z-index:2147483647;align-items:center;justify-content:center;background:var(--felt);color:#fff;font:600 20px/1.4 -apple-system,system-ui,sans-serif;text-align:center;padding:20px;touch-action:none}</style><script id="b94rotjs">(function(){if(Math.min(screen.width,screen.height)>=600)return;var d=document.createElement('div');d.id='rotlock';d.textContent='Turn your phone upright';function f(){var a=typeof window.orientation==='number'?window.orientation:(screen.orientation&&screen.orientation.angle)||0;if(!d.parentNode&&document.body)document.body.appendChild(d);document.documentElement.classList.toggle('rotland',Math.abs(a)===90||a===270)}addEventListener('orientationchange',f);addEventListener('resize',f);addEventListener('DOMContentLoaded',f);f();try{screen.orientation.lock('portrait').catch(function(){})}catch(e){}})();</script>
 <style id="b95ent">html.fxent.in-trainer .topbar{view-transition-name:mmbar}html.fxent.in-trainer #trainer .felt{view-transition-name:mmfelt}html.fxent.in-trainer .slip{view-transition-name:mmslip}html.fxent.in-trainer #dock{view-transition-name:mmdock}html.fxent.in-trainer #info{visibility:hidden}html.fxent .felt.oddl::before,html.fxent .felt.oddr::before{opacity:0}html.fxaft .felt.oddl::before,html.fxaft .felt.oddr::before{animation:fxaft .4s ease-out}@keyframes fxaft{from{opacity:0}}
 html.fxent::view-transition{background:#000;pointer-events:none}html.fxent::view-transition-group(*),html.fxent::view-transition-old(*),html.fxent::view-transition-new(*){animation:none;mix-blend-mode:normal}html.fxent::view-transition-image-pair(*){isolation:auto}html.fxent::view-transition-group(mmcard){overflow:clip}</style>
-<style id="b95top">html.in-trainer:has(#trainer:not([hidden])){background:linear-gradient(180deg,var(--felt) 0,transparent 170px) fixed,radial-gradient(ellipse 85% 70% at 50% 50%,color-mix(in srgb,var(--felt) 90%,white) 0%,var(--felt) 55%,color-mix(in srgb,var(--felt) var(--edge,52%),black) 100%) fixed,var(--felt)!important}html body .fxtex{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 70px);mask-image:linear-gradient(180deg,transparent 0,#000 70px)}</style>
-<style id="b97sb">#sbt{position:fixed;left:0;top:0;width:100%;height:12px;z-index:2}html.in-trainer #sbt{display:none}</style>
+<style id="b95top">html.in-trainer:has(#trainer:not([hidden])){background:linear-gradient(180deg,var(--felt) 0,var(--felt) 12px,transparent 170px) fixed,radial-gradient(ellipse 85% 70% at 50% 50%,color-mix(in srgb,var(--felt) 90%,white) 0%,var(--felt) 55%,color-mix(in srgb,var(--felt) var(--edge,52%),black) 100%) fixed,var(--felt)!important}html body .fxtex{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 70px);mask-image:linear-gradient(180deg,transparent 0,#000 70px)}</style>
+<style id="b97sb">#sbt{position:fixed;left:0;top:0;width:100%;height:12px;z-index:2}html.in-trainer .topbar{position:relative;z-index:3}</style>
 <style id="b99back">html.fxback.in-trainer .topbar{view-transition-name:mmbar}html.fxback.in-trainer #trainer .felt{view-transition-name:mmfelt}html.fxback.in-trainer .slip{view-transition-name:mmslip}html.fxback.in-trainer #dock{view-transition-name:mmdock}html.fxback.in-trainer #info{visibility:hidden}html.fxback .felt.oddl::before,html.fxback .felt.oddr::before{opacity:0}html.fxback::view-transition{background:#000;pointer-events:none}html.fxback::view-transition-group(*),html.fxback::view-transition-old(*),html.fxback::view-transition-new(*){animation:none;mix-blend-mode:normal}html.fxback::view-transition-old(root){z-index:2}</style>
 <style id="b100">
 .nbox .pk .pkw{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:block;overflow:visible}
@@ -5275,6 +5312,28 @@ html.fxhold #board,html.fxhold #trainer .qrow,html.fxhold .topbar,html.fxhold .s
 .felt .pber{right:0;-webkit-mask-image:linear-gradient(to left,#000 45%,transparent),linear-gradient(to bottom,transparent 40px,#000 130px);-webkit-mask-composite:source-in;mask-image:linear-gradient(to left,#000 45%,transparent),linear-gradient(to bottom,transparent 40px,#000 130px);mask-composite:intersect}
 </style>
 <style id="b100on">.nbox .pk.pk.pk:not(.off){border-width:2.5px!important}</style>
+<style id="b109pk">.nbox .pk.pksq{transform:translateX(-50%) rotate(180deg) scale(1.32)!important}.nbox .pk.pksq.under{z-index:0}.nbox.cphase .buytag.near{opacity:1}</style>
+<style id="b110hint">/* order hint: no blur. The header steps aside, the lines open from the middle, the sentence is written from left to right */
+html body #trainer .topbar,html body #trainer .qrow,html body #sevsign{transition:opacity .45s ease .12s}
+html body:has(#fxtoast.on) #trainer .topbar,html body:has(#fxtoast.on) #trainer .qrow,html body:has(#fxtoast.on) #sevsign{opacity:0;transition:opacity .24s ease}
+html body #fxtoast#fxtoast{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;-webkit-mask-image:none;mask-image:none;translate:none!important;justify-content:center!important;padding-bottom:14px!important;opacity:0;visibility:hidden;transition:opacity .3s ease,visibility 0s .3s!important}
+html body #fxtoast#fxtoast.on{opacity:1;visibility:visible;transition:opacity .2s ease .1s!important}
+html body #fxtoast#fxtoast b{margin-bottom:12px;letter-spacing:.26em;transition:none;text-shadow:0 1px 2px rgba(0,0,0,.55)}
+html body #fxtoast#fxtoast b::before,html body #fxtoast#fxtoast b::after{width:62px;transform:scaleX(0);transition:none;box-shadow:none}
+html body #fxtoast#fxtoast b::before{transform-origin:100% 50%}html body #fxtoast#fxtoast b::after{transform-origin:0 50%}
+html body #fxtoast#fxtoast span{padding:8px 16px 12px;font-size:29px;text-shadow:0 2px 4px rgba(0,0,0,.5);-webkit-mask:linear-gradient(100deg,#000 42%,transparent 58%) 100% 0/260% 100% no-repeat;mask:linear-gradient(100deg,#000 42%,transparent 58%) 100% 0/260% 100% no-repeat}
+html body #fxtoast#fxtoast.on b{animation:hnT .5s cubic-bezier(.2,.8,.2,1) .12s both}
+html body #fxtoast#fxtoast.on b::before,html body #fxtoast#fxtoast.on b::after{animation:hnL .6s cubic-bezier(.2,.8,.2,1) .2s both}
+html body #fxtoast#fxtoast.on span{animation:hnW .75s cubic-bezier(.35,.1,.3,1) .28s both,hnU .75s cubic-bezier(.2,.8,.2,1) .28s both}
+html body #fxtoast#fxtoast:not(.on) span{-webkit-mask:none;mask:none}
+html body #fxtoast#fxtoast:not(.on) b::before,html body #fxtoast#fxtoast:not(.on) b::after{transform:none}
+html body #fxtoast#fxtoast{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}html body #fxtoast#fxtoast.sev{padding-top:calc(env(safe-area-inset-top,0px) + 46px)}
+@keyframes hnT{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes hnL{to{transform:scaleX(1)}}
+@keyframes hnW{from{-webkit-mask-position:100% 0;mask-position:100% 0}to{-webkit-mask-position:0 0;mask-position:0 0}}
+@keyframes hnU{from{transform:translateY(7px)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){html body #fxtoast#fxtoast.on *,html body #fxtoast#fxtoast.on b::before,html body #fxtoast#fxtoast.on b::after{animation-duration:.01s;animation-delay:0s}}
+</style>
 <style id="p46np">.nbox .pl.gone,.nbox .nt.gone{visibility:hidden!important;opacity:0!important;transition:none!important}.nbox .pl.done{opacity:1!important}</style>
 <style id="p46sh">body:has(#sheetFb:not([hidden])) #fields,body:has(#sheetFb:not([hidden])) #itabs{visibility:hidden!important}</style>
 <style id="p46up">
