@@ -900,7 +900,7 @@ background:linear-gradient(180deg,var(--felt),transparent 150px),radial-gradient
   </div>
 </div>
 
-<script type="application/json" id="appLog">{"ver": 55, "build": 105, "en": ["New Props difficulty: Floor, 1, 2, 3", "Props situations are picked differently and feel closer to a real game", "Keypad: you can choose a different keypad style", "“Check for updates” button in the settings", "Send feedback (an idea or a bug) straight from the app", "New look: full-screen table colour, taller answer row, updated keypad", "Shake to roll: press and hold the dice at the top to turn it on or off", "New look of the settings", "Quick settings next to the answer field (dice button)", "Fast mode: after a correct answer you go straight to the next situation", "World bet authentic: the World chip sits on the line between Any Seven and Horn High"], "fr": ["Nouvelle difficulté Props : Floor, 1, 2, 3", "Les situations Props sont choisies autrement et ressemblent plus à une vraie partie", "Clavier : vous pouvez choisir un autre style de clavier", "Bouton « Vérifier les mises à jour » dans les réglages", "Envoyez un commentaire (idée ou bug) directement depuis l’app", "Nouveau look : couleur de table plein écran, ligne de réponse plus haute, clavier mis à jour", "Secouer pour lancer : maintenez les dés en haut pour l’activer ou le désactiver", "Nouveau look des réglages", "Réglages rapides à côté du champ de réponse (bouton dé)", "Mode rapide : après une bonne réponse, vous passez directement à la situation suivante", "World bet authentique : la mise World est posée sur la ligne entre Any Seven et Horn High"]}</script>
+<script type="application/json" id="appLog">{"ver": 55, "build": 106, "en": ["New Props difficulty: Floor, 1, 2, 3", "Props situations are picked differently and feel closer to a real game", "Keypad: you can choose a different keypad style", "“Check for updates” button in the settings", "Send feedback (an idea or a bug) straight from the app", "New look: full-screen table colour, taller answer row, updated keypad", "Shake to roll: press and hold the dice at the top to turn it on or off", "New look of the settings", "Quick settings next to the answer field (dice button)", "Fast mode: after a correct answer you go straight to the next situation", "World bet authentic: the World chip sits on the line between Any Seven and Horn High"], "fr": ["Nouvelle difficulté Props : Floor, 1, 2, 3", "Les situations Props sont choisies autrement et ressemblent plus à une vraie partie", "Clavier : vous pouvez choisir un autre style de clavier", "Bouton « Vérifier les mises à jour » dans les réglages", "Envoyez un commentaire (idée ou bug) directement depuis l’app", "Nouveau look : couleur de table plein écran, ligne de réponse plus haute, clavier mis à jour", "Secouer pour lancer : maintenez les dés en haut pour l’activer ou le désactiver", "Nouveau look des réglages", "Réglages rapides à côté du champ de réponse (bouton dé)", "Mode rapide : après une bonne réponse, vous passez directement à la situation suivante", "World bet authentique : la mise World est posée sur la ligne entre Any Seven et Horn High"]}</script>
 <script>
 (function () {
   'use strict';
@@ -1581,7 +1581,6 @@ background:linear-gradient(180deg,var(--felt),transparent 150px),radial-gradient
   if (settings.betsMode !== 'exact') settings.betsMode = 'upto';
   { const pv = Math.floor(Number(settings.players)); settings.players = pv === 0 ? 0 : Math.max(1, Math.min(8, pv || 3)); }
   settings.base = Number(settings.base) === 3 ? 3 : 2;
-  if (settings.sw !== 'off') settings.sw = 'on';
   { /* house rules: two sets, each remembers its own odds and commission */
     const h = settings.hr && typeof settings.hr === 'object' ? settings.hr : {}, od = v => (['12345', '345', '10'].indexOf(v) >= 0 ? v : '12345'), one = o => ({ odds: od((o || {}).odds), vig: (o || {}).vig === 'win' ? 'win' : 'up' });
     settings.hr = { set: h.set === 'std' ? 'std' : 'my', my: one(h.my), std: one(h.std), vig: 'up' };
@@ -2038,6 +2037,7 @@ function fxFlatTyped(i) {
   } catch (e) { /* ignore */ }
 }
 function fxPaid(f) {
+  fxStreakHit(f);
   /* called after a field is answered by typing */
   if (!q || q.kind !== 'pass' || q.trainer !== 'numbers') return; if (f.sub === 'come') { fxSevPaid(); return; } const p = q.players[f.pl]; if (!p) return;
   if (f.sub === 'flat' || (f.sub === 'payout' && p.comeout)) fxFlatTyped(f.pl);
@@ -2254,9 +2254,9 @@ function fxStackSVG(st, id, opt) {
   if (gold) o += '<ellipse rx="' + f(R + 0.6) + '" ry="' + f(ry + 0.6) + '" fill="none" stroke="#F8E985" stroke-width="1.9"/>';
   const tx = st.text;
   if (tx && tx.v) {
-    const w = tx.v.length, fs = (w <= 2 ? 19.5 : w === 3 ? 17.5 : w === 4 ? 15 : 12.5) * (opt.covered ? 0.72 : 1) * (opt.deco ? 1 : 0.97), /* decoration chips keep the full size */ ty = opt.covered ? 14.4 : 0;
+    const w = tx.v.length, fs = (w <= 2 ? 20 : w === 3 ? 18.5 : w === 4 ? 16.5 : 13.5) * (opt.covered ? 0.72 : 1) * (opt.deco ? 1 : 0.97), /* decoration chips keep the full size */ ty = opt.covered ? 14.4 : 0;
     /* the amount is printed on the chip: same tilt as the face */
-    o += '<g transform="scale(1 ' + q_ + ')"><text class="chd" x="-1" y="' + f(ty / q_) + '" dy=".35em" text-anchor="middle" style="font:700 ' + f(fs) + 'px ChipNum,Georgia,serif;letter-spacing:-.04em' + (!gold && st.chips[n - 1].white ? ';stroke:#2E2E36!important;stroke-width:1.9px!important' : '') + '" fill="#fff" stroke="' + (gold ? '#000' : st.chips[n - 1].white ? '#26262A' : tx.ink) + '" stroke-width="' + (gold ? 2.6 : st.chips[n - 1].white ? 2.4 : 1.5) + '" stroke-linejoin="round" paint-order="stroke"><tspan font-size="' + f(fs * 0.5) + '" dy="' + f(fs * 0.2) + '">$</tspan><tspan dx=".6" dy="' + f(fs * 0.13) + '">' + tx.v + '</tspan></text></g>';
+    o += '<g transform="scale(1 ' + q_ + ')"><text class="chd" x="-1" y="' + f(ty / q_) + '" dy=".35em" text-anchor="middle" style="font:800 ' + f(fs) + 'px var(--display);letter-spacing:-.02em' + (!gold && st.chips[n - 1].white ? ';stroke:#2E2E36!important;stroke-width:1.9px!important' : '') + '" fill="#fff" stroke="' + (gold ? '#000' : st.chips[n - 1].white ? '#26262A' : tx.ink) + '" stroke-width="' + (gold ? 2.6 : st.chips[n - 1].white ? 2.4 : 1.5) + '" stroke-linejoin="round" paint-order="stroke"><tspan font-size="' + f(fs * 0.468) + '" dy="' + f(fs * 0.164) + '">$</tspan><tspan dy="' + f(fs * 0.186) + '">' + tx.v + '</tspan></text></g>';
   }
   if (opt.buy) o += '<g class="t3buy" transform="translate(0 ' + f(ry + 1) + ')"><rect x="-17" y="-7" width="34" height="14" rx="7" fill="url(#t3gd)" stroke="#6E5A14" stroke-width=".6"/><text y=".5" dy=".35em" text-anchor="middle" style="font:800 10.5px var(--display);letter-spacing:.04em" fill="#1b1608">BUY</text></g>';
   return o + '</g>';
@@ -2580,34 +2580,31 @@ function fxPinch() {
   b.addEventListener('touchend', end); b.addEventListener('touchcancel', end);
 }
 function fxTipText(n) {
-  /* short payout rule of the bet under the finger; never the answer itself */
-  const fr = settings.lang === 'fr';
+  /* the pay-out ratio and the calculation of the bet under the finger; never the answer itself */
+  const fr = settings.lang === 'fr', nm = x => m(x).replace('$', '').trim(), pays = (a, b) => (fr ? 'paie ' : 'pays ') + a + ':' + b;
   if (q.sev) return null;
-  if (n.classList.contains('fchip')) return ['Field', fr ? '3, 4, 9, 10, 11 paient 1:1. 2 et 12 paient double (2:1).' : '3, 4, 9, 10, 11 pay 1:1. 2 and 12 pay double (2:1).'];
-  const pl = n.closest('.pl'); if (!pl) return null; const p = q.players[+pl.getAttribute('data-pl')]; if (!p) return null;
-  const idx = [...pl.querySelectorAll(':scope > .nt:not(.ghost)')].indexOf(n), N = q.n;
-  const how = r => { const a = r[0], c = r[1]; if (c === 1) return fr ? 'mise × ' + a : 'bet × ' + a; if (c === 2) return fr ? 'moitié de la mise × ' + a : 'half the bet × ' + a; return fr ? 'mise ÷ ' + c + ' × ' + a : 'bet ÷ ' + c + ' × ' + a; };
-  const line = r => (fr ? 'Paie ' : 'Pays ') + r[0] + ':' + r[1] + ' = ' + how(r) + '.';
-  const flat = fr ? 'Paie 1:1 = le même montant que la mise.' : 'Pays 1:1 = same amount as the bet.';
-  if (q.kind === 'pass') return idx === 0 ? ['Pass Line', flat] : [(fr ? 'Cotes sur ' : 'Odds on ') + N, line(ODDS_R[N])];
-  if (p.type === 'come') return idx === 0 ? ['Come ' + N, flat] : [(fr ? 'Cotes Come ' : 'Come odds ') + N, line(ODDS_R[N])];
-  if (p.type === 'buy') return ['Buy ' + N, line(BUY_R[N]) + (settings.hr.vig === 'win' ? (fr ? ' Moins la commission : 1 $ par tranche de 20 $.' : ' Minus the commission: $1 per full $20.') : (fr ? ' Commission : 1 $ par tranche de 20 $.' : ' Commission: $1 per full $20.'))];
-  return ['Place ' + N, line(PLACE_R[N]) + (PLACE_R[N][1] === 2 || PLACE_R[N][1] === 4 ? (fr ? ' Arrondi au dollar inférieur.' : ' Rounded down to the dollar.') : '')];
+  if (n.classList.contains('fchip')) { const f = q.fld && q.fld.bets[+n.dataset.fi], k = q.n === 2 || q.n === 12 ? 2 : 1; return !f ? null : f.need === 't' ? ['Field', fr ? 'perd' : 'loses'] : ['Field ' + pays(k, 1), nm(f.amt) + ' × ' + k]; }
+  const pl = n.closest('.pl'); if (!pl) return null; const i = +pl.getAttribute('data-pl'), p = q.players[i]; if (!p) return null;
+  const idx = [...pl.querySelectorAll(':scope > .nt:not(.ghost)')].indexOf(n), line = (v, r, end) => [pays(r[0], r[1]) + (v * r[0] % r[1] ? (fr ? ', arrondi en bas' : ', rounded down') : ''), nm(v) + (r[1] > 1 ? ' ÷ ' + r[1] : '') + ' × ' + r[0] + (end || '')];
+  if (p.type === 'pass' || p.type === 'come') return idx === 0 || !p.odds ? line(p.flat, [1, 1]) : p.off ? [fr ? 'cotes off' : 'odds are off', nm(p.odds)] : line(p.odds, p.ratio);
+  const c = q.fields.find(f => f.pl === i && f.sub === 'cont'), w = q.fields.find(f => f.pl === i && f.sub === 'payout');
+  if (c && !c.done && w && w.done) return [fr ? '1 $ par 20 $' : '$1 per $20', nm(p.amount) + ' ÷ 20'];
+  return line(p.amount, p.ratio, p.type === 'buy' && settings.hr.vig === 'win' ? ' − ' + nm(p.cont) : '');
 }
 function fxTip() {
   /* hold a bet: a small card above it explains the payout */
   const b = document.getElementById('board'); if (!b || b.dataset.tip) return; b.dataset.tip = '1';
   let tm = 0, x = 0, y = 0;
-  const hide = () => { clearTimeout(tm); const el = document.getElementById('fxtip'); if (el) el.classList.remove('on'); };
+  const hide = () => { clearTimeout(tm); const el = document.getElementById('fxhold'); if (el) el.classList.remove('on'); };
   b.addEventListener('pointerdown', e => {
     hide(); if (!q || !e.isPrimary) return;
-    if (q.trainer === 'props') { const c = e.target.closest && e.target.closest('.pb3 .bd3, .pb3 .plq, .pb3 .c3:not(.ttl), .pb3 .crb'); if (!c) return; x = e.clientX; y = e.clientY; tm = setTimeout(() => { try { if (!window.__pinch && c.isConnected) fxTipShow(fxPropTip(c)); } catch (err) { /* ignore */ } }, 380); return; }
+    if (q.trainer === 'props') { const c = e.target.closest && e.target.closest('.pb3 .bd3, .pb3 .plq, .pb3 .c3:not(.ttl), .pb3 .crb'); if (!c) return; x = e.clientX; y = e.clientY; tm = setTimeout(() => { try { if (!window.__pinch && c.isConnected) fxTipShow(fxPropTip(c), x, y); } catch (err) { /* ignore */ } }, 380); return; }
     if (q.trainer !== 'numbers') return;
     const n = fxHitChip(e); if (!n || n.classList.contains('deco') || n.classList.contains('ghost')) return;
     x = e.clientX; y = e.clientY;
     tm = setTimeout(() => {
       try {
-        if (window.__pinch || !n.isConnected) return; fxTipShow(fxTipText(n));
+        if (window.__pinch || !n.isConnected) return; fxTipShow(fxTipText(n), x, y);
       } catch (err) { /* ignore */ }
     }, 380);
   });
@@ -2805,7 +2802,7 @@ function fxFlat(fn) {
 function fxGiveUp() {
   /* long press on the answer button: show the answer with the explanation, then Next */
   if (!q || q.answered) return;
-  q.peek = true; q.gave = true;
+  q.peek = true; q.gave = true; fxStreakLost();
   if (q.fld) q.fld.bets.forEach(b => { b.done = true; });
   if (q.sev) { q.sev.line = true; q.sev.deco = true; }
   q.fields.forEach(f => { const inp = document.getElementById('in-' + f.id); if (inp && !f.skip) inp.value = dispVal(String(f.ans)); f.done = true; });
@@ -2857,7 +2854,6 @@ body.fxpersp #board .nbox .nt{z-index:var(--z3,2)!important}
 body.fxpersp #board .nbox .buytag,body.fxpersp #board .nbox .bring{visibility:hidden!important}
 .nt>.t3d{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
 body.fxpersp #board .nfit:has(.pb3){outline:10px solid transparent}
-@font-face{font-family:ChipNum;font-weight:700;font-display:block;src:url(data:font/woff2;base64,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) format('woff2')}
 .t3lay{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;display:none;z-index:9}body.fxpersp .t3lay{display:block}body.fxpersp #board .pb3 .bd3>svg.chip{visibility:hidden}
 .t3d .t3s,.t3lay .t3s{position:absolute;overflow:visible;transform-origin:0 0}
 body.fxpersp #board .nbox .pl.act{filter:none}
@@ -2903,11 +2899,13 @@ function fxHitChip(e) {
   document.querySelectorAll('#board .nbox .nt').forEach(c => { const cs = getComputedStyle(c); if (cs.visibility === 'hidden' || cs.opacity === '0') return; const sv = c.querySelector('.t3s'); if (!sv || c.classList.contains('ghost') && !c.classList.contains('fghost')) return; const r = sv.getBoundingClientRect(), y = Math.max(r.top - sv.dataset.h, Math.min(r.top, e.clientY)), d = Math.hypot(r.left - e.clientX, y - e.clientY) + Math.abs(r.top - sv.dataset.h - e.clientY) * 0.02; if (d < 26 && d < bd) { bd = d; best = c; } });
   return best;
 }
-function fxTipShow(tx) {
+function fxTipShow(tx, x, y) {
+  /* tx = [small line, main line]; stands above the finger, inside the screen */
   if (!tx) return;
-  let el = document.getElementById('fxtip'); if (!el) { el = document.createElement('div'); el.id = 'fxtip'; el.innerHTML = '<b></b><span></span>'; document.body.appendChild(el); }
-  el.firstChild.textContent = tx[0]; el.lastChild.textContent = tx[1];
-  fxBand(el); const tn = document.getElementById('fxtoast'); if (tn) tn.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+  let el = document.getElementById('fxhold'); if (!el) { el = document.createElement('div'); el.id = 'fxhold'; el.innerHTML = '<small></small><b></b>'; document.body.appendChild(el); }
+  el.firstChild.textContent = tx[0]; el.lastChild.textContent = tx[1].charAt(0).toUpperCase() + tx[1].slice(1); el.classList.toggle('lg', tx[1].length > 24);
+  const w = el.offsetWidth, h = el.offsetHeight, W = window.innerWidth, l = Math.max(8, Math.min(W - w - 8, x - w / 2)), up = y - 46 - h >= 8;
+  el.style.left = l + 'px'; el.style.top = (up ? y - 46 - h : y + 46) + 'px'; el.style.transformOrigin = (x - l) + 'px ' + (up ? '100%' : '0'); el.classList.add('on');
 }
 function fxPropTip(c) {
   /* which props bet is under the finger -> its name and payout rule */
@@ -3073,14 +3071,14 @@ function fxLeave() {
 /* ---------- build 99: the only swipe left: from the left edge of a trainer back to the main menu ---------- */
 {
   let sx = null, sy = 0;
-  document.addEventListener('touchstart', e => { const t = e.touches[0]; sx = e.touches.length === 1 && t.clientX < 24 && e.target.closest && e.target.closest('#trainer') ? t.clientX : null; sy = t.clientY; }, { capture: true, passive: true });
+  document.addEventListener('touchstart', e => { const t = e.touches[0]; sx = e.touches.length === 1 && t.clientX < 24 && e.target.closest && e.target.closest('#trainer') && !e.target.closest('.kpgear') ? t.clientX : null; sy = t.clientY; }, { capture: true, passive: true });
   document.addEventListener('touchend', e => {
     if (sx === null) return; const t = e.changedTouches[0], dx = t.clientX - sx, dy = Math.abs(t.clientY - sy); sx = null;
     if (dx > 80 && dy < dx * 0.6 && document.documentElement.classList.contains('in-trainer')) fxLeave();
   }, { capture: true, passive: true });
 }
 
-/* ---------- build 104: house rules, statistics by number, stopwatch, Show button ---------- */
+/* ---------- build 104: house rules, statistics by number, clock, streak, hint, Show button ---------- */
 const fx104fr = () => settings.lang === 'fr';
 const fxCents = p => { const x = p.amount * p.ratio[0] / p.ratio[1]; return x === p.win ? m(x) : (fx104fr() ? x.toFixed(2).replace('.', ',') + ' $' : '$' + x.toFixed(2)) + ' → ' + m(p.win); };
 /* --- statistics: one record per payout (flat payouts and the commission are not counted) --- */
@@ -3094,12 +3092,12 @@ function fxStatKey(qq, f) {
   const p = qq.players[f.pl]; return p ? p.type + '|' + qq.n : null;
 }
 function fxRecord(qq, f) {
-  const key = fxStatKey(qq, f), s = fxSecs(), clean = !f.miss;
+  const key = fxStatKey(qq, f), s = fxSecs(), clean = !f.miss && !f.shown; /* shown: the hint with the answer was opened */
   fxLast = { s: s, best: 0, until: Date.now() + 1800 };
   if (!key) return;
   const r = nst.k[key] = nst.k[key] || [0, 0, 0, 0, 0]; /* payouts, right at the first try, timed payouts, their seconds, best time */
   r[0]++; if (clean) r[1]++;
-  if (s < 180) {
+  if (s < 180 && !f.shown) {
     r[2]++; r[3] = Math.round((r[3] + s) * 10) / 10; if (clean && (!r[4] || s < r[4])) r[4] = Math.round(s * 10) / 10;
     const day = fxDay(new Date()), d = nst.d[day] = nst.d[day] || [0, 0]; d[0]++; d[1] = Math.round((d[1] + s) * 10) / 10;
     const ks = Object.keys(nst.d).sort(); while (ks.length > 60) delete nst.d[ks.shift()];
@@ -3114,8 +3112,8 @@ function fxRecord(qq, f) {
     const right = f && !isNaN(v) && (Math.abs(v - f.ans) < 0.005 || (f.alt != null && Math.abs(v - f.alt) < 0.005));
     const r = fn.apply(this, arguments);
     if (f && !was && !isNaN(v) && !qq.gave) {
-      if (right && (f.done || qq.answered)) { fxRecord(qq, f); if (q === qq) fxT0 = Date.now(); }
-      else if (!right && row && row.classList.contains('no')) f.miss = true;
+      if (right && (f.done || qq.answered)) { fxHintOff(); fxRecord(qq, f); if (q === qq) fxT0 = Date.now(); }
+      else if (!right && row && row.classList.contains('no')) { f.miss = true; fxStreakLost(); }
     }
     return r;
   };
@@ -3126,16 +3124,107 @@ function fxRecord(qq, f) {
 }
 /* --- stopwatch in the input bar --- */
 const fxFmt = s => { const x = s < 100 ? s.toFixed(1) : String(Math.round(s)); return fx104fr() ? x.replace('.', ',') + ' s' : x + ' s'; };
+/* the dice of the input bar can be pulled to the right: two more buttons come out from under it.
+   Clock: stopwatch or timer for every payout, and the streak. Hint: the answer of the running payout, step by step. */
+if (['watch', 'timer'].indexOf(settings.skm) < 0) settings.skm = 'off';
+if (['10', '20', '30'].indexOf(String(settings.sklen)) < 0) settings.sklen = '20';
+let fxPopK = '', fxTray = false, fxPauseT = 0, fxSkSig = ''; /* which menu is in the pop-up; are the two buttons out */
+const FXIC = {
+  clock: '<circle cx="12" cy="13.5" r="7.7"/><path d="M12 13.5V9.4M9.8 2.7h4.4M12 2.7v3.1M18 6.6l1.4 1.4"/>',
+  hint: '<path d="M8.9 16.6c0-1.6-.8-2.4-1.7-3.5a6.2 6.2 0 1 1 9.6 0c-.9 1.1-1.7 1.9-1.7 3.5zM9.4 19.4h5.2M10.6 21.8h2.8"/>'
+};
+{
+  const rf = renderFields; renderFields = function () {
+    const x = rf.apply(this, arguments), fr = fx104fr();
+    document.querySelectorAll('#fields .f > .kpgear').forEach(g => g.insertAdjacentHTML('beforebegin', [['hint', fr ? 'Indice' : 'Hint', 2], ['clock', fr ? 'Chronomètre et série' : 'Clock and streak', 1]].map(b =>
+      '<button type="button" class="fxtb" data-pop="' + b[0] + '" style="--k:' + b[2] + '" tabindex="-1" aria-label="' + b[1] + '"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + FXIC[b[0]] + '</svg>' + (b[2] === 1 ? '<span></span>' : '') + '</button>').join('')));
+    try { fxTick(); } catch (e) { /* ignore */ } return x;
+  };
+}
+function fxStreakLost() { if (streakOn() && stats.streak) { stats.streak = 0; saveStats(); renderStats(); } }
+function fxStreakHit(f) {
+  /* number payouts are counted one by one; props are counted in finish(), one situation is one payout */
+  if (!streakOn() || q.trainer !== 'numbers' || q.gave || f.miss || f.shown || f.late || !fxStatKey(q, f)) return;
+  stats.streak++; stats.best = Math.max(stats.best, stats.streak); saveStats(); renderStats();
+}
+function fxHintOff() { const p = document.getElementById('kpPop'); if (p && fxPopK === 'hint') p.hidden = true; }
+/* the pop-up above the input bar: the same one as for the dice, with other content */
+function fxPopHTML(seg) {
+  const fr = fx104fr();
+  if (fxPopK === 'clock') return '<div class="kpisl"><b>' + (fr ? 'Temps et série' : 'Clock and streak') + '</b><h6>' + (fr ? 'Temps' : 'Clock') + '</h6>' + seg('skm', [['off', t('hl_off')], ['watch', fr ? 'Chrono' : 'Stopwatch'], ['timer', fr ? 'Minuterie' : 'Timer']]) +
+    (settings.skm === 'timer' ? '<h6>' + (fr ? 'Par paiement' : 'Per payout') + '</h6>' + seg('sklen', [['10', '10 s'], ['20', '20 s'], ['30', '30 s']]) : '') +
+    '<h6>' + (fr ? 'Série' : 'Streak') + '</h6>' + seg('mode', [['free', t('hl_off')], ['streak', t('hl_on')]]) +
+    '<p class="skn">' + (fr ? 'La série compte les paiements justes du premier coup. Record : ' : 'The streak counts payouts that are right at the first try. Best: ') + stats.best + '</p></div>';
+  return '<div class="fxhn">' + fxHintBody() + '</div>';
+}
+/* chips of the hint: every stack stands with its bottom chip on the same centre line and grows upwards */
+const fxHnStack = (v, n, tx) => { let o = ''; for (let i = 0; i < n; i++) o += '<g transform="translate(0 ' + (-i * 4) + ')">' + chipBody(i === n - 1 && tx != null ? tx : v, v, i < n - 1) + '</g>'; return '<i><svg viewBox="-26.5 -26.5 53 53">' + o + '</svg></i>'; };
+const fxHnBet = v => fxHnStack(DENOMS.find(d => d <= v) || 1, 1, v);
+function fxHnPay(v) { let r = Math.floor(v), o = '', n = 0; DENOMS.forEach(d => { const k = Math.floor(r / d); if (k) { o += fxHnStack(d, k); n++; r -= k * d; } }); return '<div class="cs" style="--n:' + n + '">' + o + '</div>'; }
+function fxHintBody() {
+  const fr = fx104fr(), f = q && !q.answered ? q.fields[kpIdx] : null;
+  if (!f || f.done || f.skip) return '<p>' + (q && q.sev ? t('h_sev') : fr ? 'Rien à calculer ici.' : 'Nothing to calculate here.') + '</p>';
+  f.shown = true; if (q.trainer === 'props') q.hint = true; /* a payout with the answer open is not a first-try one */
+  const nm = x => m(x).replace('$', '').trim(), pays = (a, b) => (fr ? 'paie ' : 'pays ') + a + ':' + b;
+  /* bets on the left, the calculation, the payout in chips on the right */
+  const row = (bets, cap, calc, res) => {
+    const tx = calc ? calc + ' = ' + res : res, two = calc && tx.length > 16;
+    return '<div class="rw"><div class="cs" style="--n:' + bets.length + '">' + bets.map(fxHnBet).join('') + '</div><div class="tx" data-a="' + f.ans + '"><small>' + cap + '</small>' + (two ? '<b class="s">' + calc + '</b><b class="s">= ' + res + '</b>' : '<b>' + tx + '</b>') + '</div>' + fxHnPay(Math.abs(f.ans)) + '</div>';
+  };
+  if (q.trainer !== 'numbers') {
+    if (q.kind === 'multi') return row([], q.net < 0 ? t('fb_m_add') : t('fb_m_pay'), !q.losers ? '' : q.net < 0 ? nm(q.losers) + ' − ' + nm(q.payout) : nm(q.payout) + ' − ' + nm(q.losers), nm(f.ans)) + '<ul>' + q.bets.map(b => { const r = b.res; return '<li><span>' + m(b.amount) + ' ' + propLabel(b.type, b) + '</span><span>' + (r.status === 'win' ? (b.type === 'hopGroup' ? m(b.each) + ' × ' + r.per + (r.lost ? ' − ' + m(r.lost) : '') : r.units + ' × ' + m(r.per)) + ' = ' + m(r.payout - (r.lost || 0)) : r.status === 'push' ? m(0) : '−' + m(b.amount)) + '</span></li>'; }).join('') + '</ul>';
+    const r = q.res || {}, d = document.createElement('div'); d.innerHTML = fbProps(); const c = [...d.querySelectorAll('.calc')].map(x => x.textContent);
+    return row(q.bet && q.bet.amount ? [q.bet.amount] : [], r.unit > 1 ? r.units + ' × ' + m(r.unit) : propLabel(q.kind, q.bet), r.status === 'win' && r.units ? nm(r.units) + ' × ' + nm(r.per) : '', nm(f.ans)) + (r.units ? '<p>' + t('h_' + q.kind) + '</p>' : '<p>' + c.join('<br>') + '</p>');
+  }
+  const wait = q.fld && !q.fld.done && (q.kind !== 'pass' || fxTrashPending()) ? '<p>' + t(fxTrashPending() ? 'fld_first' : 'fld_pay') + '</p>' : '', p = q.players[f.pl];
+  if (q.sev || f.sub === 'come' || !p) return row([f.ans], pays(1, 1), '', nm(f.ans)) + wait;
+  if (p.comeout || f.sub === 'flat' || (p.off && f.sub !== 'cont')) return row([p.flat], pays(1, 1), '', nm(f.ans)) + wait;
+  if (f.sub === 'cont') return row([p.amount], fr ? '1 $ par 20 $' : '$1 per $20', nm(p.amount) + ' ÷ 20', (p.amount % 20 ? String(p.amount / 20) + ' → ' : '') + nm(f.ans)) + wait;
+  const amt = p.amount || p.odds, a = p.ratio[0], b = p.ratio[1], win = amt * a / b, tot = f.sub === 'total', vig = p.type === 'buy' && settings.hr.vig === 'win';
+  return row(tot ? [p.flat, amt] : [amt], pays(a, b), nm(amt) + (b > 1 ? ' ÷ ' + b : '') + ' × ' + a + (vig ? ' − ' + nm(p.cont) : '') + (tot ? ' + ' + nm(p.flat) : ''), (p.win != null && p.win < win ? String(Math.round((vig ? win - p.cont : win) * 100) / 100) + ' → ' : '') + nm(f.ans)) + wait;
+}
 function fxTick() {
-  if (view === 'home' || document.hidden) return;
-  document.querySelectorAll('#fields .fxsw').forEach(e => { if (settings.sw === 'off' || !e.closest('.f.act, .f.lastans')) e.remove(); });
-  if (settings.sw === 'off' || !q || q.gave) return;
-  const row = document.querySelector('#fields.n1 .f.act') || (q.answered && document.querySelector('#fields.n1 .f.lastans')); if (!row) return;
+  const now = Date.now(), pop = document.getElementById('kpPop');
+  /* the clock waits while a menu is open; an open hint does not stop it */
+  if ((pop && !pop.hidden && fxPopK !== 'hint') || sheetId === 'sheetMenu' || fxPg) { if (fxPauseT) fxT0 += now - fxPauseT; fxPauseT = now; } else fxPauseT = 0;
+  document.getElementById('fields').dataset.pop = pop && !pop.hidden ? fxPopK : ''; /* the bulb is lit while the hint is open */
+  if (view === 'home' || document.hidden || !q) return;
+  const so = streakOn(), tm = settings.skm === 'timer', ck = settings.skm !== 'off', len = Number(settings.sklen), sig = settings.skm + len + so;
+  if (fxSkSig !== sig) { if (fxSkSig) { fxT0 = now; fxLast = null; q.fields.forEach(f => { f.late = false; }); if (stats.streak) { stats.streak = 0; saveStats(); renderStats(); } } fxSkSig = sig; }
+  const on = (ck || so) && !q.gave, row = document.querySelector('#fields.n1 .f.act') || (q.answered && document.querySelector('#fields.n1 .f.lastans'));
+  document.querySelectorAll('#fields .fxsw').forEach(e => { if (!on || e.parentNode !== row) e.remove(); }); if (!row) return;
+  const tb = row.querySelector('.fxtb[data-pop=clock]'); if (tb) tb.classList.toggle('run', on); if (!on) return;
   let e = row.querySelector('.fxsw'); if (!e) { e = document.createElement('span'); e.className = 'fxsw'; e.setAttribute('aria-hidden', 'true'); row.appendChild(e); }
-  const l = fxLast, held = l && (q.answered || Date.now() < l.until);
-  const h = held ? '<b>' + fxFmt(l.s) + '</b>' + (l.best ? '<i>' + (fx104fr() ? 'record ' : 'best ') + fxFmt(l.best) + '</i>' : '') : fxFmt(fxSecs());
-  if (e.dataset.h !== h) { e.dataset.h = h; e.innerHTML = h; }
-  e.classList.toggle('done', !!held);
+  const l = fxLast, held = l && (q.answered || now < l.until), s = held ? l.s : fxSecs(), f = q.fields[kpIdx], left = q.sev ? len : Math.max(0, len - s), low = tm && left < len * 0.25;
+  if (tm && !held && left <= 0 && f && !f.late && !q.answered) { f.late = true; q.late = true; fxStreakLost(); }
+  const v = tm ? left : s, sk = (fx104fr() ? 'Série ' : 'Streak ') + stats.streak, h = (ck ? '<b>' + fxFmt(v) + '</b>' : '') + (so ? '<i>' + sk + '</i>' : ''), h2 = (ck ? '<b>' + (v < 100 ? v.toFixed(1) : Math.round(v)) + '</b>' : '') + (so ? '<i>×' + stats.streak + '</i>' : '');
+  if (e.dataset.h !== h) { e.dataset.h = h; e.innerHTML = h; if (tb) tb.lastChild.innerHTML = h2; } else if (tb && !tb.lastChild.firstChild) tb.lastChild.innerHTML = h2;
+  [e, tb].forEach(x => { if (x) x.classList.toggle('low', low); });
+}
+{ /* the pull */
+  const F = document.getElementById('fields'); let g = null, tEnd = 0;
+  const put = p => F.style.setProperty('--tp', p.toFixed(3));
+  window.addEventListener('pointerdown', e => {
+    const b = !e.button && e.target.closest && e.target.closest('#fields .kpgear, #fields .fxtb, #fields .fxsw'); if (g && g.on) return;
+    g = b ? { b: b, id: e.pointerId, x: e.clientX, y: e.clientY, d: 0, on: false } : null;
+  }, true);
+  window.addEventListener('pointermove', e => {
+    if (!g || e.pointerId !== g.id) return; const dx = e.clientX - g.x, dy = e.clientY - g.y;
+    if (!g.on) {
+      if (Math.hypot(dx, dy) < 8) return; if (Math.abs(dx) < Math.abs(dy) || (!fxTray && dx < 0)) { g = null; return; }
+      g.on = true; g.x += dx < 0 ? -8 : 8; const pop = document.getElementById('kpPop'); if (pop) pop.hidden = true;
+      try { g.b.setPointerCapture(g.id); } catch (x) { /* ignore */ } delete F.dataset.tr;
+    }
+    e.stopPropagation(); g.d = e.clientX - g.x;
+    put(fxTray ? Math.max(0, 1 - Math.abs(g.d) / 80) : g.d < 0 ? 0 : g.d < 92 ? g.d / 92 : 1 + Math.min(0.1, (g.d - 92) / 600));
+  }, true);
+  const end = ok => e => {
+    if (!g || e.pointerId !== g.id) return; const a = g; g = null; if (!a.on) return; tEnd = Date.now();
+    if (ok && (fxTray ? Math.abs(a.d) > 18 : a.d > 32)) fxTray = !fxTray;
+    F.dataset.tr = '1'; F.dataset.tray = fxTray ? '1' : ''; put(fxTray ? 1 : 0); a.b.blur();
+  };
+  window.addEventListener('pointerup', end(true), true); window.addEventListener('pointercancel', end(false), true);
+  window.addEventListener('click', e => { if (Date.now() - tEnd < 350 && e.target.closest && e.target.closest('#fields')) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
 }
 setInterval(() => { try { fxTick(); } catch (e) { /* ignore */ } }, 100);
 /* the calculation of one payout, for the list of missed payouts at the end of a live hand */
@@ -3252,8 +3341,29 @@ function fxPgTap(ev) {
   const s = document.createElement('style'); s.id = 'b104';
   s.textContent = `
 #fields.n1 .f{position:relative}
-#fields .fxsw{position:absolute;left:58px;top:50%;transform:translateY(-50%);font:500 13.5px/1.15 var(--body,system-ui);font-variant-numeric:tabular-nums;color:rgba(255,255,255,.62);pointer-events:none;white-space:nowrap;text-align:left}
-#fields .fxsw b{display:block;font-weight:650;color:#fff}#fields .fxsw i{display:block;font-style:normal;font-size:11px;margin-top:2px}
+#fields{--tp:0}
+#fields .kpgear{touch-action:none;transform:translateY(-50%) rotate(calc(var(--tp)*90deg));z-index:5;background:color-mix(in srgb,var(--felt) 72%,#5d7d6c)}
+#fields .fxtb{position:absolute;left:7px;top:50%;width:40px;height:40px;box-sizing:border-box;padding:0;border-radius:20px;border:1px solid rgba(255,255,255,.18);background:color-mix(in srgb,var(--felt) 72%,#5d7d6c);box-shadow:0 0 6px rgba(255,255,255,.16);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:none;z-index:calc(5 - var(--k));opacity:min(1,calc(var(--tp)*4));transform:translateY(-50%) translateX(calc(var(--tp)*var(--k)*46px)) rotate(calc((var(--tp) - 1)*var(--k)*132deg));pointer-events:none}
+#fields[data-tray="1"] .fxtb{pointer-events:auto}#fields:not(.n1) .fxtb{display:none}
+#fields .fxtb span{display:none;font-variant-numeric:tabular-nums;line-height:1.05;text-align:center}#fields .fxtb.run svg{display:none}#fields .fxtb.run span{display:block}
+#fields .fxtb b{display:block;font:650 13px/1.05 var(--body,system-ui)}#fields .fxtb i{display:block;font:500 10.5px/1.1 var(--body,system-ui);color:rgba(255,255,255,.75)}#fields .fxtb b:only-child{font-size:14px}#fields .fxtb i:only-child{font-size:15px;font-weight:650;color:#fff}
+#fields .money{translate:calc(var(--tp)*24px) 0}
+#fields[data-tr] :is(.kpgear,.fxtb){transition:transform .36s cubic-bezier(.25,.9,.3,1),opacity .2s}#fields[data-tr] .money{transition:translate .36s cubic-bezier(.25,.9,.3,1)}#fields[data-tr] .fxsw{transition:opacity .2s}
+#fields .fxsw{position:absolute;left:58px;top:50%;transform:translateY(-50%);font:500 11.5px/1.15 var(--body,system-ui);font-variant-numeric:tabular-nums;color:rgba(255,255,255,.7);pointer-events:none;white-space:nowrap;text-align:left;opacity:calc(1 - var(--tp)*3)}
+#fields .fxsw b{display:block;font-size:15px;font-weight:650;color:#fff}#fields .fxsw i{display:block;font-style:normal;margin-top:2px}#fields .fxsw i:only-child{font-size:14px;margin:0;color:#fff}
+#fields :is(.fxsw,.fxtb).low b{color:#FF9C8C}
+#kpPop .kpisl .skn{grid-column:1/-1;margin:0;font:400 13.5px/1.35 var(--body,system-ui);color:rgba(255,255,255,.72)}
+#fxhold{position:fixed;z-index:290;box-sizing:border-box;max-width:min(80vw,300px);padding:9px 17px 10px;border-radius:20px;background:color-mix(in srgb,var(--felt) 58%,#000);box-shadow:0 6px 18px rgba(0,0,0,.45);color:#fff;text-align:center;pointer-events:none;opacity:0;scale:.9;transition:opacity .14s ease,scale .18s ease}#fxhold.on{opacity:1;scale:1}
+#fxhold small{display:block;white-space:nowrap;font:500 13px/1.3 var(--body,system-ui);color:rgba(255,255,255,.75)}#fxhold b{display:block;white-space:nowrap;font:700 19px/1.25 var(--body,system-ui);font-variant-numeric:tabular-nums}#fxhold.lg b{white-space:normal;font:500 14.5px/1.35 var(--body,system-ui)}
+html body #kpPop[data-k=clock]{background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;border:0;padding:0;overflow:visible}#kpPop[data-k=clock]::before,#kpPop[data-k=clock]::after{display:none}#kpPop[data-k=clock] .kpisl{padding:14px 16px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+html body #kpPop[data-k=hint]{background:color-mix(in srgb,var(--felt) 58%,#000);box-shadow:0 8px 24px rgba(0,0,0,.45);border-radius:28px;padding:0}
+#kpPop .fxhn{padding:15px 20px}#kpPop .fxhn .rw{display:flex;align-items:center;justify-content:center;gap:16px;min-height:54px;padding-top:6px}
+#kpPop .fxhn .cs{display:flex;align-items:center;flex:none}#kpPop .fxhn .cs i{display:block;width:var(--c,50px);height:var(--c,50px)}#kpPop .fxhn .cs i+i{margin-left:var(--g,6px)}#kpPop .fxhn svg{display:block;width:100%;height:100%;overflow:visible}
+#kpPop .fxhn .cs:is([style="--n:3"]){--c:44px;--g:2px}#kpPop .fxhn .cs:is([style="--n:4"]){--c:40px;--g:-2px}#kpPop .fxhn .cs:is([style="--n:5"],[style="--n:6"],[style="--n:7"]){--c:36px;--g:-8px}#kpPop .fxhn .rw>.cs:first-child:is([style="--n:2"]){--c:44px;--g:-12px}#kpPop .fxhn .cs[style="--n:0"]{display:none}
+#kpPop .fxhn .tx{text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}#kpPop .fxhn small{display:block;font:500 13px/1.3 var(--body,system-ui);color:rgba(255,255,255,.75)}#kpPop .fxhn b{display:block;font:700 19px/1.25 var(--body,system-ui)}#kpPop .fxhn b.s{font-size:16.5px}
+#kpPop .fxhn p{margin:10px 0 0;text-align:center;font:400 13.5px/1.35 var(--body,system-ui);color:rgba(255,255,255,.75)}#kpPop .fxhn p:first-child{margin:0}
+#kpPop .fxhn ul{list-style:none;margin:10px 0 0;padding:0}#kpPop .fxhn li{display:flex;justify-content:space-between;gap:14px;padding:3px 0;font:500 14px/1.3 var(--body,system-ui);font-variant-numeric:tabular-nums}
+#fields[data-pop=hint] .fxtb[data-pop=hint]{background:#E9EDEA;color:#112233}
 #fxpg{position:fixed;inset:0;z-index:40;color:#fff;display:flex;flex-direction:column;overflow:hidden;font:500 15px/1.25 var(--body,system-ui);background:radial-gradient(320px 200px at 50% 0,color-mix(in srgb,color-mix(in srgb,var(--felt) 45%,#fff) 24%,transparent),transparent),linear-gradient(180deg,transparent,rgba(0,0,0,.42)),color-mix(in srgb,var(--felt) 84%,#000);background:linear-gradient(180deg,var(--felt),transparent 150px),linear-gradient(180deg,transparent,rgba(0,0,0,.42)),color-mix(in srgb,var(--felt) 84%,#000);-webkit-user-select:none;user-select:none}
 #fxpg[hidden]{display:none}#fxpg *{box-sizing:border-box}#fxpg button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #fxpg .fxhd{display:flex;align-items:center;flex:none;padding:calc(env(safe-area-inset-top,0px) + 8px) 14px 8px}#fxpg .fxhd b{flex:1;text-align:center;font-size:18px;font-weight:650;margin-right:44px}
@@ -3405,7 +3515,7 @@ function fxLvHTML() {
   };
   const rec = fxRecord; fxRecord = function (qq, f) {
     const s = fxSecs(), L = qq.live && qq.live.hand; rec.apply(this, arguments);
-    if (!L) return; if (f.sub !== 'cont') { L.pays++; L.secs += Math.min(s, 180); L.paid += f.ans; if (!f.miss) L.clean++; }
+    if (!L) return; if (f.sub !== 'cont') { L.pays++; L.secs += Math.min(s, 180); L.paid += f.ans; if (!f.miss && !f.shown) L.clean++; }
     if (f.miss) { const was = q; q = qq; try { (L.bad = L.bad || []).push(fxCalc(f)); } catch (e) { /* ignore */ } q = was; }
   };
   const fi = finish; finish = function () { const qq = q; if (qq && qq.live && qq.live.end) qq.live.hand.done = true; return fi.apply(this, arguments); };
@@ -3834,7 +3944,7 @@ function fxLvHTML() {
 
   /* ---------- flow ---------- */
   const streakOn = () => settings.mode === 'streak';
-  function renderPill() { const el = $('#spill'); if (!el) return; el.hidden = !streakOn(); el.textContent = t('s_streak') + ' ' + stats.streak; }
+  function renderPill() { const el = $('#spill'); if (!el) return; el.hidden = true; /* the streak is shown in the input bar */ el.textContent = t('s_streak') + ' ' + stats.streak; }
   const streakSuffix = () => (streakOn() && q && q.vok && !q.hint ? ' · ' + t('s_streak') + ' ' + stats.streak : '');
   function renderStats() {
     $('#sCorrect').textContent = stats.correct + ' / ' + stats.total;
@@ -3948,7 +4058,7 @@ function fxLvHTML() {
       stats.total++; stats.timeSum += secs;
       const c = stats.cats[q.statKey] || { t: 0, c: 0 };
       c.t++;
-      if (ok) { stats.correct++; c.c++; if (streakOn() && !q.hint) { stats.streak++; stats.best = Math.max(stats.best, stats.streak); } }
+      if (ok) { stats.correct++; c.c++; if (streakOn() && !q.hint && !q.late && q.trainer !== 'numbers') { stats.streak++; stats.best = Math.max(stats.best, stats.streak); } }
       else if (streakOn()) stats.streak = 0;
       stats.cats[q.statKey] = c;
     }
@@ -4463,7 +4573,6 @@ function fxLvHTML() {
     if (tr === 'layout') lvOpts.push([5, t('lv5')]);
     h += tr === 'props' ? grpHTML(t('set_level') + (settings.ptmax ? '<em>' + t('max_custom') + '</em>' : ''), segHTML('plevel', PLOPTS())) : tr === 'numbers' ? grpHTML(t('set_level') + (settings.tmax ? '<em>' + t('max_custom') + '</em>' : ''), segHTML('nlevel', NLOPTS())) : grpHTML(t('set_level'), segHTML('level', lvOpts) + levelBox(tr));
     h += grpHTML(t('set_timer'), segHTML('timer', [[0, t('off')], [20, '20 s'], [40, '40 s'], [60, '60 s']]));
-    h += grpHTML(settings.lang === 'fr' ? 'Chronomètre' : 'Stopwatch', segHTML('sw', [['on', t('hl_on')], ['off', t('hl_off')]]));
     h += grpHTML(t('set_mode'), segHTML('mode', [['free', t('mode_free')], ['streak', t('mode_streak')]]));
     if (tr === 'layout') h += grpHTML(t('set_layout_mode'), segHTML('layoutMode', [['steps', t('mode_steps')], ['total', t('mode_total')]]));
     if (tr === 'numbers') h += grpHTML(settings.lang === 'fr' ? 'Situations' : 'Situations', segHTML('live', [['off', settings.lang === 'fr' ? 'Au hasard' : 'Random'], ['on', settings.lang === 'fr' ? 'Table en direct' : 'Live table']]));
@@ -4587,7 +4696,7 @@ function fxLvHTML() {
     const seg = (key, opts) => '<div class="seg" role="group">' + opts.map(o => '<button type="button" data-key="' + key + '" data-v="' + o[0] + '" aria-pressed="' + (String(settings[key]) === String(o[0])) + '">' + o[1] + '</button>').join('') + '</div>';
     const tog = (key, label, on) => '<button type="button" class="kptog" data-tog="' + key + '" aria-pressed="' + on + '">' + label + '<i>' + (on ? t('st_on') : t('st_off')) + '</i></button>';
     function build() {
-      const top_ = pop.scrollTop; pop.innerHTML = '<div class="kpisl"><b>' + (settings.lang === 'fr' ? 'Apparence' : 'Appearance') + '</b><h6>' + t('set_palette') + '</h6><div class="kpsw">' + PALETTES.map(k => '<button type="button" data-key="palette" data-v="' + k + '" aria-pressed="' + (settings.palette === k) + '" aria-label="' + t('pal_' + k) + '" style="background:' + SWATCH[k] + '"></button>').join('') + '</div>' +
+      const top_ = pop.scrollTop; pop.dataset.k = fxPopK; if (fxPopK) { pop.innerHTML = fxPopHTML(seg); return; } pop.innerHTML = '<div class="kpisl"><b>' + (settings.lang === 'fr' ? 'Apparence' : 'Appearance') + '</b><h6>' + t('set_palette') + '</h6><div class="kpsw">' + PALETTES.map(k => '<button type="button" data-key="palette" data-v="' + k + '" aria-pressed="' + (settings.palette === k) + '" aria-label="' + t('pal_' + k) + '" style="background:' + SWATCH[k] + '"></button>').join('') + '</div>' +
         '<h6>' + t('set_chip') + '</h6>' + seg('chip', [['old', t('chip_old')], ['new', t('chip_new')], ['suit', t('chip_suit')]]) + '<h6>' + t('set_cd') + '</h6>' + seg('cdig', [['s', t('cd_s')], ['m', t('cd_m')], ['b', t('cd_b')]]) + '<h6>' + t('set_anim') + '</h6>' + seg('anim', [['on', t('hl_on')], ['off', t('hl_off')]]) + '<h6>' + t('set_kp') + '</h6>' + seg('kpskin', [['def', t('kp_def')], ['auto', t('kp_auto')], ['cls', t('kp_cls')]]) + '</div>' +
         '<div class="kpisl"><b>Trainer</b>' + tog('fast', t('fast_mode'), settings.fast === 'on') + tog('ohint', t('ord_hint'), settings.ohint !== 'off') + '</div>' + tog('wbauth', t('wb_auth'), settings.wbauth !== 'off');
       pop.scrollTop = top_;
@@ -4595,8 +4704,8 @@ function fxLvHTML() {
     const close = () => { pop.hidden = true; };
     document.addEventListener('click', e => {
       const tg = e.target.closest ? e.target : null; if (!tg) return;
-      const g = tg.closest('.kpgear');
-      if (g) { e.stopPropagation(); e.preventDefault(); if (pop.hidden) { build(); const r = $('#fields').getBoundingClientRect(); pop.style.bottom = Math.round(window.innerHeight - r.top + 10) + 'px'; { const hd = document.querySelector('.topbar').getBoundingClientRect().bottom; pop.style.maxHeight = Math.round(r.top - 16 - Math.max(0, hd)) + 'px'; } pop.style.transform = ''; pop.hidden = false; pop.scrollTop = 0; } else close(); return; }
+      const g = tg.closest('.kpgear, .fxtb'), gk = g ? g.dataset.pop || '' : '';
+      if (g) { e.stopPropagation(); e.preventDefault(); g.blur(); if (pop.hidden || fxPopK !== gk) { fxPopK = gk; build(); const r = $('#fields').getBoundingClientRect(); pop.style.bottom = Math.round(window.innerHeight - r.top + 10) + 'px'; { const hd = document.querySelector('.topbar').getBoundingClientRect().bottom; pop.style.maxHeight = Math.round(r.top - 16 - Math.max(0, hd)) + 'px'; } pop.style.transform = ''; pop.hidden = false; pop.scrollTop = 0; } else close(); return; }
       const b = tg.closest('#kpPop button');
       if (b && b.hasAttribute('data-tog')) {
         const k = b.getAttribute('data-tog'), on = b.getAttribute('aria-pressed') === 'true';
@@ -4605,7 +4714,7 @@ function fxLvHTML() {
         build(); return;
       }
       if (b) { lookClick(b); build(); return; }
-      if (!pop.hidden && !tg.closest('#kpPop')) close();
+      if (!pop.hidden && !tg.closest('#kpPop') && !(fxPopK === 'hint' && tg.closest('#dock, #fields'))) close(); /* the hint stays while the answer is typed */
     }, true);
     document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
     window.addEventListener('hashchange', close);
