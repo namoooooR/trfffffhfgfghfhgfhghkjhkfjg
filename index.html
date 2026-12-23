@@ -900,7 +900,7 @@ background:linear-gradient(180deg,var(--felt),transparent 150px),radial-gradient
   </div>
 </div>
 
-<script type="application/json" id="appLog">{"ver": 55, "build": 106, "en": ["New Props difficulty: Floor, 1, 2, 3", "Props situations are picked differently and feel closer to a real game", "Keypad: you can choose a different keypad style", "“Check for updates” button in the settings", "Send feedback (an idea or a bug) straight from the app", "New look: full-screen table colour, taller answer row, updated keypad", "Shake to roll: press and hold the dice at the top to turn it on or off", "New look of the settings", "Quick settings next to the answer field (dice button)", "Fast mode: after a correct answer you go straight to the next situation", "World bet authentic: the World chip sits on the line between Any Seven and Horn High"], "fr": ["Nouvelle difficulté Props : Floor, 1, 2, 3", "Les situations Props sont choisies autrement et ressemblent plus à une vraie partie", "Clavier : vous pouvez choisir un autre style de clavier", "Bouton « Vérifier les mises à jour » dans les réglages", "Envoyez un commentaire (idée ou bug) directement depuis l’app", "Nouveau look : couleur de table plein écran, ligne de réponse plus haute, clavier mis à jour", "Secouer pour lancer : maintenez les dés en haut pour l’activer ou le désactiver", "Nouveau look des réglages", "Réglages rapides à côté du champ de réponse (bouton dé)", "Mode rapide : après une bonne réponse, vous passez directement à la situation suivante", "World bet authentique : la mise World est posée sur la ligne entre Any Seven et Horn High"]}</script>
+<script type="application/json" id="appLog">{"ver": 55, "build": 107, "en": ["New Props difficulty: Floor, 1, 2, 3", "Props situations are picked differently and feel closer to a real game", "Keypad: you can choose a different keypad style", "“Check for updates” button in the settings", "Send feedback (an idea or a bug) straight from the app", "New look: full-screen table colour, taller answer row, updated keypad", "Shake to roll: press and hold the dice at the top to turn it on or off", "New look of the settings", "Quick settings next to the answer field (dice button)", "Fast mode: after a correct answer you go straight to the next situation", "World bet authentic: the World chip sits on the line between Any Seven and Horn High"], "fr": ["Nouvelle difficulté Props : Floor, 1, 2, 3", "Les situations Props sont choisies autrement et ressemblent plus à une vraie partie", "Clavier : vous pouvez choisir un autre style de clavier", "Bouton « Vérifier les mises à jour » dans les réglages", "Envoyez un commentaire (idée ou bug) directement depuis l’app", "Nouveau look : couleur de table plein écran, ligne de réponse plus haute, clavier mis à jour", "Secouer pour lancer : maintenez les dés en haut pour l’activer ou le désactiver", "Nouveau look des réglages", "Réglages rapides à côté du champ de réponse (bouton dé)", "Mode rapide : après une bonne réponse, vous passez directement à la situation suivante", "World bet authentique : la mise World est posée sur la ligne entre Any Seven et Horn High"]}</script>
 <script>
 (function () {
   'use strict';
@@ -1190,11 +1190,12 @@ background:linear-gradient(180deg,var(--felt),transparent 150px),radial-gradient
     if (per === 0) return { status: 'push', payout: 0, unit: unit, units: units, per: 0 };
     return { status: 'win', payout: units * per, unit: unit, units: units, per: per };
   }
+  const propMin = T => settings.pmin || (T <= 15 ? 1 : 5);
   function propRule(type, T) {
-    const low = T <= 15;
+    const low = propMin(T) === 1, big = !low && settings.phorn === 'step';
     switch (type) {
-      case 'horn': return { min: low ? 4 : 8, step: 4 };
-      case 'hornHigh': case 'world': return { min: 5, step: 5 };
+      case 'horn': return big ? { min: 20, step: 20 } : { min: low ? 4 : 8, step: 4 };
+      case 'hornHigh': case 'world': return { min: big ? 25 : 5, step: 5 };
       case 'threeWay': case 'hiLoYo': return { min: low ? 3 : 15, step: low ? 3 : 15 };
       case 'hiLo': case 'loLo': case 'et': case 'threeEleven': return { min: low ? 2 : 10, step: low ? 2 : 10 };
       case 'ce': return low ? { min: 2, step: 1 } : { min: 5, step: 5 };
@@ -1582,13 +1583,15 @@ background:linear-gradient(180deg,var(--felt),transparent 150px),radial-gradient
   { const pv = Math.floor(Number(settings.players)); settings.players = pv === 0 ? 0 : Math.max(1, Math.min(8, pv || 3)); }
   settings.base = Number(settings.base) === 3 ? 3 : 2;
   { /* house rules: two sets, each remembers its own odds and commission */
-    const h = settings.hr && typeof settings.hr === 'object' ? settings.hr : {}, od = v => (['12345', '345', '10'].indexOf(v) >= 0 ? v : '12345'), one = o => ({ odds: od((o || {}).odds), vig: (o || {}).vig === 'win' ? 'win' : 'up' });
-    settings.hr = { set: h.set === 'std' ? 'std' : 'my', my: one(h.my), std: one(h.std), vig: 'up' };
+    const h = settings.hr && typeof settings.hr === 'object' ? settings.hr : {}, od = v => (['1', '12345', '10'].indexOf(v) >= 0 ? v : '12345'), one = o => ({ odds: od((o || {}).odds), vig: (o || {}).vig === 'win' ? 'win' : 'up' });
+    settings.hr = { set: h.set === 'std' ? 'std' : 'my', set3: (h.set3 || h.set) === 'std' ? 'std' : 'my', my: one(h.my), std: one(h.std), vig: 'up' };
   }
+  settings.pmin = [1, 5].indexOf(Number(settings.pmin)) >= 0 ? Number(settings.pmin) : 0; /* 0 = follows the table minimum */
+  settings.phorn = settings.phorn === 'step' ? 'step' : 'own';
   function applyHouse() {
-    const h = settings.hr, c = h[h.set], std = h.set === 'std', O = { 12345: [1, 2, 3, 4, 5], 345: [3, 3, 3, 4, 5], 10: [10, 10, 10, 10, 10] }[c.odds];
+    const h = settings.hr, c = h[h.set], std = h.set === 'std', O = { 1: [1, 1, 1, 1, 1], 12345: [1, 2, 3, 4, 5], 345: [3, 3, 3, 4, 5], 10: [10, 10, 10, 10, 10] }[c.odds];
     h.vig = c.vig;
-    PLACE_R[2] = PLACE_R[12] = std ? [11, 2] : [5, 1]; PLACE_R[3] = PLACE_R[11] = std ? [11, 4] : [13, 5];
+    PLACE_R[2] = PLACE_R[12] = std ? [11, 2] : [5, 1]; PLACE_R[3] = PLACE_R[11] = h.set3 === 'std' ? [11, 4] : [13, 5];
     [[2, 12], [3, 11], [4, 10], [5, 9], [6, 8]].forEach((p, i) => p.forEach(n => { ODDS_MAX[n] = O[i]; }));
     PLACE_STEP[2] = PLACE_STEP[12] = std ? 5 : 1;
   }
@@ -3263,12 +3266,18 @@ function fxRulesHTML() {
   const fr = fx104fr(), h = settings.hr, c = h[h.set], A = { my: ['5:1', '13:5'], std: ['11:2', '11:4'] }[h.set];
   const g = (l, x) => '<div class="grp"><span class="gl">' + l + '</span>' + x + '</div>';
   const row = (n, r, d) => '<tr><td>' + n + '</td><td' + (d ? ' class="df"' : '') + '>' + r + '</td></tr>';
-  return '<div class="grp">' + fxSeg('set', [['my', fr ? 'Mon casino' : 'My casino'], ['std', 'Standard']], h.set) + '</div>' +
-    g(fr ? 'Les mises Place paient' : 'Place bets pay', '<table>' + row('2, 12', A[0], 1) + row('3, 11', A[1], 1) + row('4, 10', '9:5') + row('5, 9', '7:5') + row('6, 8', '7:6') + '</table>' + (h.set === 'std' ? '<p class="nt0">' + (fr ? 'Les cents sont arrondis au dollar inférieur.' : 'Cents are rounded down to the dollar.') + '</p>' : '')) +
-    g(fr ? 'Odds maximum' : 'Max odds', fxSeg('odds', [['12345', '1-2-3-4-5x'], ['345', '3-4-5x'], ['10', '10x']], c.odds)) +
+  const pick = (k, n, my, std) => '<tr><td>' + n + '</td><td class="ch2">' + fxSeg(k, [['my', my], ['std', std]], h[k]) + '</td></tr>';
+  return g(fr ? 'Les mises Place paient' : 'Place bets pay', '<table class="pt"><tr class="th"><td>' + (fr ? 'Numéro' : 'Number') + '</td><td>' + (fr ? 'Paie' : 'Pays') + '</td></tr>' + pick('set', '2, 12', '5:1', '11:2') + pick('set3', '3, 11', '13:5', '11:4') + row('4, 10', '9:5') + row('5, 9', '7:5') + row('6, 8', '7:6') + '</table>' + (h.set === 'std' || h.set3 === 'std' ? '<p class="nt0">' + (fr ? 'Les cents sont arrondis au dollar inférieur.' : 'Cents are rounded down to the dollar.') + '</p>' : '')) +
+    g(fr ? 'Odds maximum' : 'Max odds', fxSeg('odds', [['1', '1x'], ['12345', '1-2-3-4-5x'], ['10', '10x']], c.odds)) +
     g(fr ? 'Commission sur les Buy, 1 $ par 20 $' : 'Buy commission, $1 per $20', fxSeg('vig', [['up', fr ? 'À la mise' : 'When the bet goes up'], ['win', fr ? 'Seulement au gain' : 'Only on a win']], c.vig)) +
-    g(t('set_table'), fxSeg('table', TABLES.map(v => [v, m(v)]), settings.table)) +
-    g(t('set_max'), '<div class="mx">' + fxSeg('tmax', [[0, t('max_auto')]].concat(MAXES.filter(v => v > 5).map(v => [v, m(v)])), settings.tmax) + '</div>');
+    g(t('set_table'), fxSeg('table', TABLES.map(v => [v, m(v)]), settings.table) + '<span class="gl sub">' + t('set_max') + '</span><div class="mx">' + fxSeg('tmax', [[0, t('max_auto')]].concat(MAXES.filter(v => v > 5).map(v => [v, m(v)])), settings.tmax) + '</div>' + fxPropMinHTML(fr));
+}
+/* props minimum: $1, or $5 in steps of $5; with $5 the Horn either keeps its own $8 or follows the $5 steps */
+function fxPropMinHTML(fr) {
+  const p = propMin(settings.table), own = settings.phorn !== 'step';
+  return '<span class="gl sub">' + (fr ? 'Mise minimale des props' : 'Props minimum') + '</span>' + (fxSeg('pmin', [[1, m(1)], [5, m(5)]], p) + (p === 5 ?
+    '<span class="gl sub">Horn</span>' + fxSeg('phorn', [['own', (fr ? 'Dès ' : 'From ') + m(8)], ['step', (fr ? 'Dès ' : 'From ') + m(20)]], own ? 'own' : 'step') +
+    '<p class="nt0">' + (own ? (fr ? 'Horn : 8 $ puis paliers de 4 $. Horn High et World : dès 5 $.' : 'Horn: $8, then steps of $4. Horn High and World: from $5.') : (fr ? 'Horn : 20 $ puis paliers de 20 $. Horn High et World : dès 25 $.' : 'Horn: $20, then steps of $20. Horn High and World: from $25.')) + '</p>' : ''));
 }
 const fxAgg = f => Object.keys(nst.k).filter(f).reduce((a, k) => a.map((x, i) => x + nst.k[k][i]), [0, 0, 0, 0, 0]);
 const fxWeakest = rows => { /* rows: [name, record]; slower than the average and mistakes both count, at least 3 payouts */
@@ -3333,7 +3342,7 @@ function fxPgTap(ev) {
     const pr = fxTab === 'props', w = v.split(','); fxPgClose(true); navigate(pr ? 'props' : 'numbers'); /* the old page closes first: leaving the menu must not clear the choice */
     fxWeak = pr ? { props: w } : { nums: w.map(Number).sort((a, b) => a - b), type: fxTab === 'all' ? null : fxTab }; applyStatic(); newQuestion(); return;
   }
-  if (k === 'set') h.set = v; else if (k === 'odds' || k === 'vig') h[h.set][k] = v; else if (k === 'table') settings.table = Number(v); else if (k === 'tmax') settings.tmax = Number(v); else return;
+  if (k === 'set' || k === 'set3') h[k] = v; else if (k === 'odds' || k === 'vig') h.my[k] = h.std[k] = v; else if (k === 'pmin') settings.pmin = Number(v); else if (k === 'phorn') settings.phorn = v; else if (k === 'table') settings.table = Number(v); else if (k === 'tmax') settings.tmax = Number(v); else return;
   if (settings.tmax && settings.tmax < settings.table) settings.tmax = 0;
   applyHouse(); saveSettings(); renderSettings(); renderHomeTable(); renderRules(); fxPgDraw();
 }
@@ -3373,6 +3382,8 @@ html body #kpPop[data-k=hint]{background:color-mix(in srgb,var(--felt) 58%,#000)
 #fxpg .gl{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 0 9px;font:500 15px/1.2 var(--body,system-ui);letter-spacing:0;text-transform:none;color:#fff;opacity:1}#fxpg em{font-style:normal;font-weight:400;font-size:12.5px;color:rgba(255,255,255,.62)}
 #fxpg .seg{display:flex;width:100%;background:rgba(0,0,0,.24);border:0;border-radius:14px;padding:3px;overflow:visible}
 #fxpg .seg button{flex:1 1 auto;min-width:0;min-height:36px;padding:0 3px;border-radius:11px;font-size:13.5px;white-space:nowrap}#fxpg .seg button[aria-pressed=true]{background:rgba(255,255,255,.27);font-weight:650}
+#fxpg .gl.sub{margin:12px 0 9px}
+#fxpg .pt .th td{padding:0 0 6px;border:0;font-size:12.5px;color:rgba(255,255,255,.62)}#fxpg .pt td{vertical-align:middle}#fxpg .pt td.ch2{padding:5px 0}#fxpg .pt .seg{width:156px;margin-left:auto}#fxpg .pt .seg button{min-height:32px;font-size:15px}
 #fxpg .mx .seg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
 #fxpg table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}#fxpg td{padding:8px 0;border:0;border-top:1px solid rgba(255,255,255,.14);font-size:15px;text-align:right}#fxpg td:first-child{text-align:left}#fxpg .df{color:#F2CF73;font-weight:650}
 #fxpg .nt0,#fxpg .em{margin:8px 0 0;font-size:13px;line-height:1.4;color:rgba(255,255,255,.66)}#fxpg .em{margin:6px 4px;font-size:15px}
@@ -3401,7 +3412,7 @@ const FXLV = {
 };
 let fxLv = null, fxLvLast = null; /* the running hand; the finished one, for its summary */
 const fxLvOn = () => settings.trainer === 'numbers' && settings.live === 'on' && !fxWeak;
-const fxLvSig = () => JSON.stringify([settings.table, settings.tmax, settings.nlevel, settings.players, settings.hr, settings.cats.place, settings.cats.buy, settings.cats.come]);
+const fxLvSig = () => JSON.stringify([settings.table, settings.tmax, settings.nlevel, settings.players, settings.hr, settings.pmin, settings.phorn, settings.cats.place, settings.cats.buy, settings.cats.come]);
 const fxLvBuyN = n => BUYN.indexOf(n) >= 0;
 function fxLvStart(T, lv) {
   const np = settings.players === 0 ? 2 + Math.floor(Math.random() * 4) : Math.min(7, settings.players), c = settings.cats;
