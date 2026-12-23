@@ -900,7 +900,7 @@ background:linear-gradient(180deg,var(--felt),transparent 150px),radial-gradient
   </div>
 </div>
 
-<script type="application/json" id="appLog">{"ver": 55, "build": 100, "en": ["New Props difficulty: Floor, 1, 2, 3", "Props situations are picked differently and feel closer to a real game", "Keypad: you can choose a different keypad style", "“Check for updates” button in the settings", "Send feedback (an idea or a bug) straight from the app", "New look: full-screen table colour, taller answer row, updated keypad", "Shake to roll: press and hold the dice at the top to turn it on or off", "New look of the settings", "Quick settings next to the answer field (dice button)", "Fast mode: after a correct answer you go straight to the next situation", "World bet authentic: the World chip sits on the line between Any Seven and Horn High"], "fr": ["Nouvelle difficulté Props : Floor, 1, 2, 3", "Les situations Props sont choisies autrement et ressemblent plus à une vraie partie", "Clavier : vous pouvez choisir un autre style de clavier", "Bouton « Vérifier les mises à jour » dans les réglages", "Envoyez un commentaire (idée ou bug) directement depuis l’app", "Nouveau look : couleur de table plein écran, ligne de réponse plus haute, clavier mis à jour", "Secouer pour lancer : maintenez les dés en haut pour l’activer ou le désactiver", "Nouveau look des réglages", "Réglages rapides à côté du champ de réponse (bouton dé)", "Mode rapide : après une bonne réponse, vous passez directement à la situation suivante", "World bet authentique : la mise World est posée sur la ligne entre Any Seven et Horn High"]}</script>
+<script type="application/json" id="appLog">{"ver": 55, "build": 102, "en": ["New Props difficulty: Floor, 1, 2, 3", "Props situations are picked differently and feel closer to a real game", "Keypad: you can choose a different keypad style", "“Check for updates” button in the settings", "Send feedback (an idea or a bug) straight from the app", "New look: full-screen table colour, taller answer row, updated keypad", "Shake to roll: press and hold the dice at the top to turn it on or off", "New look of the settings", "Quick settings next to the answer field (dice button)", "Fast mode: after a correct answer you go straight to the next situation", "World bet authentic: the World chip sits on the line between Any Seven and Horn High"], "fr": ["Nouvelle difficulté Props : Floor, 1, 2, 3", "Les situations Props sont choisies autrement et ressemblent plus à une vraie partie", "Clavier : vous pouvez choisir un autre style de clavier", "Bouton « Vérifier les mises à jour » dans les réglages", "Envoyez un commentaire (idée ou bug) directement depuis l’app", "Nouveau look : couleur de table plein écran, ligne de réponse plus haute, clavier mis à jour", "Secouer pour lancer : maintenez les dés en haut pour l’activer ou le désactiver", "Nouveau look des réglages", "Réglages rapides à côté du champ de réponse (bouton dé)", "Mode rapide : après une bonne réponse, vous passez directement à la situation suivante", "World bet authentique : la mise World est posée sur la ligne entre Any Seven et Horn High"]}</script>
 <script>
 (function () {
   'use strict';
@@ -2854,68 +2854,87 @@ function fxMenu() {
   ['upd', 'updSt', 'fbOpen', 'installBtn'].forEach(id => ob.observe(by(id), { attributes: true, attributeFilter: ['disabled', 'class', 'hidden'] }));
   window.addEventListener('resize', fit); fit(); labels(); [0, 300, 1200].forEach(ms => setTimeout(() => { fit(); labels(); }, ms));
 }
-/* ---------- build 100: menu <-> trainer: only transform and opacity move (the video chip does it), the table is built while the screen is covered ---------- */
-const FXEASE = 'cubic-bezier(.32,.72,0,1)';
-function fxFlight(b) {
-  /* a sheet of felt the size of the screen, plus a copy of the section's art */
-  const W = window.innerWidth, H = window.innerHeight, r = b.getBoundingClientRect();
-  const sheet = document.createElement('div'); sheet.id = 'fxsheet'; sheet.setAttribute('aria-hidden', 'true');
-  const sx = r.width / W, sy = r.height / H;
-  sheet.style.borderRadius = '44px / 64px';
-  const art = document.getElementById('mm').cloneNode(true);
+/* ---------- build 102: menu <-> trainer as one camera move over the same felt: the menu flies past, the table comes up from the depth. Only transform and opacity move ---------- */
+const FXOUT = 'cubic-bezier(.2,.8,.2,1)', FXIN = 'cubic-bezier(.45,0,.8,.5)', FXSOFT = 'cubic-bezier(.3,0,.3,1)';
+const fxTwoFrames = fn => requestAnimationFrame(() => requestAnimationFrame(fn));
+/* the code that measures the table runs as if nothing were moving, so the flight never leaves a trace in the layout */
+function fxStill(fn) {
+  return function () {
+    const root = document.documentElement;
+    if (!root.classList.contains('fxfly') || root.classList.contains('fxstill')) return fn.apply(this, arguments);
+    root.classList.add('fxstill');
+    try { return fn.apply(this, arguments); } finally { root.classList.remove('fxstill'); }
+  };
+}
+fitBoard = fxStill(fitBoard); fitInfo = fxStill(fitInfo); fxFelt = fxStill(fxFelt); fxEndFlush = fxStill(fxEndFlush); fxDigits = fxStill(fxDigits); fxPassBlur = fxStill(fxPassBlur); fxTex = fxStill(fxTex);
+function fxLight() {
+  /* the menu's own felt light: it melts into the table's */
+  const bg = document.createElement('div'); bg.id = 'fxlight'; bg.setAttribute('aria-hidden', 'true');
+  bg.style.background = getComputedStyle(document.getElementById('mm')).background; document.body.appendChild(bg); return bg;
+}
+function fxScene(b, bg) {
+  /* a copy of the menu art without its felt */
+  const mm = document.getElementById('mm'), r = b.getBoundingClientRect(), art = mm.cloneNode(true);
   art.innerHTML = art.innerHTML.replace(/mm_/g, 'mmx_'); /* own gradients: those of the hidden menu do not draw */
   art.setAttribute('aria-hidden', 'true'); art.classList.add('fxart');
-  const c = art.querySelector('.mmb[data-tr="' + b.getAttribute('data-tr') + '"]'); if (c) c.classList.add('fxpick');
   art.style.transformOrigin = (r.left + r.width / 2) + 'px ' + (r.top + r.height / 2) + 'px';
-  document.body.appendChild(sheet); document.body.appendChild(art);
-  const small = 'translate(' + r.left + 'px,' + r.top + 'px) scale(' + sx + ',' + sy + ')';
-  const near = 'translate(' + (W / 2 - r.left - r.width / 2) + 'px,' + (H / 2 - r.top - r.height / 2) + 'px) scale(1.18)';
-  return { sheet, art, small, near, gone: () => { sheet.remove(); art.remove(); } };
+  const pick = art.querySelector('.mmb[data-tr="' + b.getAttribute('data-tr') + '"]');
+  const rest = [...art.querySelectorAll('.mmlogo,.mmb,.mmtb')].filter(e => e !== pick);
+  document.body.appendChild(art);
+  return { art, bg, pick, rest, dy: window.innerHeight / 2 - r.top - r.height / 2, gone: () => { art.remove(); bg.remove(); } };
 }
-const fxTwoFrames = fn => requestAnimationFrame(() => requestAnimationFrame(fn));
+const fxParts = () => [['#board', 'scale(.88)', 0], ['#trainer .qrow', 'translateY(10px)', 60], ['.topbar', 'translateY(-8px)', 90], ['.slip', 'translateY(22px)', 90], ['#dock', 'translateY(44px)', 130, '.dockin']].map(p => [document.querySelector(p[0]), p[1], p[2], document.querySelector(p[3] || p[0])]).filter(p => p[0]);
 function fxEnter(b, tr) {
   if (fxEnter.on) return;
-  const mm = document.getElementById('mm');
+  const root = document.documentElement;
   if (!b.getBoundingClientRect().width || !b.animate || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) { navigate(tr); return; }
   fxEnter.on = true;
-  const f = fxFlight(b), o = { duration: 460, easing: FXEASE, fill: 'both' };
-  const menu = mm.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(1.06)', opacity: 0.4 }], o);
-  f.art.animate([{ transform: 'none' }, { transform: f.near }], o);
-  f.art.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 460, easing: 'cubic-bezier(.5,0,.75,.6)', fill: 'both' });
-  f.sheet.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: 'ease-in', fill: 'both' });
-  const grow = f.sheet.animate([{ transform: f.small }, { transform: 'none' }], o);
-  const end = () => { menu.cancel(); f.gone(); document.documentElement.classList.remove('fxfly'); fxEnter.on = false; };
-  const land = () => {
+  const f = fxScene(b, fxLight()), run = [];
+  const end = () => { run.forEach(a => a.cancel()); f.gone(); root.classList.remove('fxfly', 'fxhold'); fxEnter.on = false; };
+  root.classList.add('fxfly', 'fxhold'); /* the menu itself steps aside for its copy; the table waits unseen */
+  f.art.animate([{ transform: 'none' }, { transform: 'translateY(' + f.dy * 0.55 + 'px) scale(1.32)' }], { duration: 420, easing: FXIN, fill: 'both' });
+  f.rest.forEach(e => e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 170, easing: 'ease-out', fill: 'both' }));
+  f.pick.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, easing: FXSOFT, fill: 'both' });
+  /* the copy is already flying on the video chip while the table is being built */
+  fxTwoFrames(() => {
     try { navigate(tr); } catch (e) { end(); throw e; }
-    menu.cancel(); f.art.remove(); document.documentElement.classList.add('fxfly'); /* the quick settings under the keypad stay out of sight */
     fxTwoFrames(() => {
-      const come = (s, y, delay) => { const el = document.querySelector(s); if (!el) return; el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay, easing: 'ease-out', fill: 'backwards' }); if (y) el.animate([{ transform: 'translateY(' + y + 'px)' }, { transform: 'translateY(0px)' }], { duration: 460, delay, easing: FXEASE, fill: 'backwards', composite: 'add' }); };
-      come('#trainer .felt', 0, 40); come('.topbar', -12, 70); come('.slip', 24, 80); come('#dock', 56, 100);
-      f.sheet.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-out', fill: 'both' }).onfinish = end;
+      f.bg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 480, easing: 'linear', fill: 'both' });
+      const D = 165; let last = null;
+      fxParts().forEach(([el, from, delay, mv]) => {
+        run.push(el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, delay: D + delay, easing: 'ease-out', fill: 'backwards' }));
+        last = mv.animate([{ transform: from }, { transform: from[0] === 's' ? 'scale(1)' : 'translateY(0px)' }], { duration: 560, delay: D + delay, easing: FXOUT, fill: 'backwards', composite: 'add' }); run.push(last);
+      });
+      root.classList.remove('fxhold');
+      if (last) last.onfinish = end; else end();
     });
-  };
-  grow.onfinish = land;
+  });
 }
 function fxLeave() {
-  const mm = document.getElementById('mm'), tr = settings.trainer;
+  const mm = document.getElementById('mm'), tr = settings.trainer, root = document.documentElement;
   if (fxEnter.on) return;
-  if (!mm || !mm.animate || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) { navigate('home'); return; }
+  const b = mm && (mm.querySelector('.mmb[data-tr="' + tr + '"]') || mm.querySelector('.mmb'));
+  if (!b || !mm.animate || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) { navigate('home'); return; }
   fxEnter.on = true;
-  const veil = document.createElement('div'); veil.id = 'fxsheet'; document.body.appendChild(veil);
-  veil.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: 'ease-in', fill: 'both' }).onfinish = () => {
-    try { navigate('home'); } catch (e) { veil.remove(); fxEnter.on = false; throw e; }
-    fxTwoFrames(() => {
-      const b = mm.querySelector('.mmb[data-tr="' + tr + '"]') || mm.querySelector('.mmb');
-      if (!b || !b.getBoundingClientRect().width) { veil.remove(); fxEnter.on = false; return; }
-      const f = fxFlight(b), o = { duration: 500, easing: FXEASE, fill: 'both' };
-      veil.remove();
-      const menu = mm.animate([{ transform: 'scale(1.06)', opacity: 0.4 }, { transform: 'none', opacity: 1 }], o);
-      f.art.animate([{ transform: f.near }, { transform: 'none' }], o);
-      f.art.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 80, easing: 'ease-out', fill: 'both' });
-      f.sheet.animate([{ opacity: 1 }, { opacity: 1, offset: 0.45 }, { opacity: 0 }], { duration: 500, fill: 'both' });
-      f.sheet.animate([{ transform: 'none' }, { transform: f.small }], o).onfinish = () => { menu.cancel(); f.gone(); fxEnter.on = false; };
-    });
+  const out = [], bg = fxLight(); let last = null;
+  root.classList.add('fxfly');
+  bg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'linear', fill: 'both' });
+  fxParts().forEach(([el, to, , mv]) => {
+    out.push(el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 170, easing: 'ease-out', fill: 'both' }));
+    last = mv.animate([{ transform: to[0] === 's' ? 'scale(1)' : 'translateY(0px)' }, { transform: to }], { duration: 200, easing: FXIN, fill: 'both', composite: 'add' }); out.push(last);
+  });
+  const home = () => {
+    root.classList.add('fxhold');
+    try { navigate('home'); } catch (e) { out.forEach(a => a.cancel()); bg.remove(); root.classList.remove('fxfly', 'fxhold'); fxEnter.on = false; throw e; }
+    out.forEach(a => a.cancel());
+    bg.style.zIndex = 0; /* the menu page has an opaque felt of its own */
+    const f = fxScene(b, bg);
+    const end = () => { root.classList.remove('fxfly', 'fxhold'); f.gone(); fxEnter.on = false; };
+    f.pick.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 280, easing: 'ease-out', fill: 'both' });
+    f.rest.forEach(e => e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 110, easing: 'ease-out', fill: 'both' }));
+    f.art.animate([{ transform: 'translateY(' + f.dy * 0.4 + 'px) scale(1.2)' }, { transform: 'none' }], { duration: 520, easing: FXOUT, fill: 'both' }).onfinish = end;
   };
+  if (last) last.onfinish = home; else home();
 }
 
 /* ---------- build 99: the only swipe left: from the left edge of a trainer back to the main menu ---------- */
@@ -4505,11 +4524,13 @@ html body #sheetFb#sheetFb>#goNext{color:#fff!important;background:linear-gradie
 #sheetFb#sheetFb>#goNext::before,#sheetFb#sheetFb .fb::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.2px;pointer-events:none;background:linear-gradient(135deg,rgba(255,255,255,.85),rgba(255,255,255,.28) 30%,rgba(255,255,255,.18) 68%,rgba(255,255,255,.62));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);opacity:.8}
 body:has(#sheetFb:not([hidden])) #ipane{visibility:hidden!important}
 </style>
-<style id="b100fly">
-#fxsheet{position:fixed;left:0;top:0;width:100%;height:100%;z-index:99998;transform-origin:0 0;will-change:transform,opacity;background:radial-gradient(ellipse 85% 70% at 50% 50%,color-mix(in srgb,var(--felt) 90%,white) 0%,var(--felt) 55%,color-mix(in srgb,var(--felt) var(--edge,52%),black) 100%),var(--felt)}
+<style id="b102fly">
+#fxlight{position:fixed;inset:0;z-index:-1;pointer-events:none;will-change:opacity}
+html.fxstill #board,html.fxstill .topbar,html.fxstill .slip,html.fxstill #dock,html.fxstill .dockin{transform:none!important}
 html.fxfly #ipane{visibility:hidden!important}
-#mm.fxart{z-index:99999!important;pointer-events:none;visibility:hidden;background:none!important;will-change:transform,opacity}
-#mm.fxart .fxpick{visibility:visible}
+html.fxhold #mm:not(.fxart){visibility:hidden!important}
+html.fxhold #board,html.fxhold #trainer .qrow,html.fxhold .topbar,html.fxhold .slip,html.fxhold #dock{opacity:0!important}
+#mm.fxart{z-index:99999!important;pointer-events:none;background:none!important;will-change:transform}
 #mm.fxart *{pointer-events:none!important}
 </style>
 <style id="b100edge">
