@@ -900,7 +900,7 @@ background:linear-gradient(180deg,var(--felt),transparent 150px),radial-gradient
   </div>
 </div>
 
-<script type="application/json" id="appLog">{"ver": 55, "build": 118, "en": ["New Props difficulty: Floor, 1, 2, 3", "Props situations are picked differently and feel closer to a real game", "Keypad: you can choose a different keypad style", "“Check for updates” button in the settings", "Send feedback (an idea or a bug) straight from the app", "New look: full-screen table colour, taller answer row, updated keypad", "Shake to roll: press and hold the dice at the top to turn it on or off", "New look of the settings", "Quick settings next to the answer field (dice button)", "Fast mode: after a correct answer you go straight to the next situation", "World bet authentic: the World chip sits on the line between Any Seven and Horn High"], "fr": ["Nouvelle difficulté Props : Floor, 1, 2, 3", "Les situations Props sont choisies autrement et ressemblent plus à une vraie partie", "Clavier : vous pouvez choisir un autre style de clavier", "Bouton « Vérifier les mises à jour » dans les réglages", "Envoyez un commentaire (idée ou bug) directement depuis l’app", "Nouveau look : couleur de table plein écran, ligne de réponse plus haute, clavier mis à jour", "Secouer pour lancer : maintenez les dés en haut pour l’activer ou le désactiver", "Nouveau look des réglages", "Réglages rapides à côté du champ de réponse (bouton dé)", "Mode rapide : après une bonne réponse, vous passez directement à la situation suivante", "World bet authentique : la mise World est posée sur la ligne entre Any Seven et Horn High"]}</script>
+<script type="application/json" id="appLog">{"ver": 55, "build": 120, "en": ["New Props difficulty: Floor, 1, 2, 3", "Props situations are picked differently and feel closer to a real game", "Keypad: you can choose a different keypad style", "“Check for updates” button in the settings", "Send feedback (an idea or a bug) straight from the app", "New look: full-screen table colour, taller answer row, updated keypad", "Shake to roll: press and hold the dice at the top to turn it on or off", "New look of the settings", "Quick settings next to the answer field (dice button)", "Fast mode: after a correct answer you go straight to the next situation", "World bet authentic: the World chip sits on the line between Any Seven and Horn High"], "fr": ["Nouvelle difficulté Props : Floor, 1, 2, 3", "Les situations Props sont choisies autrement et ressemblent plus à une vraie partie", "Clavier : vous pouvez choisir un autre style de clavier", "Bouton « Vérifier les mises à jour » dans les réglages", "Envoyez un commentaire (idée ou bug) directement depuis l’app", "Nouveau look : couleur de table plein écran, ligne de réponse plus haute, clavier mis à jour", "Secouer pour lancer : maintenez les dés en haut pour l’activer ou le désactiver", "Nouveau look des réglages", "Réglages rapides à côté du champ de réponse (bouton dé)", "Mode rapide : après une bonne réponse, vous passez directement à la situation suivante", "World bet authentique : la mise World est posée sur la ligne entre Any Seven et Horn High"]}</script>
 <script>
 (function () {
   'use strict';
@@ -2986,6 +2986,8 @@ function fxMenu() {
     set('mmUpd', busy ? t('upd_checking') : fr ? 'Mises à jour' : 'Updates'); set('mmFb', t('fb_title')); set('mmSet', t('gear')); set('mmHr', fr ? 'Règles' : 'House rules'); set('mmSt', fr ? 'Stats' : 'Stats');
     by('mmUpd').classList.toggle('dot', by('updSt').classList.contains('new')); by('mmFb').hidden = by('fbOpen').hidden;
   }
+  /* the section opens at the first touch; the click stays for the keyboard */
+  mm.addEventListener('pointerdown', e => { const b = e.isPrimary && !e.button && e.target.closest('.mmb'); if (b) { fxNoClick(); fxEnter(b, b.getAttribute('data-tr')); } });
   mm.addEventListener('click', e => { const b = e.target.closest('.mmb'); if (b) fxEnter(b, b.getAttribute('data-tr')); });
   /* build 97: a long press on Updates shows the version number instead of checking */
   {
@@ -3000,10 +3002,11 @@ function fxMenu() {
   }
   by('mmFb').addEventListener('click', () => by('fbOpen').click());
   by('mmSet').addEventListener('click', () => by('homeGear').click());
-  const ob = new MutationObserver(() => { labels(); fit(); });
+  const ob = new MutationObserver(() => { labels(); fit(); fxWarm(400); });
   ob.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   ['upd', 'updSt', 'fbOpen', 'installBtn'].forEach(id => ob.observe(by(id), { attributes: true, attributeFilter: ['disabled', 'class', 'hidden'] }));
-  window.addEventListener('resize', fit); fit(); labels(); [0, 300, 1200].forEach(ms => setTimeout(() => { fit(); labels(); }, ms));
+  window.addEventListener('resize', () => { fit(); fxWarm(400); }); fit(); labels(); [0, 300, 1200].forEach(ms => setTimeout(() => { fit(); labels(); }, ms));
+  fxWarm(1500); document.addEventListener('click', () => fxWarm(500), true); /* another colour or language in the settings */
 }
 /* ---------- build 102: menu <-> trainer as one camera move over the same felt: the menu flies past, the table comes up from the depth. Only transform and opacity move ---------- */
 const FXOUT = 'cubic-bezier(.2,.8,.2,1)', FXIN = 'cubic-bezier(.45,0,.8,.5)', FXSOFT = 'cubic-bezier(.3,0,.3,1)';
@@ -3019,78 +3022,131 @@ function fxStill(fn) {
 }
 { const fb0 = fitBoard; fitBoard = function () { if (!fxFlat(fb0)) fb0(); if (document.body.classList.contains('fxpersp')) try { fx3d(); } catch (e) { /* ignore */ } }; }
 fitBoard = fxStill(fitBoard); fitInfo = fxStill(fitInfo); fxFelt = fxStill(fxFelt); fxEndFlush = fxStill(fxEndFlush); fxDigits = fxStill(fxDigits); fxPassBlur = fxStill(fxPassBlur); fxTex = fxStill(fxTex);
-/* build 116: the pressed section is a window into the table. The window opens to the whole screen (or closes back into the section); the table, the
-   drawing of the section and everything around it hang on one spring e: 0 = menu, 1 = table. The table stands under the section's own drawing from the first frame */
-const fxParts = () => ['#board', '#trainer .qrow', '.topbar', '.slip', '.dockin'].map(x => document.querySelector(x)).filter(Boolean);
-function fxCopy(tr) {
-  /* two copies of the menu: everything around the section, with its felt, and the drawing of the section alone */
-  const mm = document.getElementById('mm'), host = document.createElement('div'); host.id = 'fxwin'; host.setAttribute('aria-hidden', 'true');
-  const mk = cls => { const c = mm.cloneNode(true); c.innerHTML = c.innerHTML.replace(/mm_/g, 'mmx_'); /* own gradients: those of the hidden menu do not draw */ c.className = 'fxart ' + cls; return c; };
-  const glass = document.createElement('div'), rim = document.createElement('div'), cover = document.createElement('div'), felt = document.createElement('div'), art = mk('fxaround'), pic = mk('fxpic'), sel = '.mmb[data-tr="' + tr + '"]';
-  glass.className = 'fxglass'; rim.className = 'fxrim'; cover.className = 'fxcover'; felt.className = 'fxfelt'; felt.style.background = getComputedStyle(mm).background;
-  /* of the section itself only the shadow stays around the window; the drawing keeps no shadow and no edge */
-  const g1 = art.querySelector(sel), g2 = pic.querySelector(sel), v1 = g1.querySelector('svg'), v2 = g2.querySelector('svg');
-  [...g1.querySelectorAll('.mmi > *')].forEach(e => { if (e !== v1) e.remove(); }); [...v1.children].slice(1).forEach(e => e.remove());
-  v2.firstElementChild.remove(); const g = v2.querySelector('g[clip-path]'), ln = [...v2.querySelectorAll('path[stroke-width="2.4"]')].pop(); if (ln) ln.remove();
-  [...pic.querySelectorAll('.mmlogo,.mmb,.mmtb')].forEach(e => { if (e !== g2) e.remove(); });
-  cover.append(felt, art); host.append(glass, pic, cover, rim); document.body.appendChild(host);
-  return { host, glass, rim, cover, art, pic, r: g2.getBoundingClientRect(), d: v2.querySelector('clipPath path').getAttribute('d') };
+/* build 116: the pressed section is a window into the table: it opens to the whole screen, or closes back into the section. One spring e for everything: 0 = menu, 1 = table.
+   build 119: only transform and opacity move, so the flight runs on the video chip even while the table is being built. The window is cut out by four shutters that carry the
+   menu's felt: the shutter moves out, the felt inside it moves back by the same amount and stays still on the screen. The shutters stand ready behind the menu (fxWarm) */
+/* the felt flies whole (its numbers, bets, signs and the row with the dice): on the iPhone a table lifted out of the felt was not drawn until the landing */
+const fxParts = () => ['#trainer .felt', '.topbar', '.slip', '.dockin', '#sevsign'].map(x => document.querySelector(x)).filter(Boolean);
+const fxSm = (e, u, v) => { const x = Math.max(0, Math.min(1, (e - u) / (v - u))); return x * x * (3 - 2 * x); }, fxLerp = (a, b, e) => a + (b - a) * e;
+const fxSpring = t => (1 - (1 + 8.6 * t) * Math.exp(-8.6 * t)) / (1 - 9.6 * Math.exp(-8.6));
+const FXN = 48, FXOPEN = 800, FXSHUT = 700, fxSets = {};
+function fxNoClick() { /* the finger that opened the section goes up over the table: its click is not for the keypad */
+  let done = false; const off = () => { done = true; removeEventListener('click', no, true); }, no = e => { e.stopPropagation(); e.preventDefault(); off(); };
+  addEventListener('click', no, true); const up = () => { removeEventListener('pointerup', up, true); removeEventListener('pointercancel', up, true); if (!done) setTimeout(off, 350); };
+  addEventListener('pointerup', up, true); addEventListener('pointercancel', up, true);
 }
-function fxAnchor(tr, r) {
+function fxSet(tr) {
+  /* the pieces of the flight for one section; made again only when the menu looks different */
+  const mm = document.getElementById('mm'), st = mm.querySelector('.mmst'), mg = mm.querySelector('.mmg'), W = innerWidth, H = innerHeight, bg = getComputedStyle(mm).background, sel = '.mmb[data-tr="' + tr + '"]', b = mm.querySelector(sel);
+  const key = [W, H, bg, st.style.cssText, mg.style.cssText, mm.querySelector('.mmlogo').style.cssText, mm.querySelector('.mmtb').outerHTML].join('|'); let f = fxSets[tr]; if (f && f.key === key) return f; if (f) f.host.remove();
+  const M = new DOMMatrix(st.style.transform || 'none'), k = M.a, gy = k * (parseFloat(mg.style.top) || 0), w = parseFloat(b.style.width) * k, h = parseFloat(b.style.height) * k, x = M.e + k * parseFloat(b.style.left), y = gy + k * parseFloat(b.style.top);
+  const r = { left: x, top: y, width: w, height: h, right: x + w, bottom: y + h }, cx = x + w / 2, cy = y + h / 2, C = 48 * k, PX = Math.max(60, x + 46, W - r.right + 46), pre = 'mx' + tr[0] + '_';
+  const el = (cls, l, t, ww, hh, ...kids) => { const d = document.createElement('div'); d.className = cls; d.style.cssText = 'left:' + l + 'px;top:' + t + 'px;width:' + ww + 'px;height:' + hh + 'px'; d.append(...kids); return d; };
+  const copy = (l, t) => { const c = mm.cloneNode(true); c.innerHTML = c.innerHTML.replace(/mm_/g, pre); /* own gradients: those of the hidden menu do not draw */ c.className = 'fxart'; c.style.cssText = 'left:' + l + 'px;top:' + t + 'px;width:' + W + 'px;height:' + H + 'px'; return c; };
+  const felt = (l, t, ww, hh, x0, y0) => { const d = el('fxfelt', l, t, ww, hh); d.style.background = bg; d.style.backgroundSize = W + 'px ' + H + 'px'; d.style.backgroundRepeat = 'no-repeat'; d.style.backgroundPosition = -x0 + 'px ' + -y0 + 'px'; return d; };
+  const shade = (x0, y0) => { const d = el('fxshade', x - x0, y - y0, w, h); d.style.borderRadius = 40 * k + 'px'; return d; };
+  /* the drawing of the section, without its shadow, glass and edge: the glass is a piece of its own that opens together with the window */
+  const pc = copy(-x, -y), pb = pc.querySelector(sel), v = pb.querySelector('svg'), ln = [...v.querySelectorAll('path[stroke-width="2.4"]')].pop(), out = v.querySelector('clipPath path').getAttribute('d'), cp = v.querySelector('clipPath').id;
+  v.firstElementChild.remove(); ln.remove(); v.querySelectorAll(':scope>path[style*="--felt"],:scope>path[fill*="gFill"],:scope>g>rect[fill-opacity=".27"]').forEach(e => e.remove()); pc.querySelectorAll('.mmlogo,.mmb,.mmtb').forEach(e => { if (e !== pb) e.remove(); });
+  const pi = el('fxpi', 0, 0, w, h, pc), pic = el('fxpic', x, y, w, h, pi), glass = el('fxglass', x, y, w, h);
+  /* the shutters above and below, cut along the outline of the section, with the rest of the menu on them */
+  const cut = (x0, y0, ww, hh) => 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + ww + '" height="' + hh + '"><path fill-rule="evenodd" d="M0 0H' + ww + 'V' + hh + 'H0Z"/><path/></svg>').replace(encodeURIComponent('"/><path/>'), encodeURIComponent(' ' + fxOutline(out, M.e - x0, gy - y0, k) + '"/>')) + '")';
+  const shutter = top => {
+    const y0 = top ? 0 : r.bottom - C, hh = top ? r.top + C : H - y0, x0 = x - PX, ww = w + 2 * PX, art = copy(0, -y0), at = top ? r.top : r.bottom;
+    art.querySelectorAll('.mmlogo,.mmb,.mmtb').forEach(e => { const o = mm.querySelector(e.classList.contains('mmb') ? '.mmb[data-tr="' + e.getAttribute('data-tr') + '"]' : e.classList.contains('mmlogo') ? '.mmlogo' : '.mmtb'), above = e.classList.contains('mmlogo') || (e.classList.contains('mmb') && parseFloat(o.style.top) < parseFloat(b.style.top)); if (e.matches(sel) || above !== top) e.remove(); });
+    const ab = el('fxab', 0, 0, W, hh); if (top) ab.append(art, shade(0, y0)); else ab.append(shade(0, y0), art); ab.style.transformOrigin = cx + 'px ' + (cy - y0) + 'px';
+    const inn = el('fxin', -x0, 0, W, hh, felt(0, 0, W, hh, 0, y0), ab), sh = el('fxsh', x0, y0, ww, hh, inn), m = cut(x0, y0, ww, hh);
+    inn.style.transformOrigin = cx + 'px ' + (at - y0) + 'px'; sh.style.transformOrigin = (cx - x0) + 'px ' + (at - y0) + 'px'; sh.style.webkitMaskImage = m; sh.style.maskImage = m;
+    const vb = v.viewBox.baseVal, sy = parseFloat(b.style.top) + (top ? 0 : h / k / 2), rim = el('fxrim', x, top ? y : cy, w, h / 2);
+    rim.innerHTML = '<svg width="' + w + '" height="' + h / 2 + '" viewBox="' + [parseFloat(b.style.left) + vb.x, sy, w / k, h / k / 2].join(' ') + '"><g clip-path="url(#' + cp + ')">' + ln.outerHTML + '</g></svg>'; rim.style.transformOrigin = '50% ' + (top ? 0 : 100) + '%';
+    return { top, sh, inn, ab, rim, at };
+  };
+  const T = shutter(true), B = shutter(false), side = (x0, ww) => { const d = felt(x0, 0, ww, H, x0, 0); d.classList.add('fxsd'); d.append(shade(x0, 0)); return d; }, L = side(x - PX, PX), R = side(r.right, PX);
+  /* the straight edges left and right, between the two halves of the rim */
+  const edge = (x0, o) => { const d = el('fxedge', x0, cy - 50, 1.2 * k, 100); d.style.background = 'rgba(255,255,255,' + o + ')'; return d; }, EL = edge(x, 0.375), ER = edge(r.right - 1.2 * k, 0.276);
+  const host = el('fxwin', 0, 0, W, H, glass, pic, L, R, T.sh, B.sh, T.rim, B.rim, EL, ER); host.setAttribute('aria-hidden', 'true'); host.inert = true; document.body.appendChild(host);
+  return (fxSets[tr] = { key, host, glass, pic, pi, L, R, T, B, EL, ER, r, cx, cy, W, H });
+}
+function fxOutline(d, dx, dy, k) { let i = 0; return d.replace(/[A-Za-z]|-?[\d.]+/g, v => { if (/[A-Za-z]/.test(v)) { i = 0; return v; } const n = (i++ % 2 ? dy : dx) + k * v; return ' ' + n.toFixed(2); }); }
+let fxWarmT = 0;
+function fxWarm(ms) { /* while the menu is idle: get both sections ready */
+  clearTimeout(fxWarmT); fxWarmT = setTimeout(() => {
+    const mm = document.getElementById('mm'), idle = () => !fxEnter.on && !document.documentElement.classList.contains('in-trainer') && mm.getBoundingClientRect().width; if (!mm || fxNoFly(mm) || !idle()) return;
+    try { fxSet('numbers'); } catch (e) { return; } setTimeout(() => { if (idle()) try { fxSet('props'); } catch (e) { /* the tap makes it */ } }, 120);
+  }, ms);
+}
+function fxAnchor(tr, f) {
   /* the same thing in the section and on the table: the number in its square, the horn; the pass line board goes middle to middle */
-  const m = r.width / 374, mid = e => { const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }, cx = r.left + r.width / 2;
-  if (tr === 'props') { const h = document.querySelector('#board .horn3'); if (h) return { a: [cx, r.top + 139 * m], b: mid(h), k: 0.92 }; }
-  const n = [...document.querySelectorAll('#board .bignum')].find(e => q && e.textContent.trim() === String(q.n)); if (n) return { a: [cx, r.top + 135 * m], b: mid(n), k: 0.8 };
-  const bd = document.querySelector('#board').getBoundingClientRect(); return { a: [cx, r.top + r.height / 2], b: [innerWidth / 2, bd.top + bd.height / 2], k: 0.8 };
+  const r = f.r, m = r.width / 374, mid = e => { const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; };
+  if (tr === 'props') { const h = document.querySelector('#board .horn3'); if (h) return (fxAnchor.horn = { a: [f.cx, r.top + 139 * m], b: mid(h), k: 0.92 }); }
+  const n = [...document.querySelectorAll('#board .bignum')].find(e => q && e.textContent.trim() === String(q.n)); if (n) return { a: [f.cx, r.top + 135 * m], b: mid(n), k: 0.8 };
+  const bd = document.querySelector('#board').getBoundingClientRect(); return { a: [f.cx, f.cy], b: [f.W / 2, bd.top + bd.height / 2], k: 0.8 };
 }
-function fxFlight(f, tr, back, press, done) {
-  const W = innerWidth, H = innerHeight, r = f.r, w = fxAnchor(tr, r), N = 48, ms = back ? 780 : 920, M = 44, run = [], bd = document.querySelector('#board'), sl = document.querySelector('.slip');
-  const sm = (e, u, v) => { const x = Math.max(0, Math.min(1, (e - u) / (v - u))); return x * x * (3 - 2 * x); }, mix = (a, b, e) => a + (b - a) * e, sp = t => { const v = 8.4 * Math.pow(t, 1.14); return (1 - (1 + v) * Math.exp(-v)) / (1 - 9.4 * Math.exp(-8.4)); };
-  const es = Array.from({ length: N + 1 }, (_, i) => (back ? 1 - sp(i / N) : sp(i / N)));
-  const go = (el, fr) => { const a = el.animate(es.map(fr), { duration: ms, easing: 'linear', fill: 'both' }); a.pause(); run.push(a); };
-  const at = e => { const k = Math.pow(w.k, 1 - e); return [mix(w.a[0], w.b[0], e), mix(w.a[1], w.b[1], e), k]; }; /* where the anchor is and how big the table is */
-  const plate = (el, base, ox, oy, fr) => go(el, e => { const [x, y, k] = fr(e); return { transform: base + 'translate(' + (x - ox).toFixed(3) + 'px,' + (y - oy).toFixed(3) + 'px) scale(' + k.toFixed(5) + ')' }; });
-  /* the table: every part moves as a piece of one plane */
-  const cut = bd && sl ? bd.getBoundingClientRect().bottom - sl.getBoundingClientRect().top : 0;
-  fxParts().map(el => { const c = el.getBoundingClientRect(), cs = getComputedStyle(el), o = cs.transformOrigin.split(' ').map(parseFloat), u = cs.transform; return [el, u === 'none' ? '' : u + ' ', c.left + o[0], c.top + o[1]]; })
-    .forEach(([el, u, ox, oy]) => plate(el, u, ox, oy, e => { const [x, y, k] = at(e); return [x + (ox - w.b[0]) * k, y + (oy - w.b[1]) * k, k]; }));
-  if (bd) bd.style.clipPath = 'inset(-2000px -2000px ' + cut + 'px -2000px)'; /* the table ends at the input bar, also while it is small */
-  /* the drawing of the section: on the same plane, melts into the table */
-  const c0 = e => mix(press, 1, sm(e, 0, 0.3)); f.pic.style.transformOrigin = w.a[0] + 'px ' + w.a[1] + 'px';
-  plate(f.pic, '', w.a[0], w.a[1], e => { const [x, y, k] = at(e); return [x, y, k / w.k * c0(e)]; });
-  go(f.pic.querySelector('.mmst'), e => ({ opacity: 1 - sm(e, 0.04, 0.38) })); go(f.glass, e => ({ opacity: 1 - sm(e, 0.1, 0.56) }));
-  /* everything around it is nearer to the eye: it passes by faster */
-  const cx = r.left + r.width / 2, cy = r.top + r.height / 2; f.art.style.transformOrigin = cx + 'px ' + cy + 'px';
-  go(f.art, e => ({ transform: 'scale(' + Math.pow(1.7, e).toFixed(5) + ')', opacity: 1 - sm(e, 0.1, 0.62) }));
-  /* the window: the outline of the section itself, its corners keep their shape while the sides move out */
-  const nums = f.d.replace(/([A-Za-z])/g, ' $1 ').trim().split(/[\s,]+/), pt = []; { let i = 0, xs = [], ys = []; nums.forEach(v => { if (/[A-Za-z]/.test(v)) { pt.push(v); i = 0; } else { const n = +v; pt.push([i % 2, n]); (i % 2 ? ys : xs).push(n); i++; } }); const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys); pt.forEach((v, j) => { if (typeof v === 'string') return; const [ax, n] = v, lo = ax ? y0 : x0, hi = ax ? y1 : x1; pt[j] = [ax, n < (lo + hi) / 2 ? 0 : 1, n < (lo + hi) / 2 ? n - lo : hi - n]; }); }
-  const m = r.width / 374, box = e => { const c = c0(e); return [mix(cx - r.width / 2 * c, -M, e), mix(cx + r.width / 2 * c, W + M, e), mix(cy - r.height / 2 * c, -M, e), mix(cy + r.height / 2 * c, H + M, e)]; };
-  const hole = (e, ins) => { const b = box(e), L = b[0] + ins, R = b[1] - ins, T = b[2] + ins, B = b[3] - ins, k = m * mix(1, 1.25, e); return pt.map(v => (typeof v === 'string' ? v : (v[0] ? (v[1] ? B - v[2] * k : T + v[2] * k) : (v[1] ? R - v[2] * k : L + v[2] * k)).toFixed(2))).join(' '); };
-  go(f.cover, e => ({ clipPath: 'path(evenodd, "M -60 -60 H ' + (W + 60) + ' V ' + (H + 60) + ' H -60 Z ' + hole(e, 0) + '")' }));
-  go(f.rim, e => ({ clipPath: 'path(evenodd, "' + hole(e, 0) + ' ' + hole(e, 1.2) + '")' })); const li = f.rim.appendChild(document.createElement('i')); li.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px'; /* its light stretches with the window */
-  go(li, e => { const b = box(e); return { transform: 'translate(' + (b[0] - r.left).toFixed(2) + 'px,' + (b[2] - r.top).toFixed(2) + 'px) scale(' + ((b[1] - b[0]) / r.width).toFixed(4) + ',' + ((b[3] - b[2]) / r.height).toFixed(4) + ')', opacity: 1 - sm(e, 0.55, 0.95) }; });
-  fxTwoFrames(() => { run.forEach(a => a.play()); run[0].onfinish = () => { if (bd) bd.style.clipPath = ''; done(run); }; });
+/* before the table exists: where it will most likely be */
+const fxGuess = (tr, f) => (tr === 'props' ? fxAnchor.horn || { a: [f.cx, f.r.top + 139 * f.r.width / 374], b: [f.W / 2, f.H * 0.475], k: 0.92 } : { a: [f.cx, f.cy], b: [f.W / 2, f.cy + 20], k: 0.8 });
+function fxFlight(f, back) {
+  /* every piece on the same keyframes: es[i] at the time i / FXN */
+  const ms = back ? FXSHUT : FXOPEN, es = Array.from({ length: FXN + 1 }, (_, i) => (back ? 1 - fxSpring(i / FXN) : fxSpring(i / FXN))), run = [], r = f.r, X = 44;
+  const go = (el, fr) => { const a = el.animate(es.map((e, i) => fr(e, i / FXN * ms)), { duration: ms, easing: 'linear', fill: 'both' }); if (fxFlight.t0 !== undefined) a.startTime = fxFlight.t0; run.push(a); return a; };
+  const tf = (x, y, s) => 'translate(' + x.toFixed(3) + 'px,' + y.toFixed(3) + 'px) scale(' + s.toFixed(5) + ')', plane = w => e => { const k = Math.pow(w.k, 1 - e); return [fxLerp(w.a[0], w.b[0], e), fxLerp(w.a[1], w.b[1], e), k]; };
+  const pic = w => { const p = plane(w); return e => { const [x, y, k] = p(e), s = k / w.k; return [x + (f.cx - w.a[0]) * s - f.cx, y + (f.cy - w.a[1]) * s - f.cy, s]; }; };
+  return {
+    run, ms,
+    window() {
+      const at = e => { const L = fxLerp(r.left, -X, e), R = fxLerp(r.right, f.W + X, e); return { L, R, dx: (L + R) / 2 - f.cx, s: (R - L) / r.width, T: fxLerp(0, -X - r.top, e), B: fxLerp(0, f.H + X - r.bottom, e) }; };
+      [f.T, f.B].forEach(p => {
+        const out = e => { const o = at(e); return 'translate(' + o.dx.toFixed(3) + 'px,' + (p.top ? o.T : o.B).toFixed(3) + 'px) scaleX(' + o.s.toFixed(6) + ')'; };
+        go(p.sh, e => ({ transform: out(e) })); go(p.inn, e => { const o = at(e); return { transform: 'scaleX(' + (1 / o.s).toFixed(6) + ') translate(' + (-o.dx).toFixed(3) + 'px,' + (-(p.top ? o.T : o.B)).toFixed(3) + 'px)' }; });
+        go(p.rim, e => ({ transform: out(e), opacity: 1 - fxSm(e, 0.55, 0.95) }));
+        go(p.ab, e => ({ transform: 'scale(' + Math.pow(1.7, e).toFixed(5) + ')', opacity: 1 - fxSm(e, 0.1, 0.62) })); /* the menu around is nearer to the eye: it passes by faster */
+      });
+      go(f.glass, e => { const o = at(e), y0 = r.top + o.T, y1 = r.bottom + o.B; return { transform: 'translate(' + o.dx.toFixed(3) + 'px,' + ((y0 + y1) / 2 - f.cy).toFixed(3) + 'px) scale(' + ((o.R - o.L + 2) / r.width).toFixed(6) + ',' + ((y1 - y0 + 2) / r.height).toFixed(6) + ')' }; });
+      [[f.EL, 'L', r.left], [f.ER, 'R', r.right]].forEach(([el, n, x]) => go(el, e => { const o = at(e); return { transform: 'translate(' + (o[n] - x).toFixed(3) + 'px,' + ((o.T + o.B) / 2).toFixed(3) + 'px) scaleY(' + ((o.B - o.T) / 100).toFixed(6) + ')', opacity: 1 - fxSm(e, 0.55, 0.95) }; }));
+      go(f.L, e => ({ transform: 'translateX(' + (at(e).L - r.left).toFixed(3) + 'px)' })); go(f.R, e => ({ transform: 'translateX(' + (at(e).R - r.right).toFixed(3) + 'px)' }));
+    },
+    drawing(w, w2, t1) { /* from the guessed way onto the real one */
+      const p = pic(w), p2 = w2 && pic(w2); return go(f.pic, (e, t) => { let v = p(e); if (p2) { const m = fxSm(t, t1, t1 + 120), u = p2(e); v = v.map((x, i) => fxLerp(x, u[i], m)); } return { transform: tf(...v) }; });
+    },
+    table(w) { /* every part of the trainer moves as a piece of one plane */
+      const p = plane(w);
+      fxParts().map(el => { const c = el.getBoundingClientRect(), cs = getComputedStyle(el), o = cs.transformOrigin.split(' ').map(parseFloat), u = cs.transform; return [el, u === 'none' ? '' : u + ' ', c.left + o[0], c.top + o[1]]; })
+        .forEach(([el, u, ox, oy]) => go(el, e => { const [x, y, k] = p(e); return { transform: u + tf(x + (ox - w.b[0]) * k - ox, y + (oy - w.b[1]) * k - oy, k) }; }));
+    },
+    fade() { go(f.pi, e => ({ opacity: 1 - fxSm(e, 0.04, 0.38) })); go(f.glass, e => ({ opacity: 1 - fxSm(e, 0.1, 0.56) })); }
+  };
 }
 const fxNoFly = b => !b || !b.animate || !window.DOMMatrix || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+function fxLand(f, run) {
+  const root = document.documentElement; f.host.classList.remove('on'); run.forEach(a => a.cancel());
+  root.classList.remove('fxfly'); root.classList.add('fxland'); setTimeout(() => root.classList.remove('fxland'), 350); fxFlight.t0 = undefined; fxEnter.on = false; fxWarm(600);
+}
 function fxEnter(b, tr) {
   if (fxEnter.on) return;
-  const root = document.documentElement;
-  if (fxNoFly(b) || !b.getBoundingClientRect().width) { navigate(tr); return; }
+  if (fxNoFly(b)) { navigate(tr); return; }
   fxEnter.on = true;
-  let press = 1; try { press = new DOMMatrix(getComputedStyle(b).transform).a || 1; } catch (e) { /* keep 1 */ }
-  const f = fxCopy(tr), end = run => { (run || []).forEach(a => a.cancel()); f.host.remove(); root.classList.remove('fxfly'); fxEnter.on = false; };
-  root.classList.add('fxfly');
-  /* the table is built under the copy of the menu, so nothing is ever empty */
-  fxTwoFrames(() => { try { navigate(tr); fxFlight(f, tr, false, press, end); } catch (e) { end(); throw e; } });
+  const root = document.documentElement, f = fxSet(tr), g = fxGuess(tr, f), fly = fxFlight(f, false), all = fly.run;
+  /* the window starts to open at once; the table is built meanwhile, behind the section's own drawing */
+  root.classList.add('fxfly'); f.host.classList.add('on'); fly.window(); const way = fly.drawing(g);
+  fxTwoFrames(() => {
+    try { navigate(tr); } catch (e) { fxLand(f, all); throw e; }
+    const w = fxAnchor(tr, f), t0 = all[0].startTime; if (t0 !== null) fxFlight.t0 = Number(t0);
+    fly.table(w);
+    fxTwoFrames(() => {
+      const now = Number(all[0].currentTime) || 0; fly.drawing(g, w, now); way.cancel();
+      const o = (el, d, ms) => { const a = el.animate([{ opacity: 1 }, { opacity: 0 }], { id: 'fxshow', duration: ms, delay: d, easing: 'cubic-bezier(.4,0,.5,1)', fill: 'both' }); all.push(a); return a; };
+      const last = o(f.pi, 10, 160); o(f.glass, 0, 150); Promise.all([last.finished, all[0].finished]).then(() => fxLand(f, all), () => fxLand(f, all));
+    });
+  });
 }
 function fxLeave() {
   if (fxEnter.on) return;
   const mm = document.getElementById('mm'), root = document.documentElement, tr = settings.trainer, b = mm && mm.querySelector('.mmb[data-tr="' + tr + '"]');
   if (fxNoFly(b)) { navigate('home'); return; }
   fxEnter.on = true; if (sheetId) closeSheet(true); stopTimer();
-  const f = fxCopy(tr), end = run => { try { navigate('home'); } finally { fxTwoFrames(() => { (run || []).forEach(a => a.cancel()); f.host.remove(); root.classList.remove('fxfly'); fxEnter.on = false; }); } };
-  f.host.style.pointerEvents = 'auto'; root.classList.add('fxfly');
-  try { fxFlight(f, tr, true, 1, end); } catch (e) { end(); throw e; }
+  const f = fxSet(tr), w = fxAnchor(tr, f), fly = fxFlight(f, true), all = fly.run;
+  root.classList.add('fxfly'); fly.table(w); fly.window(); fly.drawing(w); fly.fade(); all.forEach(a => a.pause()); f.host.classList.add('on');
+  const end = () => { try { navigate('home'); } finally { fxTwoFrames(() => fxLand(f, all)); } };
+  fxTwoFrames(() => { all.forEach(a => a.play()); all[0].finished.then(end, end); });
 }
 
 /* ---------- build 99: the only swipe left: from the left edge of a trainer back to the main menu ---------- */
@@ -5380,14 +5436,16 @@ html body #sheetFb#sheetFb>#goNext{color:#fff!important;background:linear-gradie
 body:has(#sheetFb:not([hidden])) #ipane{visibility:hidden!important}
 </style>
 <style id="b102fly">
-#fxwin{position:fixed;inset:0;z-index:99998;pointer-events:none;overflow:hidden}#fxwin *{pointer-events:none!important}
-#fxwin>div,#fxwin .fxfelt{position:absolute;inset:0}#fxwin .fxcover{will-change:clip-path}
-#fxwin .fxglass{background:linear-gradient(rgba(0,0,0,.27),rgba(0,0,0,.27)),linear-gradient(rgba(255,255,255,.05),rgba(255,255,255,.05)),var(--felt);will-change:opacity}
-#fxwin .fxrim>i{position:absolute;transform-origin:0 0;background:linear-gradient(to bottom right,rgba(255,255,255,.85),rgba(255,255,255,.28) 30%,rgba(255,255,255,.18) 68%,rgba(255,255,255,.62));will-change:transform,opacity}
-#fxwin .fxart{position:absolute!important;background:none!important;z-index:auto!important;overflow:visible!important;will-change:transform,opacity}#fxwin .fxpic .mmst{will-change:opacity}
-html.fxfly #board,html.fxfly #trainer .qrow,html.fxfly .topbar,html.fxfly .slip,html.fxfly .dockin{will-change:transform}
-html.fxfly #trainer .felt{overflow:visible!important;z-index:21}html.fxfly .slip{position:relative;z-index:22} /* over the keypad's felt: the table of Props comes from below */
-html.fxstill #board,html.fxstill .topbar,html.fxstill .slip,html.fxstill #dock,html.fxstill .dockin{transform:none!important}
+.fxwin{position:fixed;z-index:0;pointer-events:none;overflow:hidden;contain:strict}.fxwin.on{z-index:99998}.fxwin *{pointer-events:none!important}html.in-trainer .fxwin:not(.on){display:none} /* ready behind the opaque menu */
+.fxwin div:not(.mmst):not(.mmg):not(.mmtb):not(.mmtb *){position:absolute}.fxwin .fxart,.fxwin .fxpic,.fxwin .fxab,.fxwin .fxsh,.fxwin .fxsd{overflow:hidden}.fxwin #mm.fxart{position:absolute!important;inset:auto;background:none!important;z-index:auto!important}
+.fxwin .fxglass{background:linear-gradient(rgba(0,0,0,.27),rgba(0,0,0,.27)),linear-gradient(171.9deg,rgba(255,255,255,.12),rgba(255,255,255,.045) 42.5%,rgba(255,255,255,.025) 85%),var(--felt)}.fxwin .fxshade{box-shadow:0 10px 24px rgba(0,0,0,.32)}
+.fxwin .fxsh{-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}.fxwin .fxrim svg{display:block;overflow:hidden}
+.fxwin .fxsh,.fxwin .fxin,.fxwin .fxsd,.fxwin .fxpic{will-change:transform}.fxwin .fxab,.fxwin .fxrim,.fxwin .fxedge,.fxwin .fxglass{will-change:transform,opacity}.fxwin .fxpi{will-change:opacity}
+#mm .mmb,#mm .mmb:active{transform:none!important;filter:none!important;transition:none!important}
+html.fxfly .pbe{display:none!important}html.fxland .pbe{animation:fxaft .3s ease-out}
+html.fxfly #trainer .felt,html.fxfly .topbar,html.fxfly .slip,html.fxfly .dockin{will-change:transform}
+html.fxfly #trainer .felt{z-index:21}html.fxfly #fxcomk{transition:none!important}html.fxfly .slip{position:relative;z-index:22} /* over the keypad's felt: the table of Props comes from below */
+html.fxstill #trainer .felt,html.fxstill .topbar,html.fxstill .slip,html.fxstill #dock,html.fxstill .dockin{transform:none!important}
 html.fxfly #ipane{visibility:hidden!important}
 </style>
 <style id="b100edge">
