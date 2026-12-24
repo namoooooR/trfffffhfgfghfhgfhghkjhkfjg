@@ -900,7 +900,7 @@ background:linear-gradient(180deg,var(--felt),transparent 150px),radial-gradient
   </div>
 </div>
 
-<script type="application/json" id="appLog">{"ver": 55, "build": 146, "en": ["New Props difficulty: Floor, 1, 2, 3", "Props situations are picked differently and feel closer to a real game", "Keypad: you can choose a different keypad style", "“Check for updates” button in the settings", "Send feedback (an idea or a bug) straight from the app", "New look: full-screen table colour, taller answer row, updated keypad", "Shake to roll: press and hold the dice at the top to turn it on or off", "New look of the settings", "Quick settings next to the answer field (dice button)", "Fast mode: after a correct answer you go straight to the next situation", "World bet authentic: the World chip sits on the line between Any Seven and Horn High"], "fr": ["Nouvelle difficulté Props : Floor, 1, 2, 3", "Les situations Props sont choisies autrement et ressemblent plus à une vraie partie", "Clavier : vous pouvez choisir un autre style de clavier", "Bouton « Vérifier les mises à jour » dans les réglages", "Envoyez un commentaire (idée ou bug) directement depuis l’app", "Nouveau look : couleur de table plein écran, ligne de réponse plus haute, clavier mis à jour", "Secouer pour lancer : maintenez les dés en haut pour l’activer ou le désactiver", "Nouveau look des réglages", "Réglages rapides à côté du champ de réponse (bouton dé)", "Mode rapide : après une bonne réponse, vous passez directement à la situation suivante", "World bet authentique : la mise World est posée sur la ligne entre Any Seven et Horn High"]}</script>
+<script type="application/json" id="appLog">{"ver": 55, "build": 148, "en": ["New Props difficulty: Floor, 1, 2, 3", "Props situations are picked differently and feel closer to a real game", "Keypad: you can choose a different keypad style", "“Check for updates” button in the settings", "Send feedback (an idea or a bug) straight from the app", "New look: full-screen table colour, taller answer row, updated keypad", "Shake to roll: press and hold the dice at the top to turn it on or off", "New look of the settings", "Quick settings next to the answer field (dice button)", "Fast mode: after a correct answer you go straight to the next situation", "World bet authentic: the World chip sits on the line between Any Seven and Horn High"], "fr": ["Nouvelle difficulté Props : Floor, 1, 2, 3", "Les situations Props sont choisies autrement et ressemblent plus à une vraie partie", "Clavier : vous pouvez choisir un autre style de clavier", "Bouton « Vérifier les mises à jour » dans les réglages", "Envoyez un commentaire (idée ou bug) directement depuis l’app", "Nouveau look : couleur de table plein écran, ligne de réponse plus haute, clavier mis à jour", "Secouer pour lancer : maintenez les dés en haut pour l’activer ou le désactiver", "Nouveau look des réglages", "Réglages rapides à côté du champ de réponse (bouton dé)", "Mode rapide : après une bonne réponse, vous passez directement à la situation suivante", "World bet authentique : la mise World est posée sur la ligne entre Any Seven et Horn High"]}</script>
 <script>
 (function () {
   'use strict';
@@ -2001,7 +2001,7 @@ async function fxOdds(i, all) { /* all: the flat and the odds are paid as one su
 function fxFree(x, y, w, skip) {
   const pts = [];
   document.querySelectorAll('#board .nbox .nt, #board .nt.deco').forEach(e => {
-    if (e === skip) return; if (e.style.opacity === '0' || getComputedStyle(e).visibility === 'hidden') return;
+    if (e === skip || e.classList.contains('payc')) return; /* the chips of this very payout do not push it aside */ if (e.style.opacity === '0' || getComputedStyle(e).visibility === 'hidden') return;
     if (e.dataset.k === 'pay') e.querySelectorAll('svg g').forEach(g => { const r = g.getBoundingClientRect(); pts.push([(r.left + r.right) / 2, (r.top + r.bottom) / 2]); });
     else { const c = fxCenter(e); pts.push([c.x, c.y]); }
   });
@@ -4424,8 +4424,8 @@ die = function (n) { return '<svg class="die gz gzf' + n + '" viewBox="0 0 100 1
   const comeIn = g => g.e.animate([{ opacity: 0, translate: '0 -10px' }, { opacity: 1, translate: '0 0' }], { duration: 170, easing: 'ease-out' });
   /* ----- the pass line: the tower is put together on COME, goes to its place beside the bet and leans there ----- */
   function passPaid(f) {
-    const nb = box(), pl = nb && nb.classList.contains('pass') && nb.querySelector('.pl[data-pl="' + f.pl + '"]'), qq = q; if (!pl || q.sev || calm()) return false; const own1 = laid.length, amt = own1 ? sum() : f.ans, l = lying(nb, own1 ? laid : amt, false, f); if (!l.length) return false;
-    const r = stand(nb, l); if (!own1) r.forEach(comeIn); (q.fxway = q.fxway || {})[f.pl] = performance.now() + joinMs(l.length, own1 ? 0 : 260) + 1150;
+    const nb = box(), pl = nb && nb.classList.contains('pass') && nb.querySelector('.pl[data-pl="' + f.pl + '"]'), qq = q; if (!pl || q.sev || calm() || q.sw && q.sw[f.pl] && (f.sub === 'flat' || f.sub === 'payout')) return false; /* a swiped size already lies beside the bet */ const own1 = laid.length, amt = own1 ? sum() : f.ans, l = lying(nb, own1 ? laid : amt, false, f); if (!l.length) return false;
+    const r = stand(nb, l); if (!own1) r.forEach(f.sub === 'flat' || f.sub === 'payout' ? g => g.e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 170, easing: 'ease-out' }) : comeIn); (q.fxway = q.fxway || {})[f.pl] = performance.now() + joinMs(l.length, own1 ? 0 : 260) + 1150;
     Promise.resolve().then(() => {
       const k = f.sub === 'odds' || f.sub === 'total' || /_odds$/.test(f.id) ? 'pay' : 'copy', T = [...pl.querySelectorAll('.ghost:not(.payout)')].filter(e => e.dataset.k === k).pop(), t = k === 'pay' && T, sv = T && T.querySelector('svg'); if (!sv || q !== qq) { r.forEach(v => { v.e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'both' }); setTimeout(() => v.e.remove(), 220); }); return; }
       const w = +sv.getAttribute('width'), S = t ? w / 3 : w, a = chipsOf(l), p = q.players[f.pl], tr = (T.style.translate || '0px 0px').split(' ').map(parseFloat), v = document.createElement('div'), tx = tr[0] || 0, ty = tr[1] || 0; if (t) { T.innerHTML = heel(a, S, lean(p.pos), amt, p.pos); delete T.dataset.d3; }
@@ -4515,6 +4515,43 @@ body.fxco #paytray{opacity:.35;pointer-events:none}
 .nbox .nt.payc{z-index:30;pointer-events:none;transition:left .18s ease}html body #trainer #board .nbox .nt.payout{z-index:400!important}.paytx{position:absolute;left:0;top:0;pointer-events:none}.payfly{isolation:isolate}.payfly .paybd text,.nt.paysw>svg.tower text,.nt.paysw>.t3d text,.paymv.paysw>svg text{visibility:hidden}.paytx svg *{visibility:hidden}.paytx svg text,.paytx svg text *{visibility:visible}.payfly ellipse[fill="url(#t3sh)"]{display:none}html body #trainer #board .nbox .nt.payold{z-index:401!important}.nbox .nt.payc.payup{opacity:0;transition:translate .15s ease-out,opacity .1s ease .09s}.paymv .pays{display:flex;gap:1px;align-items:flex-end}.nbox .nt.payc.paygo{opacity:0;translate:0 -46px;transition:opacity .34s ease .06s,translate .4s cubic-bezier(.4,0,.8,.6)}
 html body.fxpay #kpGrab.grab{background:none!important;box-shadow:none!important;width:60px!important;display:flex;gap:6px;align-items:center;justify-content:center;cursor:pointer;overflow:visible}#kpGrab i{display:none}body.fxpay #kpGrab i{display:block;width:6px;height:5px;border-radius:3px;background:rgba(255,255,255,.4);transition:width .25s,background .25s}body.fxpay:not(.fxchips) #kpGrab i:first-child,body.fxchips #kpGrab i:last-child{width:26px;background:rgba(255,255,255,.88)}body.fxpay #kpGrab::after{content:"";position:absolute;left:-14px;right:-14px;top:-7px;bottom:-6px}
 #paytray .payrow{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:4px;align-self:end;position:relative;top:4px}#dock #paytray .paybt{all:unset;height:48px;box-sizing:border-box;border-radius:12px;text-align:center;font:600 17px/48px var(--body,system-ui);color:#fff;background:color-mix(in srgb,#eaf1ec 9%,transparent);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;transition:color .2s}#dock #paytray .paybt:active{background:rgba(255,255,255,.18)}#dock #paytray .paybt.u{font:500 21px/48px Inter,system-ui,-apple-system,sans-serif}body.paynone #dock #paytray .paybt{color:rgba(255,255,255,.4)}`;
+  document.head.appendChild(s);
+}
+/* ---------- build 148: the ring around the active bet shows only while that bet can be paid: not while the table waits for the throw, not on a seven out, not before the Field is cleared, not once all is paid ---------- */
+{
+  const ring = () => {
+    if (!q || q.trainer !== 'numbers' || !q.fields) return; const f = q.fields[Math.min(kpIdx, q.fields.length - 1)], l = q.live;
+    const i = !f || f.done || f.skip || q.answered || q.sev || (l && (l.co || l.wait || l.held)) || (q.fld && !q.fld.done) || !(q.np > 1) ? -1 : f.pl;
+    document.querySelectorAll('#board .pl').forEach(e => e.classList.toggle('act', i >= 0 && Number(e.getAttribute('data-pl')) === i));
+  };
+  const mb = markBoard; markBoard = function () { const r = mb.apply(this, arguments); ring(); return r; };
+  const bar = fxLvBar; fxLvBar = function () { const r = bar.apply(this, arguments); ring(); return r; };
+  const af = fxAfter; fxAfter = function () { const r = af.apply(this, arguments); ring(); return r; }; /* the Field is cleared: the first bet to pay gets its ring */
+}
+/* ---------- build 147: live table: a paid place / buy bet stays on its number, slightly dim until every payout of the roll is done ---------- */
+{
+  const mb = markBoard; markBoard = function () {
+    const r = mb.apply(this, arguments); if (!q || q.trainer !== 'numbers' || !q.players) return r;
+    document.querySelectorAll('#board .nbox .pl').forEach(el => { const i = +el.getAttribute('data-pl'), p = q.players[i], fs = q.fields.filter(f => f.pl === i); el.classList.toggle('paidup', !!(settings.dimpaid !== 'off' && q.live && !q.answered && p && /^(place|buy)$/.test(p.type) && fs.length && fs.every(f => f.done || f.skip))); });
+    return r;
+  };
+  const fi = finish; finish = function () { const r = fi.apply(this, arguments); if (q && q.answered) document.querySelectorAll('#board .pl.paidup').forEach(el => el.classList.remove('paidup')); return r; }; /* the roll is paid: all bets look the same again */
+  const s = document.createElement('style'); s.id = 'b147paid';
+  s.textContent = '#board .nbox .pl>:is(.nt,.buytag){transition:filter .3s ease}#board .nbox .pl.paidup>:is(.nt,.buytag):not(.ghost){filter:brightness(.84)}';
+  document.head.appendChild(s);
+}
+/* the Trainer section of the quick settings: On = all its lines are on, off = Custom, every line as the dealer left it */
+const FXTRN = ['fast', 'ohint', 'dimpaid'];
+if (settings.trn !== 'on') settings.trn = 'off';
+function fxTrn(v) {
+  if (v === settings.trn) return;
+  if (v === 'on') { settings.trnc = FXTRN.reduce((o, k) => { o[k] = settings[k]; return o; }, {}); FXTRN.forEach(k => { settings[k] = 'on'; }); }
+  else { const c = settings.trnc || {}; FXTRN.forEach(k => { if (c[k] === 'on' || c[k] === 'off') settings[k] = c[k]; }); }
+  settings.trn = v; saveSettings(); markBoard();
+}
+{
+  const s = document.createElement('style'); s.id = 'b147trn';
+  s.textContent = '#kpPop .kpisl.trn>b{grid-column:1}#kpPop .kpisl.trn>.seg{grid-column:2;justify-self:end;min-width:176px}#kpPop .kpisl.trn.lock .kptog{pointer-events:none;opacity:.6}';
   document.head.appendChild(s);
 }
 
@@ -5692,7 +5729,7 @@ html body.fxpay #kpGrab.grab{background:none!important;box-shadow:none!important
     function build() {
       const top_ = pop.scrollTop; pop.dataset.k = fxPopK; if (fxPopK) { pop.innerHTML = fxPopHTML(seg); return; } pop.innerHTML = '<div class="kpisl"><b>' + (settings.lang === 'fr' ? 'Apparence' : 'Appearance') + '</b><h6>' + t('set_palette') + '</h6><div class="kpsw">' + PALETTES.map(k => '<button type="button" data-key="palette" data-v="' + k + '" aria-pressed="' + (settings.palette === k) + '" aria-label="' + t('pal_' + k) + '" style="background:' + SWATCH[k] + '"></button>').join('') + '</div>' +
         '<h6>' + t('set_chip') + '</h6>' + seg('chip', [['old', t('chip_old')], ['new', t('chip_new')], ['suit', t('chip_suit')]]) + '<h6>' + t('set_cd') + '</h6>' + seg('cdig', [['s', t('cd_s')], ['m', t('cd_m')], ['b', t('cd_b')]]) + fxDcHTML() + '<h6>' + t('set_anim') + '</h6>' + seg('anim', [['on', t('hl_on')], ['off', t('hl_off')]]) + '<h6>' + t('set_kp') + '</h6>' + seg('kpskin', [['def', t('kp_def')], ['auto', t('kp_auto')], ['cls', t('kp_cls')]]) + '</div>' +
-        '<div class="kpisl"><b>Trainer</b>' + tog('fast', t('fast_mode'), settings.fast === 'on') + tog('ohint', t('ord_hint'), settings.ohint !== 'off') + '</div>' + tog('wbauth', t('wb_auth'), settings.wbauth !== 'off');
+        '<div class="kpisl trn' + (settings.trn === 'on' ? ' lock' : '') + '"><b>Trainer</b>' + seg('trn', [['on', t('hl_on')], ['off', settings.lang === 'fr' ? 'Personnalisé' : 'Custom']]) + tog('fast', t('fast_mode'), settings.fast === 'on') + tog('ohint', t('ord_hint'), settings.ohint !== 'off') + tog('dimpaid', settings.lang === 'fr' ? 'Atténuer les mises payées (live)' : 'Dim paid bets (live)', settings.dimpaid !== 'off') + '</div>' + tog('wbauth', t('wb_auth'), settings.wbauth !== 'off');
       pop.scrollTop = top_;
     }
     const close = () => { pop.hidden = true; };
@@ -5703,10 +5740,11 @@ html body.fxpay #kpGrab.grab{background:none!important;box-shadow:none!important
       const b = tg.closest('#kpPop button');
       if (b && b.hasAttribute('data-tog')) {
         const k = b.getAttribute('data-tog'), on = b.getAttribute('aria-pressed') === 'true';
-        settings[k] = on ? 'off' : 'on'; saveSettings(); if (k === 'persp') { try { fxPersp(); } catch (e) { /* ignore */ } }
+        settings[k] = on ? 'off' : 'on'; saveSettings(); if (k === 'dimpaid') markBoard(); if (k === 'persp') { try { fxPersp(); } catch (e) { /* ignore */ } }
         if (k === 'wbauth' && q && q.trainer === 'props') { $('#board').innerHTML = boardHTML(); fitBoard(); markBoard(); }
         build(); return;
       }
+      if (b && b.getAttribute('data-key') === 'trn') { fxTrn(b.getAttribute('data-v')); build(); return; }
       if (b) { lookClick(b); build(); return; }
       if (!pop.hidden && !tg.closest('#kpPop') && !(fxPopK === 'hint' && tg.closest('#dock, #fields'))) close(); /* the hint stays while the answer is typed */
     }, true);
