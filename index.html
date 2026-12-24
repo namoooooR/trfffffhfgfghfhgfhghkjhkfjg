@@ -900,7 +900,7 @@ background:linear-gradient(180deg,var(--felt),transparent 150px),radial-gradient
   </div>
 </div>
 
-<script type="application/json" id="appLog">{"ver": 55, "build": 117, "en": ["New Props difficulty: Floor, 1, 2, 3", "Props situations are picked differently and feel closer to a real game", "Keypad: you can choose a different keypad style", "“Check for updates” button in the settings", "Send feedback (an idea or a bug) straight from the app", "New look: full-screen table colour, taller answer row, updated keypad", "Shake to roll: press and hold the dice at the top to turn it on or off", "New look of the settings", "Quick settings next to the answer field (dice button)", "Fast mode: after a correct answer you go straight to the next situation", "World bet authentic: the World chip sits on the line between Any Seven and Horn High"], "fr": ["Nouvelle difficulté Props : Floor, 1, 2, 3", "Les situations Props sont choisies autrement et ressemblent plus à une vraie partie", "Clavier : vous pouvez choisir un autre style de clavier", "Bouton « Vérifier les mises à jour » dans les réglages", "Envoyez un commentaire (idée ou bug) directement depuis l’app", "Nouveau look : couleur de table plein écran, ligne de réponse plus haute, clavier mis à jour", "Secouer pour lancer : maintenez les dés en haut pour l’activer ou le désactiver", "Nouveau look des réglages", "Réglages rapides à côté du champ de réponse (bouton dé)", "Mode rapide : après une bonne réponse, vous passez directement à la situation suivante", "World bet authentique : la mise World est posée sur la ligne entre Any Seven et Horn High"]}</script>
+<script type="application/json" id="appLog">{"ver": 55, "build": 118, "en": ["New Props difficulty: Floor, 1, 2, 3", "Props situations are picked differently and feel closer to a real game", "Keypad: you can choose a different keypad style", "“Check for updates” button in the settings", "Send feedback (an idea or a bug) straight from the app", "New look: full-screen table colour, taller answer row, updated keypad", "Shake to roll: press and hold the dice at the top to turn it on or off", "New look of the settings", "Quick settings next to the answer field (dice button)", "Fast mode: after a correct answer you go straight to the next situation", "World bet authentic: the World chip sits on the line between Any Seven and Horn High"], "fr": ["Nouvelle difficulté Props : Floor, 1, 2, 3", "Les situations Props sont choisies autrement et ressemblent plus à une vraie partie", "Clavier : vous pouvez choisir un autre style de clavier", "Bouton « Vérifier les mises à jour » dans les réglages", "Envoyez un commentaire (idée ou bug) directement depuis l’app", "Nouveau look : couleur de table plein écran, ligne de réponse plus haute, clavier mis à jour", "Secouer pour lancer : maintenez les dés en haut pour l’activer ou le désactiver", "Nouveau look des réglages", "Réglages rapides à côté du champ de réponse (bouton dé)", "Mode rapide : après une bonne réponse, vous passez directement à la situation suivante", "World bet authentique : la mise World est posée sur la ligne entre Any Seven et Horn High"]}</script>
 <script>
 (function () {
   'use strict';
@@ -2841,13 +2841,7 @@ function fxSevSign() {
   const on = !!(q && q.sev && !q.answered && nb && r && nb.offsetWidth);
   if (!on) { if (el) el.hidden = true; return; }
   if (!el) { el = document.createElement('div'); el.id = 'sevsign'; document.body.appendChild(el); }
-  /* the letters are lit exactly like the PASS LINE: white line, the same layered red halo at the board's scale, the same pulse */
-  const k = nb.getBoundingClientRect().width / nb.offsetWidth;
-  if (el.dataset.k !== k.toFixed(3)) {
-    el.dataset.k = k.toFixed(3);
-    const tx = a => '<text x="201" y="38" text-anchor="middle" ' + a + '>Seven out</text>';
-    el.innerHTML = '<svg width="402" height="54" viewBox="0 0 402 54"><g class="g">' + [[16.7, 0.09], [10.7, 0.16], [6.2, 0.28], [3.2, 0.55]].map(w => tx('fill="none" stroke="rgb(255,48,48)" stroke-width="' + (w[0] * k).toFixed(2) + '" stroke-opacity="' + w[1] + '" stroke-linejoin="round"')).join('') + '</g>' + tx('fill="#F4F1E6"') + '</svg>';
-  }
+  if (!el.firstChild) el.innerHTML = '<i></i><b>SEVEN OUT</b><i></i>'; /* build 118: the same gold lettering as COME-OUT */
   el.hidden = !!sheetId; el.style.top = Math.round(r.getBoundingClientRect().bottom - 20) + 'px';
 }
 function fx88Init() {
@@ -2863,7 +2857,7 @@ function fx88Init() {
 html body .qrow .qbtns{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-end!important;width:auto!important;gap:6px!important}html body .qrow .qbtns #basetog{order:1}html body .qrow .qbtns #dtog{order:2}html body .qrow .qbtns .btog:not([hidden]){display:flex!important;width:auto!important;height:32px!important;box-sizing:border-box;padding:2px!important;gap:2px;border:0!important;border-radius:10px!important;background:rgba(118,118,128,.26)!important;overflow:visible!important}html body .qrow .qbtns .btog button{flex:none!important;height:28px;min-width:0;padding:0 8px!important;border:0!important;border-radius:8px!important;background:transparent!important;color:#fff!important;font:500 13px var(--body,system-ui)!important;white-space:nowrap}html body .qrow .qbtns .btog button[aria-pressed=true]{background:rgba(255,255,255,.26)!important;font-weight:600!important;box-shadow:0 1px 3px rgba(0,0,0,.25)}html body .qrow .qbtns #dtog button[aria-pressed=false]{display:none}html body .qrow .qbtns #dtog button{min-width:36px}
 #pnSetup .grp.isl{flex-direction:column!important;flex-wrap:nowrap;align-items:stretch;gap:14px!important}
 #pnSetup .grp.isl>.grp{background:transparent;padding:0;border:0}
-#sevsign{position:fixed;left:0;right:0;z-index:6;height:54px;pointer-events:none;font:italic 700 36px/1 var(--tserif,'Times New Roman',serif);letter-spacing:.03em}#sevsign svg{display:block;margin:0 auto;overflow:visible}#sevsign .g{animation:sevp 1.2s ease-in-out infinite}
+#sevsign{position:fixed;left:0;right:0;z-index:6;height:54px;pointer-events:none}
 #sevsign[hidden]{display:none}
 #board .nbox.scooping .sevgg{animation-play-state:paused}
 html body #fxtoast,html body #fxtip{background:linear-gradient(to bottom,var(--sb,var(--felt)) 0,var(--sb,var(--felt)) 6px,transparent 64px)!important;justify-content:flex-end!important;padding-bottom:34px!important}
@@ -3497,7 +3491,7 @@ function fxLvRoll(L) {
       const w = L.seats.filter(p => p.come[s]).map(p => ({ type: 'come', pos: p.sq, flat: p.come[s].flat, odds: p.come[s].odds, ratio: ODDS_R[s], oddsWin: 0, total: p.come[s].flat, off: true }));
       if (w.length) { const x = add('come', w, false); x.fields.forEach(f => { f.sub = 'flat'; f.ans = x.players[f.pl].flat; }); L.seats.forEach(p => { delete p.come[s]; }); }
       L.point = s; L.set = true; L.seats.forEach(p => { p.odds = randOdds(s, p.flat, L.lv); });
-      const y = fxLvIdle(L, s, snap); y.live.roll = L.rolls.length + 1; y.live.mk = true; out.unshift(y); /* build 117: the puck goes to the number first */
+      const y = fxLvIdle(L, s, snap); y.live.roll = L.rolls.length + 1; y.live.mk = true; out.push(y); /* build 118: the Come bets of this roll are paid first, then the puck goes to the number and the table waits for the throw */
     }
   } else if (s === 7) {
     const x = add('pass', fxLvPass(L, L.point), false, 'out'); x.n = L.point; x.ratio = ODDS_R[L.point]; x.live.end = true;
@@ -3607,7 +3601,6 @@ function fxLvHTML() {
     if (co) { stopTimer(); q.answered = true; q.fld = null; fxLvBar();
       if (q.live.wait) { $('#sum').textContent = fx104fr() ? 'Vos dés' : 'Your dice'; $('#stick').textContent = fx104fr() ? 'Glissez-les' : 'Drag them out'; } }
     if (co && q.live.mk) { const x = q; setTimeout(() => { if (q === x && x.live.mk && x.live.hand === fxLv) { fxLvPuck();
-      if (fxLv.queue.length || settings.dthrow === 'come') { const nx = () => { if (q !== x || sheetId || view === 'home') return; if (document.getElementById('fxthrow')) { setTimeout(nx, 100); return; } newQuestion(); }; setTimeout(nx, 1300); } /* nothing to throw now: the payouts of this roll, or the next roll, come by themselves */
     } }, fxFly ? 960 : 250); }
     if (q && q.live) { if (fxLvLast) { stopTimer(); const e = document.getElementById('fxtoast'); if (e) e.classList.remove('on'); fxPgOpen('hand'); } else fxLvSay(); }
     return r;
@@ -3620,9 +3613,26 @@ function fxLvHTML() {
   const fi = finish; finish = function () { const qq = q; if (qq && qq.live && qq.live.end) qq.live.hand.done = true; return fi.apply(this, arguments); };
   const oh = openHome; openHome = function () { fxLv = null; fxLvLast = null; return oh.apply(this, arguments); }; /* leaving the table ends the hand */
   if (settings.live !== 'on') settings.live = 'off';
-  if (settings.dthrow !== 'come') settings.dthrow = 'all'; /* live table: throw every roll, or the come-out only */
+  if (settings.dthrow !== 'come' && settings.dthrow !== 'auto') settings.dthrow = 'all'; /* live table: throw every roll, the come-out only, or none (auto roll) */
   const s = document.createElement('style'); s.id = 'b105';
   s.textContent = `#dice,#scrim{touch-action:none}#dice{cursor:grab}body.fxlive #dice{touch-action:none;cursor:grab}body.fxco #fields .fxgo{display:block!important;color:#fff!important;font:700 20px/1 var(--display);white-space:nowrap}body.fxco #dock .kp,body.fxco #dock [data-k]{opacity:.35;pointer-events:none}#fxthrow{position:fixed!important;transform:none!important;left:0!important;top:0!important;width:0!important;height:0!important;min-height:0!important;margin:0!important;padding:0!important;background:none!important;border:0!important;overflow:visible!important;z-index:9000;pointer-events:none;display:block!important}#fxthrow>span{position:absolute;display:block;will-change:transform}#fxthrow>span>*{display:block;width:100%!important;height:100%!important}#fxpg .rl{display:flex;flex-wrap:wrap;gap:6px}#fxpg .rl span{min-width:34px;padding:6px 0;border-radius:11px;text-align:center;background:rgba(0,0,0,.24);font-weight:650;font-variant-numeric:tabular-nums}#fxpg .rl .s7{background:#A51C1C}`;
+  document.head.appendChild(s);
+}
+
+/* ---------- build 118: the word COME-OUT on the free felt above the table while there is no point (live table) ---------- */
+function fxCoMark() {
+  const felt = document.querySelector('.felt'); if (!felt) return; let e = document.getElementById('fxcomk');
+  const on = !!(q && q.live && q.comeout && q.kind === 'pass' && fxLvOn()), ln = on && document.querySelector('#board .nbox.pass .nlines path'), qr = on && document.querySelector('.qrow');
+  if (!on || !ln || !qr) { if (e) e.classList.remove('on'); return; }
+  if (!e) { e = document.createElement('div'); e.id = 'fxcomk'; e.setAttribute('aria-hidden', 'true'); e.innerHTML = '<i></i><b>COME-OUT</b><i></i>'; felt.appendChild(e); void e.offsetWidth; }
+  if (getComputedStyle(felt).position === 'static') felt.style.position = 'relative';
+  const f = felt.getBoundingClientRect(), a = qr.getBoundingClientRect().bottom, b = ln.getBoundingClientRect().top; if (b - a > 20) e.style.top = Math.round((a + b) / 2 + 2 - f.top) + 'px';
+  e.classList.add('on');
+}
+{
+  const fb = fitBoard; fitBoard = function () { const r = fb.apply(this, arguments); try { fxCoMark(); } catch (e) { /* ignore */ } return r; }; fxCoMark = fxStill(fxCoMark);
+  const s = document.createElement('style'); s.id = 'b118co';
+  s.textContent = '#fxcomk{position:absolute;left:0;right:0;transform:translateY(-50%);z-index:0;pointer-events:none;opacity:0;transition:opacity .28s ease}#fxcomk,#sevsign:not([hidden]){display:flex;align-items:center;justify-content:center;gap:14px;color:#E6C25A;text-shadow:0 1px 2px rgba(0,0,0,.45)}#fxcomk.on{opacity:1}:is(#fxcomk,#sevsign) b{font:700 25px/1 Georgia,"Times New Roman",serif;letter-spacing:.1em;margin-right:-.1em}:is(#fxcomk,#sevsign) i{width:52px;height:1.5px;background:linear-gradient(to right,transparent,#E6C25A)}:is(#fxcomk,#sevsign) i:last-child{background:linear-gradient(to left,transparent,#E6C25A)}';
   document.head.appendChild(s);
 }
 
@@ -3650,7 +3660,7 @@ die = function (n) { return '<svg class="die gz" viewBox="0 0 100 100" role="img
   let thr = false, busy = false, g = null, cur = null, tms = [], dragged = 0;
   const later = (f, ms) => { tms.push(setTimeout(f, ms)); };
   const abort = () => { /* the question, the base or the screen changes while the dice are out: clear the table at once */
-    if (!busy && !(g && g.h)) return; tms.forEach(clearTimeout); tms = []; if (g && g.h) drop(g.h); if (cur) drop(cur); g = null; cur = null; busy = false; want = false; fxFly = false; hide(false);
+    if (!busy && !(g && g.h)) return; tms.forEach(clearTimeout); tms = []; if (g && g.h) drop(g.h); if (cur) drop(cur); g = null; cur = null; busy = false; fxFly = false; hide(false);
   };
   const oh = openHome; openHome = function () { abort(); return oh.apply(this, arguments); };
   const os = openSheet; openSheet = function (id) { if (id !== 'sheetFb') abort(); return os.apply(this, arguments); };
@@ -3660,12 +3670,18 @@ die = function (n) { return '<svg class="die gz" viewBox="0 0 100 100" role="img
     return rs.apply(this, arguments); };
   addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-base],[data-d]')) abort(); }, true);
   const at = (x, y, r, k) => 'translate(' + x + 'px,' + y + 'px) rotate(' + r + 'deg) scale(' + (k || 1) + ')';
-  const need = () => fxLvOn() && q && q.live && fxLv && q.live.hand === fxLv && !fxLv.queue.length && !fxLv.over && fxLv.sig === fxLvSig() && (settings.dthrow !== 'come' || !fxLv.point);
-  let want = false; /* a tap on the table while the dice are still being swept: thrown as soon as they are back */
+  const need = () => fxLvOn() && q && q.live && fxLv && q.live.hand === fxLv && !fxLv.queue.length && !fxLv.over && fxLv.sig === fxLvSig() && (settings.dthrow !== 'come' || !fxLv.point || !!q.live.co); /* once the point is set the dealer always throws */
   addEventListener('click', e => {
     if (!fxLvOn() || !q || !q.live || !q.live.co || sheetId || fxPg || !e.target.closest || !e.target.closest('#board,#dock,.felt') || e.target.closest('button')) return;
-    if (busy) { if (!fxFly) want = true; return; } if (q.live.mk || Date.now() - dragged < 400) return; goAt = Date.now(); newQuestion();
+    if (busy || q.live.mk || Date.now() - dragged < 400) return; goAt = Date.now(); newQuestion();
   });
+  /* auto roll: the right answer and a screen with no payout throw the next dice by themselves */
+  const auto = () => fxLvOn() && settings.dthrow === 'auto'; let autoT = 0, autoFin = false;
+  const autoGo = (x, ms) => { clearTimeout(autoT); autoT = setTimeout(() => {
+    if (q !== x || !auto() || view === 'home' || sheetId === 'sheetFb') return;
+    if (sheetId || fxPg || busy || g || x.live.mk || document.hidden || document.documentElement.classList.contains('fxfly')) { autoGo(x, 300); return; }
+    if (need() && q.answered) { toss(lift(), 0, 0, 0.75, 0.66); autoGo(x, 1500); }
+  }, ms); };
   let goAt = 0; const go = e => { if (e.type === 'click' ? e.target.closest && e.target.closest('#goNext,#go,#fields .nx,#fields .nxl,#kpEn') : e.key === 'Enter') goAt = Date.now(); };
   addEventListener('click', go, true); addEventListener('keydown', go, true);
   const hold = () => { closeSheet(true); document.body.classList.add('fxco'); fxLvBar(); showKp(); }; /* the answered payout leaves, the dice bar takes its place */
@@ -3674,12 +3690,12 @@ die = function (n) { return '<svg class="die gz" viewBox="0 0 100 100" role="img
   };
   const nq = newQuestion; newQuestion = function () {
     if (need() && !thr) { /* build 117: Next, the bar and Enter throw the dice; a changed setting only keeps the screen */
-      if (busy || g && g.h) return; if (q.answered && Date.now() - goAt < 80) { goAt = 0; if (sheetId === 'sheetFb') hold(); toss(lift(), 0, 0, 0.75, 0.66); return; }
-      if (q.live.co) fxLvBar(); return;
+      if (busy || g && g.h) return; if (q.answered && (autoFin || Date.now() - goAt < 80)) { goAt = 0; if (sheetId === 'sheetFb') hold(); toss(lift(), 0, 0, 0.75, 0.66); if (auto()) autoGo(q, 1500); return; }
+      if (q.live.co) { fxLvBar(); if (auto()) autoGo(q, 900); } return;
     }
-    if (!thr) abort(); return nq.apply(this, arguments);
+    if (!thr) abort(); const r = nq.apply(this, arguments); if (auto() && q && q.live && q.live.co) autoGo(q, q.live.wait ? 1800 : 2500); return r;
   };
-  const fi = finish; finish = function () { const was = settings.fast; if (need()) settings.fast = 'off'; try { return fi.apply(this, arguments); } finally { settings.fast = was; if (need() && q.answered) $('#goNext').textContent = fx104fr() ? 'Lancez les dés' : 'Throw the dice'; } };
+  const fi = finish; finish = function () { const was = settings.fast; if (auto()) { settings.fast = 'on'; autoFin = true; } else if (need()) settings.fast = 'off'; try { return fi.apply(this, arguments); } finally { settings.fast = was; autoFin = false; if (need() && q.answered) $('#goNext').textContent = fx104fr() ? 'Lancez les dés' : 'Throw the dice'; } };
   function nudge() { const d = $('#dice'); if (d && d.animate) d.animate([{ transform: 'none' }, { transform: 'translate(6px,5px) rotate(5deg)' }, { transform: 'translate(-3px,-2px) rotate(-3deg)' }, { transform: 'none' }], { duration: 320 }); }
   function cube(n, z) {
     const s = [1, 2, 3, 4, 5, 6].filter(k => k !== n && k !== 7 - n), a = s[0], v = k => { const i = k < 4 ? k - 1 : 6 - k, r = [0, 0, 0]; r[i] = k < 4 ? 1 : -1; return r; }, N = v(n), A = v(a), c = [N[1] * A[2] - N[2] * A[1], N[2] * A[0] - N[0] * A[2], N[0] * A[1] - N[1] * A[0]], b = [1, 2, 3, 4, 5, 6].find(k => v(k).every((x, i) => x === -c[i])), /* 1-2-3 run counterclockwise, as on real dice */ e = document.createElement('div'); e.className = 'cb';
@@ -3730,7 +3746,7 @@ die = function (n) { return '<svg class="die gz" viewBox="0 0 100 100" role="img
           later(() => stk.animate([p(X + sx, Y + sy), p(X + sx - 170 * M, Y + sy - 190)], { duration: 260, easing: 'ease-in', fill: 'both' }), PULL);
         }, SW);
       }, LIE);
-      later(() => { drop(n); hide(false); cur = null; busy = false; tms = []; const fresh = q && !q.answered && !q.fields.some(f => f.done); if (free() && fresh) fxT0 = Date.now(); if (fresh && settings.timer) startTimer(); if (M < 0) $('#dice').animate([{ transform: 'translateX(-110px)' }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.8,.3,1)' }); if (q) q.start = Date.now(); if (qk) { if (want && need()) toss(lift(), 0, 0, 0.75, 0.66); else if (M > 0) nudge(); } want = false; }, LIE + SW + PULL + (qk ? 60 : 270));
+      later(() => { drop(n); hide(false); cur = null; busy = false; tms = []; const fresh = q && !q.answered && !q.fields.some(f => f.done); if (free() && fresh) fxT0 = Date.now(); if (fresh && settings.timer) startTimer(); if (M < 0) $('#dice').animate([{ transform: 'translateX(-110px)' }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.8,.3,1)' }); if (q) q.start = Date.now(); if (qk && M > 0) nudge(); }, LIE + SW + PULL + (qk ? 60 : 270));
     }, 340);
   }
   const over = e => { const r = $('#dice').getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; };
@@ -4830,7 +4846,7 @@ die = function (n) { return '<svg class="die gz" viewBox="0 0 100 100" role="img
     h += grpHTML(t('set_mode'), segHTML('mode', [['free', t('mode_free')], ['streak', t('mode_streak')]]));
     if (tr === 'layout') h += grpHTML(t('set_layout_mode'), segHTML('layoutMode', [['steps', t('mode_steps')], ['total', t('mode_total')]]));
     if (tr === 'numbers') h += grpHTML(settings.lang === 'fr' ? 'Situations' : 'Situations', segHTML('live', [['off', settings.lang === 'fr' ? 'Au hasard' : 'Random'], ['on', settings.lang === 'fr' ? 'Table en direct' : 'Live table']]));
-    if (tr === 'numbers' && settings.live === 'on') h += grpHTML(settings.lang === 'fr' ? 'Lancer les dés' : 'Throw the dice', segHTML('dthrow', [['come', settings.lang === 'fr' ? 'Come-out seul' : 'Come-out only'], ['all', settings.lang === 'fr' ? 'Chaque lancer' : 'Every roll']]));
+    if (tr === 'numbers' && settings.live === 'on') h += grpHTML(settings.lang === 'fr' ? 'Lancer les dés (mode live)' : 'Throw the dice (live mode)', segHTML('dthrow', [['come', settings.lang === 'fr' ? 'Come-out seul' : 'Come-out only'], ['all', settings.lang === 'fr' ? 'Chaque lancer' : 'Every roll'], ['auto', 'Auto roll']]));
     if (tr === 'numbers') h += grpHTML(t('set_players'), segHTML('players', [[0, t('pl_random')]].concat([1, 2, 3, 4, 5, 6, 7, 8].map(v => [v, String(v)]))));
     if (tr === 'numbers') h += grpHTML(t('set_pay_mode'), segHTML('payMode', [['default', t('pay_default')], ['total', t('pay_total')], ['steps', t('pay_steps')]]));
     h += kindsGrp(tr);
