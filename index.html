@@ -900,7 +900,7 @@ background:linear-gradient(180deg,var(--felt),transparent 150px),radial-gradient
   </div>
 </div>
 
-<script type="application/json" id="appLog">{"ver": 55, "build": 138, "en": ["New Props difficulty: Floor, 1, 2, 3", "Props situations are picked differently and feel closer to a real game", "Keypad: you can choose a different keypad style", "“Check for updates” button in the settings", "Send feedback (an idea or a bug) straight from the app", "New look: full-screen table colour, taller answer row, updated keypad", "Shake to roll: press and hold the dice at the top to turn it on or off", "New look of the settings", "Quick settings next to the answer field (dice button)", "Fast mode: after a correct answer you go straight to the next situation", "World bet authentic: the World chip sits on the line between Any Seven and Horn High"], "fr": ["Nouvelle difficulté Props : Floor, 1, 2, 3", "Les situations Props sont choisies autrement et ressemblent plus à une vraie partie", "Clavier : vous pouvez choisir un autre style de clavier", "Bouton « Vérifier les mises à jour » dans les réglages", "Envoyez un commentaire (idée ou bug) directement depuis l’app", "Nouveau look : couleur de table plein écran, ligne de réponse plus haute, clavier mis à jour", "Secouer pour lancer : maintenez les dés en haut pour l’activer ou le désactiver", "Nouveau look des réglages", "Réglages rapides à côté du champ de réponse (bouton dé)", "Mode rapide : après une bonne réponse, vous passez directement à la situation suivante", "World bet authentique : la mise World est posée sur la ligne entre Any Seven et Horn High"]}</script>
+<script type="application/json" id="appLog">{"ver": 55, "build": 140, "en": ["New Props difficulty: Floor, 1, 2, 3", "Props situations are picked differently and feel closer to a real game", "Keypad: you can choose a different keypad style", "“Check for updates” button in the settings", "Send feedback (an idea or a bug) straight from the app", "New look: full-screen table colour, taller answer row, updated keypad", "Shake to roll: press and hold the dice at the top to turn it on or off", "New look of the settings", "Quick settings next to the answer field (dice button)", "Fast mode: after a correct answer you go straight to the next situation", "World bet authentic: the World chip sits on the line between Any Seven and Horn High"], "fr": ["Nouvelle difficulté Props : Floor, 1, 2, 3", "Les situations Props sont choisies autrement et ressemblent plus à une vraie partie", "Clavier : vous pouvez choisir un autre style de clavier", "Bouton « Vérifier les mises à jour » dans les réglages", "Envoyez un commentaire (idée ou bug) directement depuis l’app", "Nouveau look : couleur de table plein écran, ligne de réponse plus haute, clavier mis à jour", "Secouer pour lancer : maintenez les dés en haut pour l’activer ou le désactiver", "Nouveau look des réglages", "Réglages rapides à côté du champ de réponse (bouton dé)", "Mode rapide : après une bonne réponse, vous passez directement à la situation suivante", "World bet authentique : la mise World est posée sur la ligne entre Any Seven et Horn High"]}</script>
 <script>
 (function () {
   'use strict';
@@ -1982,15 +1982,16 @@ function fxPayPos(g, i, seat) {
   const sv = n.querySelector('svg'), Sz = +sv.getAttribute('width'), Hn = +sv.getAttribute('height'), D = Sz * 0.98;
   const tr = (n.style.translate || '0px 0px').split(' ').map(parseFloat), ox = parseFloat(n.style.left) + Sz / 2 + (tr[0] || 0), oy = parseFloat(n.style.top) + Hn - Sz / 2 + (tr[1] || 0);
   const off = [[0.97, -0.5], [0.97, -0.5], [0.97, -0.5], [0.95, -0.75], [0.6, -0.98], [0.6, -0.98], [0.6, -0.98]][seat] || [0.6, -0.98];
+  const at = seat < 3 ? [0.42, 1.2] : seat === 3 ? [0.92, 0.8] : [1.17, 0.08]; /* beside the odds, on the side of the dealer; the next bet there is already paid and gone */
   const sw = +g.querySelector('svg').getAttribute('width'), cx = parseFloat(g.style.left) + sw / 2, cy = parseFloat(g.style.top) + sw / 2;
-  g.style.translate = ((ox + sg * off[0] * D - cx) + 'px ' + (oy + off[1] * D - cy) + 'px');
+  g.style.translate = ((ox + sg * at[0] * D - cx) + 'px ' + (oy + at[1] * D - cy) + 'px');
 }
-async function fxOdds(i) {
+async function fxOdds(i, all) { /* all: the flat and the odds are paid as one sum, one heel */
   const p = q.players[i]; if (!p || p.comeout) return;
   window.__SEAT = p.pos;
-  const ok = fxSide([i, 1, settings.base, 'pay', p.oddsWin, -1, 58, 46]); if (!ok) return;
+  const ok = fxSide([i, 1, settings.base, 'pay', all ? p.total : p.oddsWin, -1, 58, 46]); if (!ok) return;
   const g = [...document.querySelectorAll('.pl[data-pl="' + i + '"] .ghost[data-k=pay]')].pop(); if (!g) return;
-  fxPayPos(g, i, p.pos);
+  fxPayPos(g, i, p.pos); { const v = g.querySelector('svg'); g.innerHTML = fxHeel2(g.innerHTML, +v.getAttribute('width') / 3, fxSg(), p.pos); }
   const gs = [...g.querySelector('svg').children];
   gs.slice(1).forEach(e => { e.style.transition = 'none'; e.style.opacity = '0'; e.style.translate = '0 -6px'; });
   g.style.transition = 'none'; g.style.opacity = '1';
@@ -2045,7 +2046,7 @@ function fxPaid(f) {
   /* called after a field is answered by typing */
   if (!q || q.kind !== 'pass' || q.trainer !== 'numbers') return; if (f.sub === 'come') { fxSevPaid(); return; } const p = q.players[f.pl]; if (!p) return;
   if (f.sub === 'flat' || (f.sub === 'payout' && p.comeout)) fxFlatTyped(f.pl);
-  else if (f.sub === 'total') { fxOdds(f.pl); setTimeout(() => { try { fxFlatTyped(f.pl); } catch (e) { /* ignore */ } }, 380); }
+  else if (f.sub === 'total') fxOdds(f.pl, true);
 }
 function fxGone(el, i, should) {
   if (!should) { el.classList.remove('gone', 'fo'); delete el.dataset.pend; return; }
@@ -2269,6 +2270,14 @@ function fxHeel3(pt, id) {
   /* odds payout: the lowest chip lies flat, the rest leans away from the bet: one side on that chip, the edge of the other side on the felt */
   const g = fxSg(); return fxStackSVG(pt[0], id, {}) + '<g transform="translate(' + (21 * g) + ' -9) rotate(' + (25 * g) + ')">' + fxStackSVG(pt[1], id, {}) + '</g>';
 }
+function fxHeel2(html, S, g, seat) {
+  /* the drawn heel (3 chips wide, the lowest chip in the middle): the same pose as fxHeel3; 3D reads only the chips from it */
+  const c0 = S * 1.5, k = S / 53, f = v => v.toFixed(2), el = seat === undefined ? 0 : 40, /* pass line: degrees to the dealer */ co = Math.cos(el * Math.PI / 180), si = Math.sin(el * Math.PI / 180), A = 25 * g * co, a = A * Math.PI / 180, ax = (25 + el * 65 / 90) * g, q0 = (0.9 + 0.06 * si).toFixed(3), dx = 23 * co * g, dy = 7 * co - 23 * si, ly = Math.cos(a) - 1.4 * si; let j = 0;
+  return html.replace(/<g transform="translate\([-\d.]+ [-\d.]+\) rotate\([-\d.]+\) scale\([\d.]+ 1\) rotate\([-\d.]+\) scale\(([\d.]+)\) rotate\(([-\d.]+)\)">/g, (m, sc, r) => {
+    const e = 4.27 * j, t = 'translate(' + f(c0 + (dx + e * Math.sin(a)) * k) + ' ' + f(c0 - (dy + e * ly) * k) + ') rotate(' + f(ax) + ') scale(' + q0 + ' 1) rotate(' + f(A - ax) + ')';
+    return (j++ ? '' : '<defs><radialGradient id="fxh2"><stop offset=".6" stop-opacity=".6"/><stop offset=".85" stop-opacity=".22"/><stop offset="1" stop-opacity="0"/></radialGradient></defs><ellipse transform="' + t + ' scale(' + sc + ')" cx="' + -2 * g + '" cy="3.5" rx="32" ry="31" fill="url(#fxh2)"/>') + '<g transform="' + t + ' scale(' + sc + ') rotate(' + r + ')">';
+  });
+}
 function fxStand(cam, X, Y, size) {
   /* matrix that stands a drawing (units: chip radius 25.6) upright at a table point */
   const e = 0.5, p = cam.map(X, Y), px = cam.map(X + e, Y), py = cam.map(X, Y + e), a = (px[0] - p[0]) / e, b = (px[1] - p[1]) / e, d = (py[0] - p[0]) / e, g = (py[1] - p[1]) / e, D = a * g - b * d, s = size / 53 * cam.k * Math.pow(p[2], 0.5) * 1.06;
@@ -2319,7 +2328,7 @@ function fx3d() {
       let lift = 0; if (c.under) { const u = fxChipParts(c.under.sv)[0].chips.length; lift = 3 + u * fxChipT(u) + (c.el.closest('.pl.pc') ? 3 - 51.2 * 0.11 : 0); /* come: the odds lie 11% of a chip closer, they may cover the sum of the flat bet */ }
       html += '<svg class="t3s" data-h="' + ((lift + st.chips.length * fxChipT(st.chips.length)) * s).toFixed(1) + '" width="1" height="1" style="left:' + (X - c.L).toFixed(2) + 'px;top:' + (Y - c.t).toFixed(2) + 'px;transform:' + sd.m + '"><g transform="translate(0 ' + -lift + ')">' + (heel ? fxHeel3(parts, i) : fxStackSVG(st, i, { gold: c.gold, buy: c.buy && !j, covered: c.cover, come: !!c.el.closest('.pl.pc'), deco: c.el.classList.contains('deco') })) + '</g></svg>';
     });
-    box.innerHTML = html; c.el.appendChild(box); { const z = 60 + Math.round(c.by / 4) + (c.under ? 12 : 0), pl = c.el.closest('.pl'); c.el.style.setProperty('--z3', String(z)); if (pl && !c.el.classList.contains('ghost')) pl.style.setProperty('--z3', String(60 + Math.round(c.by / 4))); }
+    box.innerHTML = html; c.el.appendChild(box); { const z = 60 + Math.round(c.by / 4) + (c.under ? 12 : 0), pl = c.el.closest('.pl'); c.el.style.setProperty('--z3', String(Math.max(1, z))); if (pl && !c.el.classList.contains('ghost')) pl.style.setProperty('--z3', String(Math.max(1, 60 + Math.round(c.by / 4)))); /* the lines of the table are always under the chips */ }
   });
 }
 function fxDigits() {
@@ -3731,9 +3740,14 @@ die = function (n) { return '<svg class="die gz gzf' + n + '" viewBox="0 0 100 1
   const oh = openHome; openHome = function () { abort(); return oh.apply(this, arguments); };
   const os = openSheet; openSheet = function (id) { if (id !== 'sheetFb') abort(); return os.apply(this, arguments); };
   const lv = fxLeave; fxLeave = function () { abort(); return lv.apply(this, arguments); };
-  const rs = rollSkip; rollSkip = function () { if (busy || g && g.h) return; /* a tap, a shake and the keyboard throw the dice too */
-    if (free() && q && !q.answered && !sheetId && settings.anim !== 'off' && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) { toss(lift(), 0, 0, 0.75, 0.66); return; }
+  const rs = rollSkip; rollSkip = function () { if (busy || g && g.h) return; /* a tap, a shake and the keyboard: the old tumble in the corner */
+    if (free() && q && !q.answered && !sheetId) { inPlace(); return; }
     return rs.apply(this, arguments); };
+  function inPlace() { /* the next situation, the dice turn over where they are, nothing flies over the table */
+    const dc = $('#dice'), calm = settings.anim === 'off' || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); if (busy || !q || dc.classList.contains('tumble')) return;
+    if (sheetId === 'sheetFb') closeSheet(true); thr = true; busy = true; fxFly = true; stopTimer(); try { if (calm) newQuestion(); else cubeRoll(dc); } finally { thr = false; }
+    later(() => { busy = false; fxFly = false; tms = []; if (q && q.live) fxLvSay(); if (idle()) fxLvBar(); }, calm ? 0 : 1250);
+  }
   addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-base],[data-d]')) abort(); }, true);
   const at = (x, y, r, k) => 'translate(' + x + 'px,' + y + 'px) rotate(' + r + 'deg) scale(' + (k || 1) + ')';
   const need = () => fxLvOn() && q && q.live && fxLv && q.live.hand === fxLv && !fxLv.queue.length && !fxLv.over && fxLv.sig === fxLvSig() && (settings.dthrow !== 'come' || !fxLv.point || !!q.live.co); /* once the point is set the dealer always throws */
@@ -3903,9 +3917,10 @@ die = function (n) { return '<svg class="die gz gzf' + n + '" viewBox="0 0 100 1
     if (g.far > 8) { if (!g.h) { g.h = lift(); clearTimeout(dHold); dLong = false; } const v = Math.min(1, (g.far - 8) / 32); g.h.list.forEach((d, i) => { const f = flat(d); d.sh.style.opacity = v; d.w.style.transform = at(dx + (i ? 6 : -6) * v, dy, 0, f + (1.3 - f) * v); d.c.style.transform = spin(-dy * 0.8 + (i ? 14 : 0) * v, dx * 0.8 - (i ? 0 : 12) * v, dx * (i ? 0.3 : 0.2)); }); }
   }, true);
   const up = (e, cancel) => {
-    if (!g || e.pointerId !== g.id) return; const c = g; g = null; if (free() && c.far <= 8) { if (!cancel && q.answered && !dLong) toss(lift(), 0, 0, 0.75, 0.66); return; } e.stopPropagation(); if (free()) dragged = Date.now();
+    if (!g || e.pointerId !== g.id) return; const c = g; g = null; if (free() && c.far <= 8) { if (!cancel && q.answered && !dLong) inPlace(); return; } e.stopPropagation(); if (free()) dragged = Date.now();
     const dx = e.clientX - c.x0, dy = e.clientY - c.y0, ok = free() || (need() && q.answered);
     if (cancel || !ok || (c.far > 8 && Math.hypot(dx, dy) < 60)) { if (c.h) back(c.h); else if (!cancel && !ok) nudge(); return; }
+    if (c.far <= 8) { inPlace(); return; }
     let ux = 0.75, uy = 0.66; if (c.far > 8) { const l = Math.hypot(dx, dy) || 1; ux = dx / l; uy = dy / l; }
     toss(c.h || lift(), c.h ? dx : 0, c.h ? dy : 0, ux, uy);
   };
@@ -4103,11 +4118,11 @@ die = function (n) { return '<svg class="die gz gzf' + n + '" viewBox="0 0 100 1
   const greedy = v => { const a = []; DN.slice().reverse().forEach(d => { const n = Math.floor(v / d); if (n) a.push({ d: d, n: n }); v -= n * d; }); return a; };
   const lean = seat => { const g = fxSg(), v = [[0, 1], [0, 1], [0, 1], [.7071, .7071]][seat] || [1, 0]; return [v[0] * g, v[1]]; };
   /* the same drawing as the odds payout of the table (3 chips wide, the lowest chip in the middle); the top chip shows the sum */
-  const heel = (a, S, u, total) => {
+  const heel = (a, S, u, total, seat) => {
     const c0 = S * 1.5, N = a.length, cs = Math.cos(46 * Math.PI / 180), sn = Math.sin(46 * Math.PI / 180), ph = Math.atan2(u[1], u[0]) * 180 / Math.PI, th = S * 0.125, d0 = S * window.__D0, kk = (S / 53).toFixed(4), f = v => v.toFixed(2);
     let g = '<g transform="translate(' + f(c0) + ' ' + f(c0) + ') scale(' + kk + ') rotate(0)">' + window.__M.chipBody(N === 1 ? total : a[0], a[0]) + '</g>';
     for (let j = 1; j < N; j++) { const top = j === N - 1, h = Math.sin((total * 7.3 + j * 12.9898 + a[j]) * 43758.5453), k = d0 + (j - 1) * th * sn; g += '<g transform="translate(' + f(c0 + u[0] * k) + ' ' + f(c0 + u[1] * k - S * 0.1 - (j - 1) * th * cs * 0.5) + ') rotate(' + f(ph) + ') scale(' + cs.toFixed(4) + ' 1) rotate(' + f(-ph) + ') scale(' + kk + ') rotate(' + (top ? 0 : f((h - Math.floor(h)) * 360)) + ')">' + window.__M.chipBody(top ? total : a[j], a[j], !top) + '</g>'; }
-    return '<svg class="tower" style="overflow:visible" width="' + f(S * 3) + '" height="' + f(S * 3) + '" viewBox="0 0 ' + f(S * 3) + ' ' + f(S * 3) + '">' + g + '</svg>';
+    return '<svg class="tower" style="overflow:visible" width="' + f(S * 3) + '" height="' + f(S * 3) + '" viewBox="0 0 ' + f(S * 3) + ' ' + f(S * 3) + '">' + fxHeel2(g, S, fxSg(), seat) + '</svg>';
   };
   const spot = e => { const b = e.querySelector('.t3gl') || e.querySelector('svg'), r = b.getBoundingClientRect(); return b.classList.contains('t3gl') ? [r.left + r.width / 2, r.bottom - r.width * 0.44, r.width] : [r.left + r.width / 2, r.bottom - r.width / 2, r.width]; };
   const base = e => { /* the lowest chip of an odds payout on the screen */ const b = e.querySelector('.t3gl') || e.querySelector('svg.tower > g'), r = b.getBoundingClientRect(); return b.classList.contains('t3gl') ? [r.left + r.width / 2, r.bottom - r.width * 0.44, r.width] : [r.left + r.width / 2, r.top + r.width / 2, r.width]; };
@@ -4115,9 +4130,9 @@ die = function (n) { return '<svg class="die gz gzf' + n + '" viewBox="0 0 100 1
   const hit = e => Object.values(els).some(t => { if (!t.isConnected || t.style.visibility === 'hidden') return false; const r = (t.querySelector('.t3d svg g') || t.querySelector('svg')).getBoundingClientRect(); return e.clientX > r.left - 9 && e.clientX < r.right + 9 && e.clientY > r.top - 9 && e.clientY < r.bottom + 9; });
   const isOdds = f => { const p = q.players[f.pl]; return !!(p && p.oddsWin && (f.sub === 'odds' || f.sub === 'total')); };
   function carry() { /* all the stacks become one: odds as a leaning tower, the rest side by side */
-    const f = field(), p = q.players[f.pl], a = chipsOf(laid), e = document.createElement('div'), t = sum(); e.className = 'payfly paymv'; const odds = isOdds(f);
+    const f = field(), p = q.players[f.pl], a = chipsOf(laid), e = document.createElement('div'), t = sum(); e.className = 'payfly paymv'; const odds = isOdds(f) || isOut(f);
     if (odds) {
-      e.innerHTML = heel(a, PS, persp() ? [fxSg(), 0] : lean(p.pos === undefined || q.kind !== 'pass' ? 9 : p.pos), t); mv.ax = mv.ay = PS * 1.5;
+      e.innerHTML = heel(a, PS, persp() ? [fxSg(), 0] : lean(p.pos === undefined || q.kind !== 'pass' ? 9 : p.pos), t, q.kind === 'pass' ? p.pos : undefined); mv.ax = mv.ay = PS * 1.5;
       if (persp() && a.length > 1) { const pt = fxChipParts(e.firstChild); if (pt.length === 2) e.innerHTML = '<svg width="' + PS * 3 + '" height="' + PS * 3 + '" viewBox="' + [-79.5, -79.5, 159, 159].join(' ') + '" style="overflow:visible">' + fxHeel3(pt, 0) + '</svg>'; }
     } else {
       const v = {}; laid.forEach(g => { v[g.d] = (v[g.d] || 0) + g.n; }); const ds = Object.keys(v).map(Number).sort((x, y) => y - x); if (settings.base === 3) ds.reverse();
@@ -4136,10 +4151,10 @@ die = function (n) { return '<svg class="die gz gzf' + n + '" viewBox="0 0 100 1
   function back(m) { settle(); m.e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: calm() ? 1 : 160, fill: 'both' }).finished.then(() => m.e.remove(), () => m.e.remove()); }
   function give(m) {
     const f = field(), qq = q, pl = document.querySelector('#board .nbox .pl[data-pl="' + f.pl + '"]'), p = q.players[f.pl], old = new Set(pl.querySelectorAll('.ghost')); m.given = true; pay1 = m; try { pressKey('en'); } finally { pay1 = null; }
-    if (!f.done) { back(m); return; }
+    if (!f.done) { back(m); return; } if (isOut(f)) return;
     const g = [...pl.querySelectorAll('.ghost')].filter(x => !old.has(x)), t = g.find(x => x.dataset.k === 'pay'), T = t || g.find(x => x.dataset.k === 'copy'), out = ms => { m.e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: calm() ? 1 : 300, delay: ms, fill: 'both' }).finished.then(() => m.e.remove(), () => m.e.remove()); };
     if (t) { /* the tower of the table is the one that was brought */
-      const S = +t.querySelector('svg').getAttribute('width') / 3, own_ = m.set.reduce((a, v) => a + v.d * v.n, 0) === p.oddsWin; t.innerHTML = heel(chipsOf(own_ ? m.set : greedy(p.oddsWin)), S, lean(p.pos), p.oddsWin); delete t.dataset.d3; if (persp()) fx3d();
+      const S = +t.querySelector('svg').getAttribute('width') / 3; t.innerHTML = heel(chipsOf(m.set), S, lean(p.pos), m.set.reduce((a, v) => a + v.d * v.n, 0), p.pos); delete t.dataset.d3; if (persp()) fx3d();
     }
     if (!T || calm()) { out(calm() ? 0 : 420); return; }
     const to = t ? base(T) : spot(T); T.style.visibility = 'hidden'; if (!m.odds && !t) T.style.opacity = '1';
@@ -4162,28 +4177,50 @@ die = function (n) { return '<svg class="die gz gzf' + n + '" viewBox="0 0 100 1
       const end = () => e.remove(); e.animate([{ transform: at(x, y0, z), opacity: 1 }, { opacity: 1, offset: 0.7 }, { transform: at(t[0], t[1], 1), opacity: 0 }], { duration: 280, easing: 'cubic-bezier(.3,.3,.2,1)', fill: 'both' }).finished.then(end, end);
     });
   }
-  const mvUp = (e, cancel) => { if (!mv || e.pointerId !== mv.id) return; e.stopPropagation(); const m = mv; mv = null; if (!m.e) return; const ok = !cancel && open() && q === m.q && field() === m.f && laid.length > 0; if (ok && chips() && e.clientY > document.getElementById('dock').getBoundingClientRect().top + 8) collect(m); else if (ok && !comeOn() && nearBet(m)) give(m); else back(m); };
+  const mvUp = (e, cancel) => { if (!mv || e.pointerId !== mv.id) return; e.stopPropagation(); const m = mv; mv = null; if (!m.e) return; const ok = !cancel && open() && q === m.q && field() === m.f && laid.length > 0; if (ok && chips() && e.clientY > document.getElementById('dock').getBoundingClientRect().top + 8) collect(m); else if (ok && !comeOn() && (isOut(m.f) ? overLine(m) : nearBet(m))) give(m); else back(m); };
   addEventListener('pointerup', e => mvUp(e), true); addEventListener('pointercancel', e => mvUp(e, true), true);
+  /* ----- place and buy payouts leave the table over the pass line, to the player ----- */
+  const plText = nb => [...nb.querySelectorAll('.fcz *')].find(e => !e.childElementCount && e.textContent.trim() === 'PASS LINE');
+  let rim = null; /* the place behind the straight pass line, in the units of the table */
+  const beyond = nb => {
+    const k = scale(nb); if (rim && rim.nb === nb && rim.k === k) return rim.y; const t = plText(nb); let y = null; if (!t) return -200 / k;
+    flat(() => { const r = t.getBoundingClientRect(), n = nb.getBoundingClientRect(), z = n.width / (nb.offsetWidth * k) || 1; if (r.height) y = (r.top + r.height / 2 - n.top) / k / z - 55 / k; }); if (y === null) return -200 / k; rim = { nb: nb, k: k, y: y }; return y;
+  };
+  const isOut = f => { const p = f && f.pl !== undefined && q.players[f.pl]; return !!(p && q.kind !== 'pass' && !q.sev && f.sub === 'payout' && (p.type === 'place' || p.type === 'buy')); };
+  function outFly(set, x, y, i, wait) { /* set: [{d, n}]; the payout is one heel, it goes from x, y to the player of the bet i */
+    const nb = box(), b0 = document.querySelector('#board .nbox .pl[data-pl="' + i + '"] > .nt:not(.ghost)'); if (!nb || !b0 || !set.length) return; const k = scale(nb), S = 39.5 / k, x1 = parseFloat(b0.style.left) + +b0.querySelector('svg').getAttribute('width') / 2, v = document.createElement('div');
+    v.className = 'nt ghost payout'; v.dataset.k = 'pay'; v.innerHTML = heel(chipsOf(set), S, [fxSg(), 0], set.reduce((a, g) => a + g.d * g.n, 0)); v.style.left = (x - S * 1.5).toFixed(1) + 'px'; v.style.top = (y - S * 1.5).toFixed(1) + 'px'; v.style.opacity = '1'; nb.appendChild(v); if (persp()) fx3d();
+    const gone = () => v.remove(); if (calm()) { setTimeout(gone, 400); return; } if (wait) v.animate([{ opacity: 0, translate: '0 -10px' }, { opacity: 1, translate: '0 0' }], { duration: 170, easing: 'ease-out' });
+    setTimeout(() => { glide(v, x1 - S * 1.5, beyond(nb) - S * 1.5, 560); if (persp()) fx3d(); setTimeout(() => { v.style.transition = 'opacity .28s'; v.style.opacity = '0'; setTimeout(gone, 300); }, 860); }, wait);
+  }
+  function outPaid(f) { /* right: on COME the stacks are apart, they leave as one heel; typed: the stacks are first set on COME */
+    const nb = box(); if (!nb) return; if (pay1) { const t = toTable(pay1.px, pay1.py); outFly(pay1.set, t[0], t[1], f.pl, 0); pay1.e.remove(); return; }
+    const c = come(nb), i = f.pl; if (!c) return; const y = c.y + 5 / c.k; if (laid.length) { outFly(laid, c.x, y, i, 0); return; }
+    const a = greedy(f.ans), S = 39.5 / c.k, st = Math.min(45, 200 / Math.max(1, a.length)) / c.k, qq = q, e = a.map((g, j) => { const v = document.createElement('div'); v.className = 'nt ghost payout'; v.dataset.k = 'out'; v.innerHTML = tower(g.d, g.n, S, true); v.style.left = (c.x + (j - (a.length - 1) / 2) * st * (settings.base === 3 ? -1 : 1) - S / 2).toFixed(1) + 'px'; v.style.top = (y - S / 2 - (g.n - 1) * S * 4.27 / 53).toFixed(1) + 'px'; v.style.opacity = '1'; nb.appendChild(v); return v; });
+    if (persp()) fx3d(); setTimeout(() => { const on = q === qq && nb.isConnected; e.forEach(v => v.remove()); if (on) outFly(a, c.x, y, i, 0); }, 420);
+  }
+  const overLine = m => { const nb = box(), t = nb && plText(nb); return !!t && m.py < t.getBoundingClientRect().bottom + 16; };
   /* ----- a come bet: the dealer brings it to COME, the payout stands beside it, odds as the leaning tower ----- */
   const isCome = i => !!(q && q.trainer === 'numbers' && q.kind !== 'pass' && !q.sev && q.players && q.players[i] && q.players[i].type === 'come');
   const plOf = i => document.querySelector('#board .nbox:not(.pass) .pl.pc[data-pl="' + i + '"]');
   const comeOn = () => { const f = field(); return !!f && f.pl !== undefined && isCome(f.pl) && !!plOf(f.pl); };
-  function glide(n, x, y) { /* a chip of the table goes to another place of the table */
+  function glide(n, x, y, ms) { /* a chip of the table goes to another place of the table */
     const a = parseFloat(n.style.left), b = parseFloat(n.style.top); if (Math.hypot(a - x, b - y) < 0.5) return; n.style.left = x.toFixed(1) + 'px'; n.style.top = y.toFixed(1) + 'px';
-    if (!calm()) n.animate([{ translate: (a - x).toFixed(1) + 'px ' + (b - y).toFixed(1) + 'px' }, { translate: '0 0' }], { duration: 340, easing: 'cubic-bezier(.3,.1,.25,1)' });
+    if (!calm()) n.animate([{ translate: (a - x).toFixed(1) + 'px ' + (b - y).toFixed(1) + 'px' }, { translate: '0 0' }], { duration: ms || 340, easing: 'cubic-bezier(.3,.1,.25,1)' });
   }
   const chipAt = n => { const v = n.querySelector('svg.tower') || n.querySelector('svg'), S = +v.getAttribute('width'); return { S: S, h: +v.getAttribute('height') - S / 2 }; };
-  let upT = 0;
+  let upT = 0, outNow = -1;
+  const begun = i => outNow === i || laid.length > 0 || !!(curInput() && curInput().value) || !q.fields.some(f => f.done && f.pl !== undefined && isCome(f.pl)); /* the first bet comes out at once, the next ones with their payout */
   function comeUp() { /* only the bet that is being paid stands on COME */
-    const nb = box(); if (!nb || nb.classList.contains('pass') || !q || !q.players) return; const act = comeOn() && !q.answered && !document.body.classList.contains('fxco') ? field().pl : -1, busy = q.hold && Object.keys(q.hold).some(k => q.hold[k] && +k !== act); let ch = false;
+    const nb = box(); if (!nb || nb.classList.contains('pass') || !q || !q.players) return; const act = outNow >= 0 ? outNow : comeOn() && !q.answered && !document.body.classList.contains('fxco') ? field().pl : -1, busy = q.hold && Object.keys(q.hold).some(k => q.hold[k] && +k !== act); let ch = false;
     q.players.forEach((p, i) => {
       if (!isCome(i)) return; const pl = plOf(i); if (!pl) return; const nn = [...pl.querySelectorAll(':scope > .nt:not(.ghost)')]; if (!nn.length) return;
       nn.forEach(n => { if (!n.dataset.l0) { n.dataset.l0 = n.style.left; n.dataset.t0 = n.style.top; } });
-      const paid = q.fields.filter(f => f.pl === i).every(f => f.done || f.skip); if (q.answered) { /* the review: the bets are back on their number, only the last one stays on COME with its payout */
+      const paid = q.fields.filter(f => f.pl === i).every(f => f.done || f.skip); if (q.answered && outNow < 0) { /* the review: the bets are back on their number, only the last one stays on COME with its payout */
         if (i === q.fxlast || !pl.dataset.up) return; pl.dataset.up = ''; ch = true; pl.querySelectorAll('.ghost').forEach(e => e.remove()); nn.forEach(n => { n.style.left = n.dataset.l0; n.style.top = n.dataset.t0; }); return;
       }
-      if (paid) return;
-      const on = i === act && !busy, was = pl.dataset.up === '1'; if (!on && !was) return; const c = come(nb); if (!c) return; const at = on ? [c.x, c.y, c.k].map(v => v.toFixed(2)).join() : ''; if (on && was && pl.dataset.at === at) return; pl.dataset.at = at; pl.dataset.up = on ? '1' : ''; ch = true;
+      if (paid && i !== outNow) return;
+      const was = pl.dataset.up === '1', on = i === act && !busy && (was || begun(i)); if (!on && !was) return; const c = come(nb); if (!c) return; const at = on ? [c.x, c.y, c.k].map(v => v.toFixed(2)).join() : ''; if (on && was && pl.dataset.at === at) return; pl.dataset.at = at; pl.dataset.up = on ? '1' : ''; ch = true;
       const b = chipAt(nn[0]), x0 = parseFloat(nn[0].dataset.l0), y0 = parseFloat(nn[0].dataset.t0), dx = on ? c.x - fxSg() * 78 / c.k - b.S / 2 - x0 : 0, dy = on ? c.y + 17 / c.k - b.h - y0 : 0;
       nn.forEach((n, j) => glide(n, parseFloat(n.dataset.l0) + dx, parseFloat(n.dataset.t0) + dy - (on && j && persp() ? 5 : 0))); /* 3D: the same look as on the number */
     });
@@ -4191,7 +4228,7 @@ die = function (n) { return '<svg class="die gz gzf' + n + '" viewBox="0 0 100 1
   }
   const comeSoon = ms => { clearTimeout(upT); upT = setTimeout(() => { try { comeUp(); } catch (e) { /* ignore */ } }, ms); };
   function comePaid(f) { /* right: the whole payout stands beside the bet as the tower; then the player takes everything */
-    const i = f.pl, p = q.players[i], pl = plOf(i), qq = q; if (!pl) return; if (pl.dataset.up !== '1') { if (q.hold) Object.keys(q.hold).forEach(k => { delete q.hold[k]; }); comeUp(); }
+    const i = f.pl, p = q.players[i], pl = plOf(i), qq = q; if (!pl) return; if (pl.dataset.up !== '1') { if (q.hold) Object.keys(q.hold).forEach(k => { delete q.hold[k]; }); outNow = i; try { comeUp(); } finally { outNow = -1; } }
     const nn = [...pl.querySelectorAll(':scope > .nt:not(.ghost)')], b = chipAt(nn[0]), g = fxSg(), x = parseFloat(nn[0].style.left) + b.S / 2, y = parseFloat(nn[0].style.top) + b.h, mine = (q.fxlast = i, comeSoon(40), own && own.q === q) ? laid.map(v => ({ d: v.d, n: v.n })) : [];
     const add = (html, l, t, k) => { const e = document.createElement('span'); e.className = 'nt ghost'; e.dataset.k = k; e.innerHTML = html; e.style.left = l.toFixed(1) + 'px'; e.style.top = t.toFixed(1) + 'px'; e.style.opacity = '1'; pl.appendChild(e); if (!calm()) e.animate([{ opacity: 0, translate: '0 -10px' }, { opacity: 1, translate: '0 0' }], { duration: 170, easing: 'ease-out' }); };
     /* on COME the flat and the odds are one payout: a single leaning tower next to the bet */
@@ -4206,7 +4243,7 @@ die = function (n) { return '<svg class="die gz gzf' + n + '" viewBox="0 0 100 1
   };
   const cw = clearWrong; clearWrong = function () { const r = cw.apply(this, arguments); if (own && laid.length) setTimeout(tell, 430); return r; };
   const paid = fxPaid; fxPaid = function (f0) { const cm = f0 && f0.sub === 'total' && isCome(f0.pl) && !!plOf(f0.pl); if (cm) try { comePaid(f0); } catch (e) { /* ignore */ } /* right: the player takes the payout */
-    const a = Object.values(els); if (pay1 || cm) a.forEach(e => e.remove()); else if (a.length && !calm()) a.forEach(e => { const nb = e.parentNode; if (!nb) return; e.classList.add('paygo'); }); Object.keys(els).forEach(k => delete els[k]); laid = []; cnt = {}; hist = []; own = null; paint(); setTimeout(() => a.forEach(e => e.remove()), calm() ? 0 : 420); return paid.apply(this, arguments);
+    const op = !cm && isOut(f0); if (op) try { outPaid(f0); } catch (e) { /* ignore */ } const a = Object.values(els); if (pay1 || cm || op) a.forEach(e => e.remove()); else if (a.length && !calm()) a.forEach(e => { const nb = e.parentNode; if (!nb) return; e.classList.add('paygo'); }); Object.keys(els).forEach(k => delete els[k]); laid = []; cnt = {}; hist = []; own = null; paint(); setTimeout(() => a.forEach(e => e.remove()), calm() ? 0 : 420); return paid.apply(this, arguments);
   };
   const fb = fitBoard; fitBoard = function () { const r = fb.apply(this, arguments); try { sync(); if (laid.length) draw(); view0(); if (comeOn()) comeSoon(q.fxu ? 60 : 520); } catch (e) { /* ignore */ } return r; };
   const nq = newQuestion; newQuestion = function () { const r = nq.apply(this, arguments); try { if (!tray) build(); sync(); drop(); view0(); } catch (e) { /* ignore */ } return r; };
@@ -4218,7 +4255,7 @@ die = function (n) { return '<svg class="die gz gzf' + n + '" viewBox="0 0 100 1
 #paytray .pc:active>span{scale:.97}#paytray .rg{position:absolute;left:50%;top:50%;width:90px;height:90px;margin:-45px 0 0 -45px;pointer-events:none;opacity:0}#paytray .rg svg{width:100%;height:100%;transform:rotate(-90deg)}#paytray .rg circle{fill:none;stroke:#fff;stroke-width:1.6;stroke-dasharray:100}#paytray :is(.sel,.hold) .rg{opacity:.9}#paytray .pc.sel{z-index:2}#dock #paytray .pc:nth-child(-n+3){grid-row:1}#dock #paytray .pc:nth-child(n+4){grid-row:2}#paytray .payrow{grid-row:3}#dock #paytray .pc:nth-child(3n+1){grid-column:1}#dock #paytray .pc:nth-child(3n+2){grid-column:2}#dock #paytray .pc:nth-child(3n){grid-column:3}#dock #paytray.b2 .pc:nth-child(1){grid-column:3}#dock #paytray.b2 .pc:nth-child(3){grid-column:1}#dock #paytray:not(.b2) .pc:nth-child(4){grid-column:3}#dock #paytray:not(.b2) .pc:nth-child(6){grid-column:1}#paytray .pc>span{transition:opacity .15s}#paytray .pc.zero>span{opacity:.5}
 body.fxco #paytray{opacity:.35;pointer-events:none}
 .payfly{position:fixed;left:0;top:0;z-index:9000;pointer-events:none;will-change:transform;filter:drop-shadow(0 6px 8px rgba(0,0,0,.4))}.payfly svg{display:block;overflow:visible}
-.nbox .nt.payc{z-index:30;pointer-events:none;transition:left .18s ease}.nbox .nt.payc.payup{opacity:0;transition:translate .15s ease-out,opacity .12s ease .04s}.paymv .pays{display:flex;gap:1px;align-items:flex-end}.nbox .nt.payc.paygo{opacity:0;translate:0 -46px;transition:opacity .34s ease .06s,translate .4s cubic-bezier(.4,0,.8,.6)}
+.nbox .nt.payc{z-index:30;pointer-events:none;transition:left .18s ease}html body #trainer #board .nbox .nt.payout{z-index:400!important}.nbox .nt.payc.payup{opacity:0;transition:translate .15s ease-out,opacity .12s ease .04s}.paymv .pays{display:flex;gap:1px;align-items:flex-end}.nbox .nt.payc.paygo{opacity:0;translate:0 -46px;transition:opacity .34s ease .06s,translate .4s cubic-bezier(.4,0,.8,.6)}
 html body.fxpay #kpGrab.grab{background:none!important;box-shadow:none!important;width:60px!important;display:flex;gap:6px;align-items:center;justify-content:center;cursor:pointer;overflow:visible}#kpGrab i{display:none}body.fxpay #kpGrab i{display:block;width:6px;height:5px;border-radius:3px;background:rgba(255,255,255,.4);transition:width .25s,background .25s}body.fxpay:not(.fxchips) #kpGrab i:first-child,body.fxchips #kpGrab i:last-child{width:26px;background:rgba(255,255,255,.88)}body.fxpay #kpGrab::after{content:"";position:absolute;left:-14px;right:-14px;top:-7px;bottom:-6px}
 #paytray .payrow{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:4px;align-self:end;position:relative;top:4px}#dock #paytray .paybt{all:unset;height:48px;box-sizing:border-box;border-radius:12px;text-align:center;font:600 17px/48px var(--body,system-ui);color:#fff;background:color-mix(in srgb,#eaf1ec 9%,transparent);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;transition:color .2s}#dock #paytray .paybt:active{background:rgba(255,255,255,.18)}#dock #paytray .paybt.u{font:500 21px/48px Inter,system-ui,-apple-system,sans-serif}body.paynone #dock #paytray .paybt{color:rgba(255,255,255,.4)}`;
   document.head.appendChild(s);
@@ -4972,7 +5009,7 @@ html body.fxpay #kpGrab.grab{background:none!important;box-shadow:none!important
   /* tap the dice to skip, with a short tumble (can be switched off) */
   /* dice turn into real 3D cubes while they roll, spinning on a random axis each time */
   function cubeRoll(d) {
-    d.classList.add('tumble'); skipNow();
+    d.classList.add('tumble'); if (q && q.answered) newQuestion(); else skipNow(); /* also after the answer */
     const real = Array.from(d.children), done = [];
     const rnd = (a, b) => a + Math.random() * (b - a);
     const swaps = real.map(svg => {
@@ -4984,7 +5021,7 @@ html body.fxpay #kpGrab.grab{background:none!important;box-shadow:none!important
       cube.innerHTML = faces.map(f => '<div class="cf" style="position:absolute;inset:0;overflow:hidden;background:linear-gradient(115deg,rgb(145,43,34) 0%,rgb(136,38,30) 25%,rgb(143,45,36) 45%,rgb(134,41,38) 58%,rgb(141,41,33) 75%,rgb(143,43,35) 100%);transform:' + f[1] + ';backface-visibility:hidden">' + die(f[0]) + '</div>').join('');
       wrap.appendChild(cube); svg.replaceWith(wrap);
       const ang = rnd(540, 900) * (Math.random() < .5 ? -1 : 1), v = [rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)], L = Math.hypot(v[0], v[1], v[2]) || 1, ax = v.map(x => (x / L).toFixed(3)).join(',');
-      const dur = Math.round(rnd(720, 860));
+      const dur = Math.round(rnd(1000, 1180));
       cube.animate([{ transform: 'rotate3d(' + ax + ',' + ang + 'deg)' }, { transform: 'rotate3d(' + ax + ',0deg)' }], { duration: dur, easing: 'cubic-bezier(.12,.6,.2,1)', fill: 'both' });
       wrap.animate([{ transform: 'translateY(0) scale(1)' }, { transform: 'translateY(-26px) scale(1.18)', offset: .28 }, { transform: 'translateY(0) scale(.94)', offset: .55 }, { transform: 'translateY(-7px) scale(1.04)', offset: .72 }, { transform: 'translateY(0) scale(1)' }], { duration: dur, easing: 'ease-in-out' });
       return { wrap, svg, dur };
