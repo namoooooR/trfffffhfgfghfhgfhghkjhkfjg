@@ -900,7 +900,7 @@ background:linear-gradient(180deg,var(--felt),transparent 150px),radial-gradient
   </div>
 </div>
 
-<script type="application/json" id="appLog">{"ver": 55, "build": 115, "en": ["New Props difficulty: Floor, 1, 2, 3", "Props situations are picked differently and feel closer to a real game", "Keypad: you can choose a different keypad style", "“Check for updates” button in the settings", "Send feedback (an idea or a bug) straight from the app", "New look: full-screen table colour, taller answer row, updated keypad", "Shake to roll: press and hold the dice at the top to turn it on or off", "New look of the settings", "Quick settings next to the answer field (dice button)", "Fast mode: after a correct answer you go straight to the next situation", "World bet authentic: the World chip sits on the line between Any Seven and Horn High"], "fr": ["Nouvelle difficulté Props : Floor, 1, 2, 3", "Les situations Props sont choisies autrement et ressemblent plus à une vraie partie", "Clavier : vous pouvez choisir un autre style de clavier", "Bouton « Vérifier les mises à jour » dans les réglages", "Envoyez un commentaire (idée ou bug) directement depuis l’app", "Nouveau look : couleur de table plein écran, ligne de réponse plus haute, clavier mis à jour", "Secouer pour lancer : maintenez les dés en haut pour l’activer ou le désactiver", "Nouveau look des réglages", "Réglages rapides à côté du champ de réponse (bouton dé)", "Mode rapide : après une bonne réponse, vous passez directement à la situation suivante", "World bet authentique : la mise World est posée sur la ligne entre Any Seven et Horn High"]}</script>
+<script type="application/json" id="appLog">{"ver": 55, "build": 117, "en": ["New Props difficulty: Floor, 1, 2, 3", "Props situations are picked differently and feel closer to a real game", "Keypad: you can choose a different keypad style", "“Check for updates” button in the settings", "Send feedback (an idea or a bug) straight from the app", "New look: full-screen table colour, taller answer row, updated keypad", "Shake to roll: press and hold the dice at the top to turn it on or off", "New look of the settings", "Quick settings next to the answer field (dice button)", "Fast mode: after a correct answer you go straight to the next situation", "World bet authentic: the World chip sits on the line between Any Seven and Horn High"], "fr": ["Nouvelle difficulté Props : Floor, 1, 2, 3", "Les situations Props sont choisies autrement et ressemblent plus à une vraie partie", "Clavier : vous pouvez choisir un autre style de clavier", "Bouton « Vérifier les mises à jour » dans les réglages", "Envoyez un commentaire (idée ou bug) directement depuis l’app", "Nouveau look : couleur de table plein écran, ligne de réponse plus haute, clavier mis à jour", "Secouer pour lancer : maintenez les dés en haut pour l’activer ou le désactiver", "Nouveau look des réglages", "Réglages rapides à côté du champ de réponse (bouton dé)", "Mode rapide : après une bonne réponse, vous passez directement à la situation suivante", "World bet authentique : la mise World est posée sur la ligne entre Any Seven et Horn High"]}</script>
 <script>
 (function () {
   'use strict';
@@ -3025,74 +3025,78 @@ function fxStill(fn) {
 }
 { const fb0 = fitBoard; fitBoard = function () { if (!fxFlat(fb0)) fb0(); if (document.body.classList.contains('fxpersp')) try { fx3d(); } catch (e) { /* ignore */ } }; }
 fitBoard = fxStill(fitBoard); fitInfo = fxStill(fitInfo); fxFelt = fxStill(fxFelt); fxEndFlush = fxStill(fxEndFlush); fxDigits = fxStill(fxDigits); fxPassBlur = fxStill(fxPassBlur); fxTex = fxStill(fxTex);
-function fxLight() {
-  /* the menu's own felt light: it melts into the table's */
-  const bg = document.createElement('div'); bg.id = 'fxlight'; bg.setAttribute('aria-hidden', 'true');
-  bg.style.background = getComputedStyle(document.getElementById('mm')).background; document.body.appendChild(bg); return bg;
+/* build 116: the pressed section is a window into the table. The window opens to the whole screen (or closes back into the section); the table, the
+   drawing of the section and everything around it hang on one spring e: 0 = menu, 1 = table. The table stands under the section's own drawing from the first frame */
+const fxParts = () => ['#board', '#trainer .qrow', '.topbar', '.slip', '.dockin'].map(x => document.querySelector(x)).filter(Boolean);
+function fxCopy(tr) {
+  /* two copies of the menu: everything around the section, with its felt, and the drawing of the section alone */
+  const mm = document.getElementById('mm'), host = document.createElement('div'); host.id = 'fxwin'; host.setAttribute('aria-hidden', 'true');
+  const mk = cls => { const c = mm.cloneNode(true); c.innerHTML = c.innerHTML.replace(/mm_/g, 'mmx_'); /* own gradients: those of the hidden menu do not draw */ c.className = 'fxart ' + cls; return c; };
+  const glass = document.createElement('div'), rim = document.createElement('div'), cover = document.createElement('div'), felt = document.createElement('div'), art = mk('fxaround'), pic = mk('fxpic'), sel = '.mmb[data-tr="' + tr + '"]';
+  glass.className = 'fxglass'; rim.className = 'fxrim'; cover.className = 'fxcover'; felt.className = 'fxfelt'; felt.style.background = getComputedStyle(mm).background;
+  /* of the section itself only the shadow stays around the window; the drawing keeps no shadow and no edge */
+  const g1 = art.querySelector(sel), g2 = pic.querySelector(sel), v1 = g1.querySelector('svg'), v2 = g2.querySelector('svg');
+  [...g1.querySelectorAll('.mmi > *')].forEach(e => { if (e !== v1) e.remove(); }); [...v1.children].slice(1).forEach(e => e.remove());
+  v2.firstElementChild.remove(); const g = v2.querySelector('g[clip-path]'), ln = [...v2.querySelectorAll('path[stroke-width="2.4"]')].pop(); if (ln) ln.remove();
+  [...pic.querySelectorAll('.mmlogo,.mmb,.mmtb')].forEach(e => { if (e !== g2) e.remove(); });
+  cover.append(felt, art); host.append(glass, pic, cover, rim); document.body.appendChild(host);
+  return { host, glass, rim, cover, art, pic, r: g2.getBoundingClientRect(), d: v2.querySelector('clipPath path').getAttribute('d') };
 }
-function fxScene(b, bg) {
-  /* a copy of the menu art without its felt */
-  const mm = document.getElementById('mm'), r = b.getBoundingClientRect(), art = mm.cloneNode(true);
-  art.innerHTML = art.innerHTML.replace(/mm_/g, 'mmx_'); /* own gradients: those of the hidden menu do not draw */
-  art.setAttribute('aria-hidden', 'true'); art.classList.add('fxart');
-  art.style.transformOrigin = (r.left + r.width / 2) + 'px ' + (r.top + r.height / 2) + 'px';
-  const pick = art.querySelector('.mmb[data-tr="' + b.getAttribute('data-tr') + '"]');
-  const rest = [...art.querySelectorAll('.mmlogo,.mmb,.mmtb')].filter(e => e !== pick);
-  document.body.appendChild(art);
-  return { art, bg, pick, rest, dy: window.innerHeight / 2 - r.top - r.height / 2, gone: () => { art.remove(); bg.remove(); } };
+function fxAnchor(tr, r) {
+  /* the same thing in the section and on the table: the number in its square, the horn; the pass line board goes middle to middle */
+  const m = r.width / 374, mid = e => { const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }, cx = r.left + r.width / 2;
+  if (tr === 'props') { const h = document.querySelector('#board .horn3'); if (h) return { a: [cx, r.top + 139 * m], b: mid(h), k: 0.92 }; }
+  const n = [...document.querySelectorAll('#board .bignum')].find(e => q && e.textContent.trim() === String(q.n)); if (n) return { a: [cx, r.top + 135 * m], b: mid(n), k: 0.8 };
+  const bd = document.querySelector('#board').getBoundingClientRect(); return { a: [cx, r.top + r.height / 2], b: [innerWidth / 2, bd.top + bd.height / 2], k: 0.8 };
 }
-const fxParts = () => [['#board', 'scale(.88)', 0], ['#trainer .qrow', 'translateY(10px)', 60], ['.topbar', 'translateY(-8px)', 90], ['.slip', 'translateY(22px)', 90], ['#dock', 'translateY(44px)', 130, '.dockin']].map(p => [document.querySelector(p[0]), p[1], p[2], document.querySelector(p[3] || p[0])]).filter(p => p[0]);
+function fxFlight(f, tr, back, press, done) {
+  const W = innerWidth, H = innerHeight, r = f.r, w = fxAnchor(tr, r), N = 48, ms = back ? 780 : 920, M = 44, run = [], bd = document.querySelector('#board'), sl = document.querySelector('.slip');
+  const sm = (e, u, v) => { const x = Math.max(0, Math.min(1, (e - u) / (v - u))); return x * x * (3 - 2 * x); }, mix = (a, b, e) => a + (b - a) * e, sp = t => { const v = 8.4 * Math.pow(t, 1.14); return (1 - (1 + v) * Math.exp(-v)) / (1 - 9.4 * Math.exp(-8.4)); };
+  const es = Array.from({ length: N + 1 }, (_, i) => (back ? 1 - sp(i / N) : sp(i / N)));
+  const go = (el, fr) => { const a = el.animate(es.map(fr), { duration: ms, easing: 'linear', fill: 'both' }); a.pause(); run.push(a); };
+  const at = e => { const k = Math.pow(w.k, 1 - e); return [mix(w.a[0], w.b[0], e), mix(w.a[1], w.b[1], e), k]; }; /* where the anchor is and how big the table is */
+  const plate = (el, base, ox, oy, fr) => go(el, e => { const [x, y, k] = fr(e); return { transform: base + 'translate(' + (x - ox).toFixed(3) + 'px,' + (y - oy).toFixed(3) + 'px) scale(' + k.toFixed(5) + ')' }; });
+  /* the table: every part moves as a piece of one plane */
+  const cut = bd && sl ? bd.getBoundingClientRect().bottom - sl.getBoundingClientRect().top : 0;
+  fxParts().map(el => { const c = el.getBoundingClientRect(), cs = getComputedStyle(el), o = cs.transformOrigin.split(' ').map(parseFloat), u = cs.transform; return [el, u === 'none' ? '' : u + ' ', c.left + o[0], c.top + o[1]]; })
+    .forEach(([el, u, ox, oy]) => plate(el, u, ox, oy, e => { const [x, y, k] = at(e); return [x + (ox - w.b[0]) * k, y + (oy - w.b[1]) * k, k]; }));
+  if (bd) bd.style.clipPath = 'inset(-2000px -2000px ' + cut + 'px -2000px)'; /* the table ends at the input bar, also while it is small */
+  /* the drawing of the section: on the same plane, melts into the table */
+  const c0 = e => mix(press, 1, sm(e, 0, 0.3)); f.pic.style.transformOrigin = w.a[0] + 'px ' + w.a[1] + 'px';
+  plate(f.pic, '', w.a[0], w.a[1], e => { const [x, y, k] = at(e); return [x, y, k / w.k * c0(e)]; });
+  go(f.pic.querySelector('.mmst'), e => ({ opacity: 1 - sm(e, 0.04, 0.38) })); go(f.glass, e => ({ opacity: 1 - sm(e, 0.1, 0.56) }));
+  /* everything around it is nearer to the eye: it passes by faster */
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2; f.art.style.transformOrigin = cx + 'px ' + cy + 'px';
+  go(f.art, e => ({ transform: 'scale(' + Math.pow(1.7, e).toFixed(5) + ')', opacity: 1 - sm(e, 0.1, 0.62) }));
+  /* the window: the outline of the section itself, its corners keep their shape while the sides move out */
+  const nums = f.d.replace(/([A-Za-z])/g, ' $1 ').trim().split(/[\s,]+/), pt = []; { let i = 0, xs = [], ys = []; nums.forEach(v => { if (/[A-Za-z]/.test(v)) { pt.push(v); i = 0; } else { const n = +v; pt.push([i % 2, n]); (i % 2 ? ys : xs).push(n); i++; } }); const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys); pt.forEach((v, j) => { if (typeof v === 'string') return; const [ax, n] = v, lo = ax ? y0 : x0, hi = ax ? y1 : x1; pt[j] = [ax, n < (lo + hi) / 2 ? 0 : 1, n < (lo + hi) / 2 ? n - lo : hi - n]; }); }
+  const m = r.width / 374, box = e => { const c = c0(e); return [mix(cx - r.width / 2 * c, -M, e), mix(cx + r.width / 2 * c, W + M, e), mix(cy - r.height / 2 * c, -M, e), mix(cy + r.height / 2 * c, H + M, e)]; };
+  const hole = (e, ins) => { const b = box(e), L = b[0] + ins, R = b[1] - ins, T = b[2] + ins, B = b[3] - ins, k = m * mix(1, 1.25, e); return pt.map(v => (typeof v === 'string' ? v : (v[0] ? (v[1] ? B - v[2] * k : T + v[2] * k) : (v[1] ? R - v[2] * k : L + v[2] * k)).toFixed(2))).join(' '); };
+  go(f.cover, e => ({ clipPath: 'path(evenodd, "M -60 -60 H ' + (W + 60) + ' V ' + (H + 60) + ' H -60 Z ' + hole(e, 0) + '")' }));
+  go(f.rim, e => ({ clipPath: 'path(evenodd, "' + hole(e, 0) + ' ' + hole(e, 1.2) + '")' })); const li = f.rim.appendChild(document.createElement('i')); li.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px'; /* its light stretches with the window */
+  go(li, e => { const b = box(e); return { transform: 'translate(' + (b[0] - r.left).toFixed(2) + 'px,' + (b[2] - r.top).toFixed(2) + 'px) scale(' + ((b[1] - b[0]) / r.width).toFixed(4) + ',' + ((b[3] - b[2]) / r.height).toFixed(4) + ')', opacity: 1 - sm(e, 0.55, 0.95) }; });
+  fxTwoFrames(() => { run.forEach(a => a.play()); run[0].onfinish = () => { if (bd) bd.style.clipPath = ''; done(run); }; });
+}
+const fxNoFly = b => !b || !b.animate || !window.DOMMatrix || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 function fxEnter(b, tr) {
   if (fxEnter.on) return;
   const root = document.documentElement;
-  if (!b.getBoundingClientRect().width || !b.animate || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) { navigate(tr); return; }
+  if (fxNoFly(b) || !b.getBoundingClientRect().width) { navigate(tr); return; }
   fxEnter.on = true;
-  const f = fxScene(b, fxLight()), run = [];
-  const end = () => { run.forEach(a => a.cancel()); f.gone(); root.classList.remove('fxfly', 'fxhold'); fxEnter.on = false; };
-  root.classList.add('fxfly', 'fxhold'); /* the menu itself steps aside for its copy; the table waits unseen */
-  f.art.animate([{ transform: 'none' }, { transform: 'translateY(' + f.dy * 0.55 + 'px) scale(1.32)' }], { duration: 420, easing: FXIN, fill: 'both' });
-  f.rest.forEach(e => e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 170, easing: 'ease-out', fill: 'both' }));
-  f.pick.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, easing: FXSOFT, fill: 'both' });
-  /* the copy is already flying on the video chip while the table is being built */
-  fxTwoFrames(() => {
-    try { navigate(tr); } catch (e) { end(); throw e; }
-    fxTwoFrames(() => {
-      f.bg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 480, easing: 'linear', fill: 'both' });
-      const D = 165; let last = null;
-      fxParts().forEach(([el, from, delay, mv]) => {
-        run.push(el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, delay: D + delay, easing: 'ease-out', fill: 'backwards' }));
-        last = mv.animate([{ transform: from }, { transform: from[0] === 's' ? 'scale(1)' : 'translateY(0px)' }], { duration: 560, delay: D + delay, easing: FXOUT, fill: 'backwards', composite: 'add' }); run.push(last);
-      });
-      root.classList.remove('fxhold');
-      if (last) last.onfinish = end; else end();
-    });
-  });
+  let press = 1; try { press = new DOMMatrix(getComputedStyle(b).transform).a || 1; } catch (e) { /* keep 1 */ }
+  const f = fxCopy(tr), end = run => { (run || []).forEach(a => a.cancel()); f.host.remove(); root.classList.remove('fxfly'); fxEnter.on = false; };
+  root.classList.add('fxfly');
+  /* the table is built under the copy of the menu, so nothing is ever empty */
+  fxTwoFrames(() => { try { navigate(tr); fxFlight(f, tr, false, press, end); } catch (e) { end(); throw e; } });
 }
 function fxLeave() {
-  const mm = document.getElementById('mm'), tr = settings.trainer, root = document.documentElement;
   if (fxEnter.on) return;
-  const b = mm && (mm.querySelector('.mmb[data-tr="' + tr + '"]') || mm.querySelector('.mmb'));
-  if (!b || !mm.animate || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) { navigate('home'); return; }
-  fxEnter.on = true;
-  const out = [], bg = fxLight(); let last = null;
-  root.classList.add('fxfly');
-  bg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'linear', fill: 'both' });
-  fxParts().forEach(([el, to, , mv]) => {
-    out.push(el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 170, easing: 'ease-out', fill: 'both' }));
-    last = mv.animate([{ transform: to[0] === 's' ? 'scale(1)' : 'translateY(0px)' }, { transform: to }], { duration: 200, easing: FXIN, fill: 'both', composite: 'add' }); out.push(last);
-  });
-  const home = () => {
-    root.classList.add('fxhold');
-    try { navigate('home'); } catch (e) { out.forEach(a => a.cancel()); bg.remove(); root.classList.remove('fxfly', 'fxhold'); fxEnter.on = false; throw e; }
-    out.forEach(a => a.cancel());
-    bg.style.zIndex = 0; /* the menu page has an opaque felt of its own */
-    const f = fxScene(b, bg);
-    const end = () => { root.classList.remove('fxfly', 'fxhold'); f.gone(); fxEnter.on = false; };
-    f.pick.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 280, easing: 'ease-out', fill: 'both' });
-    f.rest.forEach(e => e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 110, easing: 'ease-out', fill: 'both' }));
-    f.art.animate([{ transform: 'translateY(' + f.dy * 0.4 + 'px) scale(1.2)' }, { transform: 'none' }], { duration: 520, easing: FXOUT, fill: 'both' }).onfinish = end;
-  };
-  if (last) last.onfinish = home; else home();
+  const mm = document.getElementById('mm'), root = document.documentElement, tr = settings.trainer, b = mm && mm.querySelector('.mmb[data-tr="' + tr + '"]');
+  if (fxNoFly(b)) { navigate('home'); return; }
+  fxEnter.on = true; if (sheetId) closeSheet(true); stopTimer();
+  const f = fxCopy(tr), end = run => { try { navigate('home'); } finally { fxTwoFrames(() => { (run || []).forEach(a => a.cancel()); f.host.remove(); root.classList.remove('fxfly'); fxEnter.on = false; }); } };
+  f.host.style.pointerEvents = 'auto'; root.classList.add('fxfly');
+  try { fxFlight(f, tr, true, 1, end); } catch (e) { end(); throw e; }
 }
 
 /* ---------- build 99: the only swipe left: from the left edge of a trainer back to the main menu ---------- */
@@ -3439,11 +3443,11 @@ const fxLvOn = () => settings.trainer === 'numbers' && settings.live === 'on' &&
 const fxLvSig = () => JSON.stringify([settings.table, settings.tmax, settings.nlevel, settings.players, settings.hr, settings.pmin, settings.phorn, settings.cats.place, settings.cats.buy, settings.cats.come]);
 const fxLvBuyN = n => BUYN.indexOf(n) >= 0;
 function fxLvStart(T, lv) {
-  const np = settings.players === 0 ? 2 + Math.floor(Math.random() * 4) : Math.min(7, settings.players), c = settings.cats;
+  const np = settings.players === 0 ? 3 + Math.floor(Math.random() * 4) : Math.max(3, Math.min(7, settings.players)), c = settings.cats;
   const line = shuffle([0, 1, 2, 3, 4, 5, 6]).slice(0, np).sort((a, b) => a - b), sq = shuffle([0, 1, 2, 3, 4, 5, 6, 7]).slice(0, np).sort((a, b) => a - b);
   const seats = line.map((pos, i) => {
     let r = Math.random(), st = 'line'; for (const s of FXLV.styles) { if (r < s[1]) { st = s[0]; break; } r -= s[1]; }
-    if (st === 'place' && !c.place && !c.buy) st = 'line'; if (st === 'come' && !c.come) st = 'line';
+    if (i < (np > 3 ? 3 : 2)) st = 'place'; /* most players bet on the numbers */ if (st === 'come' && !c.come) st = 'line';
     /* one player = one size of money: the place unit u and the line bet go together, r tells how far from the 6 / 8 the player goes */
     const near = v => Math.min(Math.max(T, Math.round(v / T) * T), Math.max(T, Math.floor(TMAX / T) * T)); let u, flat;
     if (st === 'place') { u = randPlace(5, T, lv); flat = near(u * pick([0.5, 1, 1])); } else { flat = randFlat(T, lv); u = Math.min(Math.max(T, TMAX), flat * pick([1, 1, 2])); }
@@ -3454,7 +3458,6 @@ function fxLvStart(T, lv) {
 function fxLvAmt(n, L, s) {
   /* the same money on every number: 6 / 8 in units of 6, the outer numbers the same or half */
   const c = settings.cats, buy = fxLvBuyN(n) && c.buy && (!c.place || s.buys), u = s.u * (fxLvBuyN(n) && n !== 4 && n !== 10 ? s.out : 1), top = Math.max(L.T, TMAX);
-  if (!buy && !c.place) return null;
   if (buy) return { type: 'buy', amt: Math.max(buyMin(L.T), Math.min(top, Math.round(u / 5) * 5)) };
   const st = Math.max(5, PLACE_STEP[n]), mn = Math.ceil(L.T / st) * st, x = st === 6 ? Math.floor(u / 5) * 6 : Math.round(u / st) * st;
   return { type: 'place', amt: Math.max(mn, Math.min(Math.floor((st === 6 ? top * 1.2 : top) / st) * st, x)) };
@@ -3467,11 +3470,14 @@ function fxLvBets(L) {
     else if (s.gap && s.gap !== L.point) { up(s, s.gap); s.gap = 0; } /* the number that was the point gets its bet once the point moves */
     if (s.style === 'come' && !L.seats.some(p => p.box) && /* one bet in the Come box at a time */ Object.keys(s.come).length < FXLV.comeMax && Math.random() < FXLV.come) s.box = Math.random() < 0.8 ? s.flat : Math.min(s.flat * 2, Math.max(s.flat, TMAX));
   });
+  /* build 117: nobody keeps a place bet on the point (it comes back when the point moves), every other number has a bet: after the come-out each roll is a place payout, the point pays the pass line, 7 is the seven out */
+  L.seats.forEach(s => { if (s.num[L.point]) { delete s.num[L.point]; s.gap = L.point; } });
+  ALLN.forEach(n => { if (n === L.point || L.seats.some(s => s.num[n])) return; const f = L.seats.filter(s => !s.come[n]), pp = f.filter(s => s.style === 'place'), g = pp.length ? pp : f; if (g.length) up(pick(g), n); });
 }
 function fxLvPress(s, n, L, win) {
   /* the player presses with a part of the win, by whole units of the number */
   const b = s.num[n], r = Math.random(); if (!b) return;
-  if (r < FXLV.down) { delete s.num[n]; L.news.push([n, b.amt, 0]); return; }
+  if (r < FXLV.down && L.seats.some(p => p !== s && p.num[n])) { delete s.num[n]; L.news.push([n, b.amt, 0]); return; }
   if (r > FXLV.down + FXLV.press) return;
   const st = b.type === 'buy' ? (b.amt >= 100 ? 25 : 5) : PLACE_STEP[n] === 1 ? 5 : PLACE_STEP[n], cap = Math.max(b.amt, PLACE_STEP[n] === 6 ? Math.floor(TMAX * 1.2) : TMAX), up = Math.min(win, b.amt, cap - b.amt), k = Math.floor(up / st);
   if (k < 1) return; const was = b.amt; b.amt += st * (Math.random() < 0.5 ? k : Math.ceil(k / 2)); L.news.push([n, was, b.amt]);
@@ -3491,6 +3497,7 @@ function fxLvRoll(L) {
       const w = L.seats.filter(p => p.come[s]).map(p => ({ type: 'come', pos: p.sq, flat: p.come[s].flat, odds: p.come[s].odds, ratio: ODDS_R[s], oddsWin: 0, total: p.come[s].flat, off: true }));
       if (w.length) { const x = add('come', w, false); x.fields.forEach(f => { f.sub = 'flat'; f.ans = x.players[f.pl].flat; }); L.seats.forEach(p => { delete p.come[s]; }); }
       L.point = s; L.set = true; L.seats.forEach(p => { p.odds = randOdds(s, p.flat, L.lv); });
+      const y = fxLvIdle(L, s, snap); y.live.roll = L.rolls.length + 1; y.live.mk = true; out.unshift(y); /* build 117: the puck goes to the number first */
     }
   } else if (s === 7) {
     const x = add('pass', fxLvPass(L, L.point), false, 'out'); x.n = L.point; x.ratio = ODDS_R[L.point]; x.live.end = true;
@@ -3510,22 +3517,22 @@ function fxLvRoll(L) {
     if (s === L.point) { L.point = 0; L.seats.forEach(p => { p.odds = 0; if (Math.random() < FXLV.reraise) { const f = Math.round(p.flat * pick([0.5, 2, 2]) / L.T) * L.T; if (f >= L.T && f <= Math.max(L.T, TMAX)) p.flat = f; } }); }
   }
   L.rolls.push(s);
-  if (out.length && !out[0].sev && Math.random() < FXLV.field) out[0].fld = fxMkFld({ n: s, comeout: out[0].comeout });
+  { const a = out.find(x => !x.live.co); if (a && !a.sev && Math.random() < FXLV.field) a.fld = fxMkFld({ n: s, comeout: a.comeout }); }
   if (!out.length) out.push(fxLvIdle(L, s, snap));
   if (L.point) fxLvBets(L);
+  out.forEach(x => { x.d = out[0].d; }); /* one roll = the same two dice on all its payouts */
   return out;
 }
 function fxLvIdle(L, s, snap) { /* a screen with no payout: the come-out, a roll that pays nobody, or the wait for the first throw */
-  const on = snap.point, pl = on ? fxLvPass(L, on) : L.seats.slice(0, 3).map(p => ({ type: 'pass', pos: p.pos, flat: p.flat, total: p.flat, comeout: true }));
+  const on = snap.point, pl = on ? fxLvPass(L, on) : L.seats.map(p => ({ type: 'pass', pos: p.pos, flat: p.flat, total: p.flat, comeout: true }));
   const x = numQ('pass', on || s, pl, !on, '', settings.payMode); x.fld = null;
   if (on) { x.n = on; x.ratio = ODDS_R[on]; x.d = fxLvDice(s); }
   x.live = { hand: L, roll: L.rolls.length, point: on, snap: snap, co: true };
   return x;
 }
-function fxLvBar() { /* the input bar of a screen with no payout: throw, or go on when the rolls run by themselves */
-  const fr = fx104fr(), thr = settings.dthrow !== 'come' || !(fxLv && fxLv.point);
-  $('#fields').innerHTML = thr ? '<div class="cogo">' + (fr ? 'Lancez les dés' : 'Throw the dice') + '</div>' : '<button type="button" class="cogo">' + (fr ? 'Suivant' : 'Next') + '</button>';
-  const b = $('#fields button.cogo'); if (b) b.addEventListener('click', () => newQuestion());
+function fxLvBar() { /* the input bar always stays. On a screen with no payout it is empty and its arrow throws the dice (or goes on); a new shooter sees what to do */
+  renderFields(); const rows = Array.from(document.querySelectorAll('#fields .f')); rows.slice(1).forEach(r => r.remove()); nxLabel();
+  if (q.live && q.live.wait && rows[0]) { const m0 = rows[0].querySelector('.money'); m0.innerHTML = '<b class="fxgo"></b>'; m0.firstChild.textContent = fx104fr() ? 'Lancez les dés' : 'Throw the dice'; }
 }
 let fxFly = false; /* the dice are in the air: the message waits until they land */
 const fxLvDice = s => { const a = ri(Math.max(1, s - 6), Math.min(6, s - 1)); return [a, s - a]; };
@@ -3534,7 +3541,7 @@ function fxLvNext(T, lv) {
   if (!fxLv || fxLv.sig !== fxLvSig()) { fxLv = fxLvStart(T, lv); }
   const L = fxLv; let news = [];
   if (!L.queue.length && !L.opened) { L.opened = true; const w = fxLvIdle(L, 8, fxLvSnap(L)); w.live.wait = true; L.queue = [w]; }
-  if (!L.queue.length) { news = L.news; L.news = []; do { L.queue = fxLvRoll(L); } while (settings.dthrow === 'come' && L.queue[0].live.co && L.queue[0].live.point); }
+  if (!L.queue.length) { news = L.news; L.news = []; do { L.queue = fxLvRoll(L); } while (settings.dthrow === 'come' && L.queue[0].live.co && !L.queue[0].live.mk && L.queue[0].live.point); }
   const x = L.queue.shift(); x.live.news = news; x.live.set = !!L.set && (x.live.point > 0 || !!x.live.co); if (x.live.set) L.set = false; return x;
 }
 /* the chips of the bets that stay */
@@ -3546,6 +3553,27 @@ function fxLvDeco(n) {
   bs.forEach(b => { if (now[key(b)] !== undefined) return; const p = [0, 1, 2].map(k => (k + n) % 3).find(k => !Object.values(now).includes(k)); if (p !== undefined) now[key(b)] = p; });
   H[n] = now; return bs.filter(b => now[key(b)] !== undefined).map(b => ({ buy: false, amt: amt(b), p: now[key(b)] }));
 }
+function fxLvPuck() { /* build 117: the point is set. The puck rises from OFF, turns over to ON and lands on the number, the row of numbers slides under it */
+  const x = q, L = x.live.hand, el = $('#board'), old = el.querySelector('.nbox .pk.off'), row0 = el.querySelector('.nbox .rowc'); x.live.mk = false;
+  const calm = settings.anim === 'off' || !el.animate || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches), wide = row0 ? row0.offsetWidth : 0;
+  x.comeout = false; x.deco = null; x.players = fxLvPass(L, L.point); x.live.point = L.point; x.live.snap = fxLvSnap(L);
+  el.innerHTML = boardHTML(); fitBoard(); markBoard(); $('#trname').textContent = fxLvTitle() || $('#trname').textContent;
+  const pk = el.querySelector('.nbox .pk:not(.off)'), row = el.querySelector('.nbox .rowc'); if (calm || !old || !row0 || !pk || !row) return;
+  const nb = pk.parentNode, M = settings.base === 3 ? -1 : 1, D = 332 * M, T = 760, mv = { duration: T * 0.72, delay: T * 0.12, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'backwards' }, its = r => Array.from(r.children).filter(c => !c.classList.contains('hl')), done = [];
+  /* the numbers */
+  if (L.point !== (M > 0 ? 2 : 12)) {
+    const fresh = its(row); its(row0).forEach(c => { c.style.pointerEvents = 'none'; row.appendChild(c); done.push(c); c.animate([{ translate: '0 0', opacity: 1 }, { translate: D * 0.6 + 'px 0', opacity: 0, offset: 0.6 }, { translate: D + 'px 0', opacity: 0 }], Object.assign({}, mv, { fill: 'both' })); });
+    fresh.forEach(c => c.animate([{ translate: -D + 'px 0', opacity: 0 }, { translate: -D * 0.55 + 'px 0', opacity: 0, offset: 0.3 }, { translate: '0 0', opacity: 1 }], mv));
+  }
+  /* the puck: two faces, each seen for one half of the turn */
+  const dx = parseFloat(old.style.left) - parseFloat(pk.style.left), dy = parseFloat(old.style.top) - parseFloat(pk.style.top), H = 0.46, ez = 'cubic-bezier(.3,0,.6,1)', up = -64;
+  nb.appendChild(old); done.push(old); old.style.zIndex = pk.style.zIndex = 12;
+  old.animate([{ translate: '0 0', scale: '1', rotate: 'x 0deg', easing: 'cubic-bezier(.3,0,.5,1)' }, { translate: '0 ' + up * 0.7 + 'px', scale: '1.2', rotate: 'x 0deg', offset: 0.55, easing: 'ease-in' }, { translate: -dx * 0.4 + 'px ' + up + 'px', scale: '1.3', rotate: 'x 90deg' }], { duration: T * H, fill: 'both' }).onfinish = () => { old.style.visibility = 'hidden'; };
+  pk.animate([{ translate: dx * 0.6 + 'px ' + (dy + up) + 'px', scale: '1.3', rotate: 'x -90deg', easing: 'ease-out' }, { translate: dx * 0.2 + 'px ' + (up * 0.85) + 'px', scale: '1.26', rotate: 'x 0deg', offset: 0.42, easing: 'cubic-bezier(.5,0,.9,.6)' }, { translate: '0 0', scale: '1', offset: 0.8, easing: 'ease-out' }, { translate: '0 -5px', scale: '1.03', offset: 0.89, easing: 'ease-in' }, { translate: '0 0', scale: '1', rotate: 'x 0deg' }], { duration: T * (1 - H), delay: T * H, fill: 'backwards' });
+  /* the bets go up from the players' side, one after another, while the puck lands */
+  { const ch = Array.from(nb.querySelectorAll('.pl>.nt:nth-child(n+2),.nt.deco')), st = Math.min(45, 260 / Math.max(1, ch.length)); ch.forEach((c, i) => c.animate([{ translate: '0 -70px', scale: '1.25', opacity: 0 }, { opacity: 1, offset: 0.35 }, { translate: '0 0', scale: '1', opacity: 1 }], { duration: 230, delay: T * 0.7 + i * st, easing: 'cubic-bezier(.3,.6,.4,1)', fill: 'backwards' })); }
+  setTimeout(() => { done.forEach(c => c.remove()); pk.style.zIndex = ''; }, T + 60);
+}
 const fxLvLine = () => q.live.snap.line.slice(0, 2).map((s, i) => ({ k: 'side', sl: ['m', 't'][i], flat: s.flat, odds: s.odds }));
 function fxLvTitle() {
   if (!fxLvOn() || !q || !q.live) return ''; const fr = fx104fr(), l = q.live;
@@ -3555,13 +3583,13 @@ function fxLvTitle() {
 function fxLvSay() {
   /* one line at the top: what happened since the last payout */
   const l = q.live, fr = fx104fr(), a = []; if (!l || l.wait || fxFly || q.sev || sheetId || fxPg) return;
-  if (l.set) a.push((fr ? 'Le point est ' : 'The point is ') + (l.point || q.n) + '.');
+  if (l.set && !l.co) a.push((fr ? 'Le point est ' : 'The point is ') + (l.point || q.n) + '.');
   l.news.slice(0, 2).forEach(e => a.push(e[2] ? (fr ? 'Le ' + e[0] + ' monte de ' : 'The ' + e[0] + ' goes up from ') + m(e[1]) + (fr ? ' à ' : ' to ') + m(e[2]) + '.' : (fr ? 'Le ' + e[0] + ' de ' + m(e[1]) + ' est retiré.' : 'The ' + m(e[1]) + ' on the ' + e[0] + ' comes down.')));
   if (q.players.some(p => p.off)) a.push(fr ? 'Les odds sont off : payez la mise.' : 'Odds are off: pay the flat.');
   if (!a.length) return;
   let el = document.getElementById('fxtoast'); if (!el) { el = document.createElement('div'); el.id = 'fxtoast'; document.body.appendChild(el); }
   el.innerHTML = '<b></b><span></span>'; el.firstChild.textContent = l.set || !l.point ? 'Come-out' : 'Point ' + l.point; el.lastChild.textContent = a.join(' ');
-  el.classList.remove('sev'); fxBand(el); void el.offsetWidth; el.classList.add('on'); clearTimeout(fxTT); fxTT = setTimeout(() => el.classList.remove('on'), 1400 + 700 * a.length);
+  el.classList.remove('sev'); fxBand(el); void el.offsetWidth; el.classList.add('on'); clearTimeout(fxTT); fxTT = setTimeout(() => el.classList.remove('on'), (l.co ? 500 : 1400) + 700 * a.length);
 }
 function fxLvHTML() {
   const L = fxLvLast, fr = fx104fr(); if (!L) return '';
@@ -3578,6 +3606,9 @@ function fxLvHTML() {
     const co = !!(q && q.live && q.live.co); document.body.classList.toggle('fxco', co); document.body.classList.toggle('fxlive', !!(q && q.live));
     if (co) { stopTimer(); q.answered = true; q.fld = null; fxLvBar();
       if (q.live.wait) { $('#sum').textContent = fx104fr() ? 'Vos dés' : 'Your dice'; $('#stick').textContent = fx104fr() ? 'Glissez-les' : 'Drag them out'; } }
+    if (co && q.live.mk) { const x = q; setTimeout(() => { if (q === x && x.live.mk && x.live.hand === fxLv) { fxLvPuck();
+      if (fxLv.queue.length || settings.dthrow === 'come') { const nx = () => { if (q !== x || sheetId || view === 'home') return; if (document.getElementById('fxthrow')) { setTimeout(nx, 100); return; } newQuestion(); }; setTimeout(nx, 1300); } /* nothing to throw now: the payouts of this roll, or the next roll, come by themselves */
+    } }, fxFly ? 960 : 250); }
     if (q && q.live) { if (fxLvLast) { stopTimer(); const e = document.getElementById('fxtoast'); if (e) e.classList.remove('on'); fxPgOpen('hand'); } else fxLvSay(); }
     return r;
   };
@@ -3591,7 +3622,7 @@ function fxLvHTML() {
   if (settings.live !== 'on') settings.live = 'off';
   if (settings.dthrow !== 'come') settings.dthrow = 'all'; /* live table: throw every roll, or the come-out only */
   const s = document.createElement('style'); s.id = 'b105';
-  s.textContent = `body.fxlive #dice{touch-action:none;cursor:grab}body.fxco .cogo{flex:1;border:0;padding:0;margin:0;height:56px;display:flex;align-items:center;justify-content:center;border-radius:18px;background:rgba(0,0,0,.32);color:#fff;font:700 20px/1 var(--display)}body.fxco #dock .kp,body.fxco #dock [data-k]{opacity:.35;pointer-events:none}#fxthrow{position:fixed!important;left:0!important;top:0!important;width:0!important;height:0!important;min-height:0!important;margin:0!important;padding:0!important;background:none!important;border:0!important;overflow:visible!important;z-index:9000;pointer-events:none;display:block!important}#fxthrow>span{position:absolute;display:block;will-change:transform}#fxthrow>span>*{display:block;width:100%!important;height:100%!important}#fxpg .rl{display:flex;flex-wrap:wrap;gap:6px}#fxpg .rl span{min-width:34px;padding:6px 0;border-radius:11px;text-align:center;background:rgba(0,0,0,.24);font-weight:650;font-variant-numeric:tabular-nums}#fxpg .rl .s7{background:#A51C1C}`;
+  s.textContent = `#dice,#scrim{touch-action:none}#dice{cursor:grab}body.fxlive #dice{touch-action:none;cursor:grab}body.fxco #fields .fxgo{display:block!important;color:#fff!important;font:700 20px/1 var(--display);white-space:nowrap}body.fxco #dock .kp,body.fxco #dock [data-k]{opacity:.35;pointer-events:none}#fxthrow{position:fixed!important;transform:none!important;left:0!important;top:0!important;width:0!important;height:0!important;min-height:0!important;margin:0!important;padding:0!important;background:none!important;border:0!important;overflow:visible!important;z-index:9000;pointer-events:none;display:block!important}#fxthrow>span{position:absolute;display:block;will-change:transform}#fxthrow>span>*{display:block;width:100%!important;height:100%!important}#fxpg .rl{display:flex;flex-wrap:wrap;gap:6px}#fxpg .rl span{min-width:34px;padding:6px 0;border-radius:11px;text-align:center;background:rgba(0,0,0,.24);font-weight:650;font-variant-numeric:tabular-nums}#fxpg .rl .s7{background:#A51C1C}`;
   document.head.appendChild(s);
 }
 
@@ -3616,14 +3647,39 @@ die = function (n) { return '<svg class="die gz" viewBox="0 0 100 100" role="img
 }
 /* ---------- live table: the dealer throws the dice. Drag them from the corner, they leave the screen, land on the table and go back ---------- */
 {
-  let thr = false, busy = false, g = null; 
+  let thr = false, busy = false, g = null, cur = null, tms = [], dragged = 0;
+  const later = (f, ms) => { tms.push(setTimeout(f, ms)); };
+  const abort = () => { /* the question, the base or the screen changes while the dice are out: clear the table at once */
+    if (!busy && !(g && g.h)) return; tms.forEach(clearTimeout); tms = []; if (g && g.h) drop(g.h); if (cur) drop(cur); g = null; cur = null; busy = false; want = false; fxFly = false; hide(false);
+  };
+  const oh = openHome; openHome = function () { abort(); return oh.apply(this, arguments); };
+  const os = openSheet; openSheet = function (id) { if (id !== 'sheetFb') abort(); return os.apply(this, arguments); };
+  const lv = fxLeave; fxLeave = function () { abort(); return lv.apply(this, arguments); };
+  const rs = rollSkip; rollSkip = function () { if (busy || g && g.h) return; /* a tap, a shake and the keyboard throw the dice too */
+    if (free() && q && !q.answered && !sheetId && settings.anim !== 'off' && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) { toss(lift(), 0, 0, 0.75, 0.66); return; }
+    return rs.apply(this, arguments); };
+  addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-base],[data-d]')) abort(); }, true);
   const at = (x, y, r, k) => 'translate(' + x + 'px,' + y + 'px) rotate(' + r + 'deg) scale(' + (k || 1) + ')';
   const need = () => fxLvOn() && q && q.live && fxLv && q.live.hand === fxLv && !fxLv.queue.length && !fxLv.over && fxLv.sig === fxLvSig() && (settings.dthrow !== 'come' || !fxLv.point);
-  const nq = newQuestion; newQuestion = function () {
-    if (need() && !thr) { if (sheetId === 'sheetFb') closeSheet(true); if (q.live.co) fxLvBar(); if (!sheetId) nudge(); return; }
-    return nq.apply(this, arguments);
+  let want = false; /* a tap on the table while the dice are still being swept: thrown as soon as they are back */
+  addEventListener('click', e => {
+    if (!fxLvOn() || !q || !q.live || !q.live.co || sheetId || fxPg || !e.target.closest || !e.target.closest('#board,#dock,.felt') || e.target.closest('button')) return;
+    if (busy) { if (!fxFly) want = true; return; } if (q.live.mk || Date.now() - dragged < 400) return; goAt = Date.now(); newQuestion();
+  });
+  let goAt = 0; const go = e => { if (e.type === 'click' ? e.target.closest && e.target.closest('#goNext,#go,#fields .nx,#fields .nxl,#kpEn') : e.key === 'Enter') goAt = Date.now(); };
+  addEventListener('click', go, true); addEventListener('keydown', go, true);
+  const hold = () => { closeSheet(true); document.body.classList.add('fxco'); fxLvBar(); showKp(); }; /* the answered payout leaves, the dice bar takes its place */
+  const cs = closeSheet; closeSheet = function (silent) { /* the menu was opened over an answered question: bring back what was under it */
+    const id = sheetId, r = cs.apply(this, arguments); if (!silent && id && id !== 'sheetFb' && !sheetId && view !== 'home' && q && q.answered && !busy) { if (q.live && q.live.co) showKp(); else openSheet('sheetFb'); } return r;
   };
-  const fi = finish; finish = function () { const was = settings.fast; if (need()) settings.fast = 'off'; try { return fi.apply(this, arguments); } finally { settings.fast = was; if (need() && q.answered) $('#stick').textContent = fx104fr() ? 'Lancez les dés' : 'Throw the dice'; } };
+  const nq = newQuestion; newQuestion = function () {
+    if (need() && !thr) { /* build 117: Next, the bar and Enter throw the dice; a changed setting only keeps the screen */
+      if (busy || g && g.h) return; if (q.answered && Date.now() - goAt < 80) { goAt = 0; if (sheetId === 'sheetFb') hold(); toss(lift(), 0, 0, 0.75, 0.66); return; }
+      if (q.live.co) fxLvBar(); return;
+    }
+    if (!thr) abort(); return nq.apply(this, arguments);
+  };
+  const fi = finish; finish = function () { const was = settings.fast; if (need()) settings.fast = 'off'; try { return fi.apply(this, arguments); } finally { settings.fast = was; if (need() && q.answered) $('#goNext').textContent = fx104fr() ? 'Lancez les dés' : 'Throw the dice'; } };
   function nudge() { const d = $('#dice'); if (d && d.animate) d.animate([{ transform: 'none' }, { transform: 'translate(6px,5px) rotate(5deg)' }, { transform: 'translate(-3px,-2px) rotate(-3deg)' }, { transform: 'none' }], { duration: 320 }); }
   function cube(n, z) {
     const s = [1, 2, 3, 4, 5, 6].filter(k => k !== n && k !== 7 - n), a = s[0], v = k => { const i = k < 4 ? k - 1 : 6 - k, r = [0, 0, 0]; r[i] = k < 4 ? 1 : -1; return r; }, N = v(n), A = v(a), c = [N[1] * A[2] - N[2] * A[1], N[2] * A[0] - N[0] * A[2], N[0] * A[1] - N[1] * A[0]], b = [1, 2, 3, 4, 5, 6].find(k => v(k).every((x, i) => x === -c[i])), /* 1-2-3 run counterclockwise, as on real dice */ e = document.createElement('div'); e.className = 'cb';
@@ -3632,64 +3688,72 @@ die = function (n) { return '<svg class="die gz" viewBox="0 0 100 100" role="img
   const spin = (x, y, z) => 'perspective(420px) rotateX(' + x + 'deg) rotateY(' + y + 'deg) rotateZ(' + z + 'deg)';
   function lift() {
     const d = $('#dice'), o = document.createElement('div'); o.id = 'fxthrow'; o.className = 'qrow';
-    const list = Array.from(d.children).map(c => { const r = c.getBoundingClientRect(), w = document.createElement('span'), n = Number(c.getAttribute('aria-label')) || 1, cc = cube(n, r.width); w.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px'; const sh = document.createElement('div'); sh.className = 'sh'; sh.innerHTML = '<i></i>'; w.append(sh, cc); o.appendChild(w); return { w: w, c: cc, sh: sh, x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+    const list = Array.from(d.children).map(c => { const r = c.getBoundingClientRect(), w = document.createElement('span'), n = Number(c.getAttribute('aria-label')) || 1, cc = cube(n, r.width); w.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px'; const sh = document.createElement('div'); sh.className = 'sh'; sh.innerHTML = '<i></i>'; w.append(sh, cc); o.appendChild(w); return { w: w, c: cc, sh: sh, d: r.width, x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
     document.body.appendChild(o); d.style.visibility = 'hidden'; return { o: o, list: list };
   }
   const drop = h => { h.o.remove(); $('#dice').style.visibility = ''; };
   const hide = v => ['#sum', '#stick'].forEach(id => { $(id).style.visibility = v ? 'hidden' : ''; });
+  const flat = d => (420 - d.d / 2 + 0.2) / 420; /* the front face stands nearer to the eye: this scale makes it the size of the die in the corner */
+  function back(h) { /* not thrown: the dice go back to the corner */
+    busy = true; cur = h; const o = { duration: 160, easing: 'ease-out', fill: 'forwards' };
+    h.list.forEach(d => { d.w.animate([{ transform: d.w.style.transform }, { transform: at(0, 0, 0, flat(d)) }], o); d.c.animate([{ transform: d.c.style.transform }, { transform: spin(0, 0, 0) }], o); d.sh.style.opacity = 0; });
+    later(() => { drop(h); cur = null; busy = false; }, 165);
+  }
   function toss(h, dx, dy, ux, uy) {
-    busy = true; const W = innerWidth, H = innerHeight, far = Math.hypot(W, H);
+    busy = true; cur = h; const W = innerWidth, H = innerHeight, far = Math.hypot(W, H);
     const out = h.list.map((d, i) => d.w.animate([{ transform: d.w.style.transform || 'none' }, { transform: at(dx + ux * far + (i ? 26 : -26), dy + uy * far, 0, 1.3) }], { duration: 330, easing: 'cubic-bezier(.3,0,.9,.7)', fill: 'forwards' }));
     h.list.forEach((d, i) => d.c.animate([{ transform: d.c.style.transform }, { transform: spin(-uy * 700 - i * 60, ux * 640, 160) }], { duration: 330, fill: 'forwards' }));
-    setTimeout(() => {
-      drop(h); thr = true; fxFly = true; setTimeout(() => { fxFly = false; if (q && q.live) fxLvSay(); }, 1000); try { newQuestion(); } finally { thr = false; }
-      hide(true); const n = lift(), br = $('#board').getBoundingClientRect(), dr = $('#dock').getBoundingClientRect(), line = q.kind === 'pass', cx = W * (line ? (settings.base === 3 ? 0.68 : 0.3) : 0.5), cy = Math.round(br.top + (Math.min(br.bottom, dr.top) - br.top) * (line ? 0.66 : 0.5)), M = settings.base === 3 ? -1 : 1, /* the stickman stands on the other side: everything is mirrored */ T = 950, LIE = 2250, SW = 480, PULL = 620, til = settings.persp === 'on' ? FX3.tilt : 0;
+    later(() => {
+      drop(h); if (sheetId === 'sheetFb') closeSheet(true); thr = true; fxFly = true; later(() => { fxFly = false; if (q && q.live) fxLvSay(); }, 1000); try { newQuestion(); } finally { thr = false; }
+      hide(true); const n = cur = lift(), br = $('#board').getBoundingClientRect(), dr = $('#dock').getBoundingClientRect(), line = q.kind === 'pass', cx = W * (line ? (settings.base === 3 ? 0.68 : 0.3) : 0.5), cy = Math.round(br.top + (Math.min(br.bottom, dr.top) - br.top) * (line ? 0.66 : 0.5)), M = settings.base === 3 ? -1 : 1, /* the stickman stands on the other side: everything is mirrored */ T = 950, qk = !!(q.live && q.live.co), LIE = qk ? 1350 : 2250, SW = qk ? 300 : 480, PULL = qk ? 360 : 620, /* no payout: the dice go back fast */ til = settings.persp === 'on' ? FX3.tilt : 0;
       n.list.forEach((d, i) => {
         const ox = M > 0 ? 0 : W + 60 - d.x + (i ? 24 : -24), oy = M > 0 ? 0 : 34, tx = cx + (i ? 36 : -30) - d.x, ty = cy + (i ? 12 : -9) - d.y, k = 1.42, rz = i ? 19 : -13, rest = spin(til, 0, rz);
         const step = (x, y, z, o, ez) => ({ transform: at(tx + x * M, ty + y, 0, z), offset: o, easing: ez || 'linear' });
         d.w.animate([step(M > 0 ? W - tx : tx + d.x + 70, 90 + i * 40, 1.8, 0, 'cubic-bezier(.3,.6,.6,1)'), step(70, -16, 1.42, 0.4, 'cubic-bezier(.2,.5,.6,1)'), step(34, -34, 1.64, 0.56, 'cubic-bezier(.4,0,.8,.5)'), step(14, 0, 1.42, 0.74, 'ease-out'), step(4, -6, 1.48, 0.86, 'ease-in'), step(0, 0, k, 1)], { duration: T, fill: 'both' });
         d.sh.animate([{ transform: 'translate(34px,52px)', opacity: 0.25 }, { transform: 'translate(3px,5px)', opacity: 1, offset: 0.4 }, { transform: 'translate(18px,27px)', opacity: 0.5, offset: 0.56 }, { transform: 'translate(2px,4px)', opacity: 1, offset: 0.74 }, { transform: 'translate(2px,4px)', opacity: 1 }], { duration: T, fill: 'both' });
         d.c.animate([{ transform: spin(til - 540 - i * 180, -540 * M, rz - 160 * M), easing: 'cubic-bezier(.25,.5,.4,1)' }, { transform: spin(til, 0, rz + (i ? -5 : 6)), offset: 0.76, easing: 'ease-out' }, { transform: rest }], { duration: T, fill: 'both' });
-        setTimeout(() => { /* the blade gathers the pair, then pulls it to the corner */
+        later(() => { /* the blade gathers the pair, then pulls it to the corner */
           const gx = tx + (i ? -6 : 4), gy = ty + (i ? -8 : 6), o = { duration: SW * 0.4, easing: 'ease-out', fill: 'forwards' };
           d.w.animate([{ transform: at(tx, ty, 0, k) }, { transform: at(gx, gy, 0, k) }], o); d.c.animate([{ transform: rest }, { transform: spin(til, 0, rz * 0.4) }], o);
-          setTimeout(() => {
+          later(() => {
             const e = { duration: PULL, easing: 'cubic-bezier(.45,0,.3,1)', fill: 'forwards' };
-            d.w.animate([{ transform: at(gx, gy, 0, k) }, { transform: at(ox, oy, 0, M > 0 ? 1.091 : k) }], e); d.c.animate([{ transform: spin(til, 0, rz * 0.4) }, { transform: spin(0, 0, 0) }], e); d.sh.animate([{ opacity: 1 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }], e);
+            d.w.animate([{ transform: at(gx, gy, 0, k) }, { transform: at(ox, oy, 0, M > 0 ? flat(d) : k) }], e); d.c.animate([{ transform: spin(til, 0, rz * 0.4) }, { transform: spin(0, 0, 0) }], e); d.sh.animate([{ opacity: 1 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }], e);
           }, SW * 0.4);
         }, LIE + SW * 0.6);
       });
       const stk = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); stk.setAttribute('class', 'stk'); stk.innerHTML = FXSTICK; stk.style.transform = 'translate(-900px,-900px)'; n.o.appendChild(stk);
-      setTimeout(() => {
+      later(() => {
         const R = M > 0 ? n.list[1] : { x: W + 60 - 24, y: n.list[0].y + 40 }, X = cx + 66 * M, Y = cy + 44, p = (x, y) => ({ transform: 'translate(' + x + 'px,' + y + 'px) scale(' + M + ',1)' }), sx = R.x + 46 * M - X, sy = R.y + 34 - Y;
         stk.animate([Object.assign(p(X - 200 * M, Y - 420), { easing: 'cubic-bezier(.2,.6,.4,1)' }), Object.assign(p(X + 46 * M, Y + 6), { offset: 0.62, easing: 'ease-in-out' }), p(X, Y)], { duration: SW, fill: 'both' });
-        setTimeout(() => {
+        later(() => {
           stk.animate([p(X, Y), p(X + sx, Y + sy)], { duration: PULL, easing: 'cubic-bezier(.45,0,.3,1)', fill: 'both' });
-          setTimeout(() => stk.animate([p(X + sx, Y + sy), p(X + sx - 170 * M, Y + sy - 190)], { duration: 260, easing: 'ease-in', fill: 'both' }), PULL);
+          later(() => stk.animate([p(X + sx, Y + sy), p(X + sx - 170 * M, Y + sy - 190)], { duration: 260, easing: 'ease-in', fill: 'both' }), PULL);
         }, SW);
       }, LIE);
-      setTimeout(() => { drop(n); hide(false); busy = false; if (M < 0) $('#dice').animate([{ transform: 'translateX(-110px)' }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.8,.3,1)' }); if (q) q.start = Date.now(); }, LIE + SW + PULL + 270);
+      later(() => { drop(n); hide(false); cur = null; busy = false; tms = []; const fresh = q && !q.answered && !q.fields.some(f => f.done); if (free() && fresh) fxT0 = Date.now(); if (fresh && settings.timer) startTimer(); if (M < 0) $('#dice').animate([{ transform: 'translateX(-110px)' }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.8,.3,1)' }); if (q) q.start = Date.now(); if (qk) { if (want && need()) toss(lift(), 0, 0, 0.75, 0.66); else if (M > 0) nudge(); } want = false; }, LIE + SW + PULL + (qk ? 60 : 270));
     }, 340);
   }
-  const onDice = e => e.target.closest && e.target.closest('#dice') && fxLvOn() && q && q.live;
+  const over = e => { const r = $('#dice').getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; };
+  const onDice = e => e.target.closest && q && (!fxLvOn() || q.live) && (e.target.closest('#dice') || (sheetId === 'sheetFb' && e.target.id === 'scrim' && over(e))); /* after the answer the dice lie under the shade of the answer sheet */
+  const free = () => !fxLvOn(); /* random situations: a drag throws for the next one, tap and long press keep their old job */
   addEventListener('pointerdown', e => {
-    if (!onDice(e)) return; e.stopPropagation(); e.preventDefault(); if (busy || g || !e.isPrimary) return;
+    if (!onDice(e)) return; if (!free()) { e.stopPropagation(); e.preventDefault(); } if (busy || g || !e.isPrimary || $('#dice').classList.contains('tumble')) return;
     g = { id: e.pointerId, x0: e.clientX, y0: e.clientY, p: [[e.timeStamp, e.clientX, e.clientY]], far: 0, h: null };
   }, true);
   addEventListener('pointermove', e => {
     if (!g || e.pointerId !== g.id) return; const dx = e.clientX - g.x0, dy = e.clientY - g.y0; g.far = Math.max(g.far, Math.hypot(dx, dy));
     g.p.push([e.timeStamp, e.clientX, e.clientY]); while (g.p.length > 2 && e.timeStamp - g.p[0][0] > 90) g.p.shift();
-    if (g.far > 8) { if (!g.h) g.h = lift(); g.h.list.forEach((d, i) => { d.w.style.transform = at(dx + (i ? 6 : -6), dy, 0, 1.3); d.c.style.transform = spin(-dy * 0.8 + (i ? 14 : 0), dx * 0.8 - (i ? 0 : 12), dx * (i ? 0.3 : 0.2)); }); }
+    if (g.far > 8) { if (!g.h) { g.h = lift(); clearTimeout(dHold); dLong = false; } const v = Math.min(1, (g.far - 8) / 32); g.h.list.forEach((d, i) => { const f = flat(d); d.sh.style.opacity = v; d.w.style.transform = at(dx + (i ? 6 : -6) * v, dy, 0, f + (1.3 - f) * v); d.c.style.transform = spin(-dy * 0.8 + (i ? 14 : 0) * v, dx * 0.8 - (i ? 0 : 12) * v, dx * (i ? 0.3 : 0.2)); }); }
   }, true);
   const up = (e, cancel) => {
-    if (!g || e.pointerId !== g.id) return; const c = g; g = null; e.stopPropagation();
-    const dx = e.clientX - c.x0, dy = e.clientY - c.y0, ok = need() && q.answered;
-    if (cancel || !ok || (c.far > 8 && c.far < 60)) { if (c.h) drop(c.h); if (!cancel && !ok) nudge(); return; }
+    if (!g || e.pointerId !== g.id) return; const c = g; g = null; if (free() && c.far <= 8) { if (!cancel && q.answered && !dLong) toss(lift(), 0, 0, 0.75, 0.66); return; } e.stopPropagation(); if (free()) dragged = Date.now();
+    const dx = e.clientX - c.x0, dy = e.clientY - c.y0, ok = free() || (need() && q.answered);
+    if (cancel || !ok || (c.far > 8 && Math.hypot(dx, dy) < 60)) { if (c.h) back(c.h); else if (!cancel && !ok) nudge(); return; }
     let ux = 0.75, uy = 0.66; if (c.far > 8) { const l = Math.hypot(dx, dy) || 1; ux = dx / l; uy = dy / l; }
     toss(c.h || lift(), c.h ? dx : 0, c.h ? dy : 0, ux, uy);
   };
   addEventListener('pointerup', e => up(e), true); addEventListener('pointercancel', e => up(e, true), true);
-  addEventListener('click', e => { if (onDice(e)) { e.stopPropagation(); e.preventDefault(); } }, true);
+  addEventListener('click', e => { if (onDice(e) && (!free() || Date.now() - dragged < 400)) { e.stopPropagation(); e.preventDefault(); } }, true);
 }
 
 /* ---------- the header: base and Live / shuffle are single buttons, like 2D / 3D ---------- */
@@ -5300,13 +5364,15 @@ html body #sheetFb#sheetFb>#goNext{color:#fff!important;background:linear-gradie
 body:has(#sheetFb:not([hidden])) #ipane{visibility:hidden!important}
 </style>
 <style id="b102fly">
-#fxlight{position:fixed;inset:0;z-index:-1;pointer-events:none;will-change:opacity}
+#fxwin{position:fixed;inset:0;z-index:99998;pointer-events:none;overflow:hidden}#fxwin *{pointer-events:none!important}
+#fxwin>div,#fxwin .fxfelt{position:absolute;inset:0}#fxwin .fxcover{will-change:clip-path}
+#fxwin .fxglass{background:linear-gradient(rgba(0,0,0,.27),rgba(0,0,0,.27)),linear-gradient(rgba(255,255,255,.05),rgba(255,255,255,.05)),var(--felt);will-change:opacity}
+#fxwin .fxrim>i{position:absolute;transform-origin:0 0;background:linear-gradient(to bottom right,rgba(255,255,255,.85),rgba(255,255,255,.28) 30%,rgba(255,255,255,.18) 68%,rgba(255,255,255,.62));will-change:transform,opacity}
+#fxwin .fxart{position:absolute!important;background:none!important;z-index:auto!important;overflow:visible!important;will-change:transform,opacity}#fxwin .fxpic .mmst{will-change:opacity}
+html.fxfly #board,html.fxfly #trainer .qrow,html.fxfly .topbar,html.fxfly .slip,html.fxfly .dockin{will-change:transform}
+html.fxfly #trainer .felt{overflow:visible!important;z-index:21}html.fxfly .slip{position:relative;z-index:22} /* over the keypad's felt: the table of Props comes from below */
 html.fxstill #board,html.fxstill .topbar,html.fxstill .slip,html.fxstill #dock,html.fxstill .dockin{transform:none!important}
 html.fxfly #ipane{visibility:hidden!important}
-html.fxhold #mm:not(.fxart){visibility:hidden!important}
-html.fxhold #board,html.fxhold #trainer .qrow,html.fxhold .topbar,html.fxhold .slip,html.fxhold #dock{opacity:0!important}
-#mm.fxart{z-index:99999!important;pointer-events:none;background:none!important;will-change:transform}
-#mm.fxart *{pointer-events:none!important}
 </style>
 <style id="b100edge">
 .felt .pbe{position:absolute;top:0;bottom:0;width:36px;pointer-events:none;z-index:5;background:none;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
