@@ -900,7 +900,7 @@ background:linear-gradient(180deg,var(--felt),transparent 150px),radial-gradient
   </div>
 </div>
 
-<script type="application/json" id="appLog">{"ver": 55, "build": 140, "en": ["New Props difficulty: Floor, 1, 2, 3", "Props situations are picked differently and feel closer to a real game", "Keypad: you can choose a different keypad style", "“Check for updates” button in the settings", "Send feedback (an idea or a bug) straight from the app", "New look: full-screen table colour, taller answer row, updated keypad", "Shake to roll: press and hold the dice at the top to turn it on or off", "New look of the settings", "Quick settings next to the answer field (dice button)", "Fast mode: after a correct answer you go straight to the next situation", "World bet authentic: the World chip sits on the line between Any Seven and Horn High"], "fr": ["Nouvelle difficulté Props : Floor, 1, 2, 3", "Les situations Props sont choisies autrement et ressemblent plus à une vraie partie", "Clavier : vous pouvez choisir un autre style de clavier", "Bouton « Vérifier les mises à jour » dans les réglages", "Envoyez un commentaire (idée ou bug) directement depuis l’app", "Nouveau look : couleur de table plein écran, ligne de réponse plus haute, clavier mis à jour", "Secouer pour lancer : maintenez les dés en haut pour l’activer ou le désactiver", "Nouveau look des réglages", "Réglages rapides à côté du champ de réponse (bouton dé)", "Mode rapide : après une bonne réponse, vous passez directement à la situation suivante", "World bet authentique : la mise World est posée sur la ligne entre Any Seven et Horn High"]}</script>
+<script type="application/json" id="appLog">{"ver": 55, "build": 141, "en": ["New Props difficulty: Floor, 1, 2, 3", "Props situations are picked differently and feel closer to a real game", "Keypad: you can choose a different keypad style", "“Check for updates” button in the settings", "Send feedback (an idea or a bug) straight from the app", "New look: full-screen table colour, taller answer row, updated keypad", "Shake to roll: press and hold the dice at the top to turn it on or off", "New look of the settings", "Quick settings next to the answer field (dice button)", "Fast mode: after a correct answer you go straight to the next situation", "World bet authentic: the World chip sits on the line between Any Seven and Horn High"], "fr": ["Nouvelle difficulté Props : Floor, 1, 2, 3", "Les situations Props sont choisies autrement et ressemblent plus à une vraie partie", "Clavier : vous pouvez choisir un autre style de clavier", "Bouton « Vérifier les mises à jour » dans les réglages", "Envoyez un commentaire (idée ou bug) directement depuis l’app", "Nouveau look : couleur de table plein écran, ligne de réponse plus haute, clavier mis à jour", "Secouer pour lancer : maintenez les dés en haut pour l’activer ou le désactiver", "Nouveau look des réglages", "Réglages rapides à côté du champ de réponse (bouton dé)", "Mode rapide : après une bonne réponse, vous passez directement à la situation suivante", "World bet authentique : la mise World est posée sur la ligne entre Any Seven et Horn High"]}</script>
 <script>
 (function () {
   'use strict';
@@ -3980,15 +3980,26 @@ die = function (n) { return '<svg class="die gz gzf' + n + '" viewBox="0 0 100 1
     const c = come(nb); if (!c) return; const k = scale(nb), X = c.x, Y = c.y, a = laid.filter(g => g.x === undefined).sort((u, v) => v.d - u.d), cb = comeOn(), st = Math.min(45, (cb ? 190 : 200) / Math.max(1, a.length)) / k, M = settings.base === 3 ? -1 : 1;
     a.forEach((g, i) => { g.sx = cb ? X + (i * st - 30 / k) * M : X + (i - (a.length - 1) / 2) * st * M; g.sy = Y + (cb ? 17 : 5) / k; });
   }
-  function draw() {
-    const nb = box(); if (nb) slots(nb); const k = nb ? scale(nb) : 1, S = 39.5 / k, keep = {};
+  const airs = {}; /* chips of a stack that are still in the air */
+  const seat = (e, g, m, S) => { const x = g.x === undefined ? g.sx : g.x, y = g.x === undefined ? g.sy : g.y; e.style.left = (x - S / 2).toFixed(1) + 'px'; e.style.top = (y - S / 2 - (m - 1) * S * 4.27 / 53).toFixed(1) + 'px'; };
+  const seen = e => { const v = e.querySelector(document.body.classList.contains('fxpersp') ? ':scope > .t3d' : ':scope > svg.tower'); return v ? v.outerHTML : ''; };
+  const words = (e, from) => e.animate(from ? [{ opacity: 0, filter: 'blur(5px)' }, { opacity: 1, filter: 'blur(0px)' }] : [{ opacity: 1, filter: 'blur(0px)' }, { opacity: 0, filter: 'blur(5px)' }], { duration: from ? 260 : 200, easing: 'ease-out', fill: 'both' });
+  function reword(e, was) { /* the sum on the top chip melts into the new one; was: the look before, '' when the chip that lands brings the old sum */
+    e.querySelectorAll(':scope > .paytx').forEach(v => v.remove()); const w = document.createElement('div'); w.className = 'paytx'; w.innerHTML = seen(e); e.appendChild(w); e.classList.add('paysw');
+    const fin = () => { w.remove(); if (!e.querySelector(':scope > .paytx')) e.classList.remove('paysw'); }; words(w, true).finished.then(fin, fin);
+    if (was) { const o = document.createElement('div'); o.className = 'nt payc payold'; o.style.left = was.l; o.style.top = was.t; o.innerHTML = '<div class="paytx">' + was.h + '</div>'; e.parentNode.appendChild(o); const f = () => o.remove(); words(o.firstChild, false).finished.then(f, f); }
+  }
+  function draw(land) { /* land: the stack that has just got a chip */
+    const nb = box(); if (nb) slots(nb); const k = nb ? scale(nb) : 1, S = 39.5 / k, keep = {}, ch = [];
     laid.forEach(g => {
-      keep[g.id] = 1; let e = els[g.id]; if (!nb) return;
+      keep[g.id] = 1; let e = els[g.id]; if (!nb) return; const a = airs[g.id] || 0, m = Math.max(1, g.n - a);
       if (!e || !e.isConnected || e.parentNode !== nb) { e = els[g.id] = document.createElement('div'); e.className = 'nt payc'; nb.appendChild(e); }
-      const key = g.d + '|' + g.n + '|' + S.toFixed(2); if (e.dataset.k !== key) { e.dataset.k = key; e.innerHTML = tower(g.d, g.n, S, true); delete e.dataset.d3; }
-      const x = g.x === undefined ? g.sx : g.x, y = g.x === undefined ? g.sy : g.y; e.style.left = (x - S / 2).toFixed(1) + 'px'; e.style.top = (y - S / 2 - (g.n - 1) * S * 4.27 / 53).toFixed(1) + 'px';
+      const key = g.d + '|' + m + '|' + S.toFixed(2), hid = a > 0 && g.n <= a; if (e.dataset.k !== key) { if (e.dataset.k && !hid && !calm() && e.style.visibility !== 'hidden' && e.dataset.k.split('|')[2] === S.toFixed(2)) ch.push([e, land === g.id ? '' : { l: e.style.left, t: e.style.top, h: seen(e) }]); e.dataset.k = key; e.innerHTML = tower(g.d, m, S, true); e.classList.remove('paysw'); delete e.dataset.d3; }
+      if (hid) { e.dataset.air = '1'; e.style.visibility = 'hidden'; } else if (e.dataset.air) { delete e.dataset.air; e.style.visibility = ''; }
+      seat(e, g, m, S);
     });
     Object.keys(els).forEach(id => { if (!keep[id]) { els[id].remove(); delete els[id]; } });
+    if (ch.length) { try { fxDigits(); } catch (e) { /* ignore */ } if (document.body.classList.contains('fxpersp')) fx3d(); ch.forEach(c => reword(c[0], c[1])); }
   }
   const toTable = (x, y) => { /* a point of the screen -> a point of the table */
     const nb = box(), nf = nb && nb.parentNode; if (!nb) return null; const k = scale(nb);
@@ -4012,21 +4023,24 @@ die = function (n) { return '<svg class="die gz gzf' + n + '" viewBox="0 0 100 1
   /* ----- the flight ----- */
   const cell = d => tray && tray.querySelector('[data-d="' + d + '"]');
   const flyer = (d, n) => { const e = document.createElement('div'); e.className = 'payfly'; e.innerHTML = tower(d, n, S0, true); document.body.appendChild(e); return e; };
+  const lift = (g, n) => { if (!calm()) airs[g.id] = (airs[g.id] || 0) + n; return g; };
+  const face = e => { /* the top of the upper chip on the screen */ const c = [...e.querySelectorAll('circle')].filter(v => v.getAttribute('r') === '25.6' && !v.hasAttribute('cy') && !v.closest('.paytx') && (!e.querySelector('.t3d') || v.closest('.t3d'))).pop(), r = c && c.getBoundingClientRect(); return r && r.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width } : null; };
   function fly(d, n, from, g, delay) { /* from: the middle of the lowest chip on the screen */
-    const t = els[g.id]; if (!t || calm()) { tell(); return; }
-    const b = t.querySelector('.t3gl') || t.querySelector('svg.tower'), r = b.getBoundingClientRect(), z = r.width / S0, H = S0 + (n - 1) * S0 * 4.27 / 53, dx = r.left + r.width / 2, dy = r.bottom - r.width * (b.classList.contains('t3gl') ? 0.44 : 0.5) - (g.n - n) * r.width * 4.27 / 53;
-    const e = flyer(d, n), at = (x, y, s) => 'translate(' + (x - S0 / 2) + 'px,' + (y - (H - S0 / 2)) + 'px) scale(' + s + ')'; e.style.transformOrigin = S0 / 2 + 'px ' + (H - S0 / 2) + 'px';
-    const show = () => { /* without the chips that are still in the air */
-      t.dataset.k = ''; draw(); const G = laid.find(v => v.id === g.id), m = G ? G.n - t.air : 0; t.style.visibility = t.air && m <= 0 ? 'hidden' : ''; if (!t.air || m <= 0) return;
-      const S = 39.5 / scale(box()); t.dataset.k = ''; t.innerHTML = tower(d, m, S, true); delete t.dataset.d3; t.style.top = (parseFloat(t.style.top) + t.air * S * 4.27 / 53) + 'px'; };
-    t.air = (t.air || 0) + n; show();
-    const a = e.animate([{ transform: at(from[0], from[1], from[2]), easing: 'cubic-bezier(.3,.3,.2,1)' }, { transform: at(dx, dy, z) }], { duration: 340, delay: delay || 0, fill: 'both' });
-    const end = () => { e.remove(); t.air -= n; if (els[g.id] === t) show(); }; a.finished.then(end, end); setTimeout(tell, 300 + (delay || 0));
+    const t = els[g.id], nb = box(), p3 = document.body.classList.contains('fxpersp'), stop = () => { airs[g.id] = Math.max(0, (airs[g.id] || 0) - n); if (!airs[g.id]) delete airs[g.id]; }; if (!t || !nb || calm()) { if (!calm()) { stop(); draw(); } tell(); return; }
+    /* where the upper chip will lie: the finished stack is measured, not guessed */
+    const S = 39.5 / scale(nb), v = document.createElement('div'); v.className = 'nt payc'; v.style.visibility = 'hidden'; v.innerHTML = tower(d, g.n, S, true); seat(v, g, g.n, S); nb.appendChild(v); if (p3) fx3d(); const to = face(v); v.remove();
+    const e = flyer(d, n), H = p3 ? S0 : S0 + (n - 1) * S0 * 4.27 / 53, ox = S0 / 2, oy = H - S0 / 2; if (p3) e.innerHTML = '<svg width="' + S0 + '" height="' + S0 + '" viewBox="-26.5 -26.5 53 53">' + fxStackSVG(fxChipParts(e.firstChild)[0], 0, {}) + '</svg>';
+    { const h = e.innerHTML; e.innerHTML = '<div class="paybd">' + h + '</div><div class="paytx">' + h + '</div>'; } const f = face(e.firstChild);
+    const land = () => { stop(); if (els[g.id] !== t || !t.isConnected) { e.remove(); return; } const one = t.dataset.air && g.n - (airs[g.id] || 0) === n; draw(g.id); if (one) { e.remove(); return; } words(e.lastChild, false); e.firstChild.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: 'ease-in', fill: 'both' }).finished.then(() => e.remove(), () => e.remove()); };
+    if (!to || !f) { land(); tell(); return; }
+    const z = to.w / f.w, x1 = to.x - ox - z * (f.x - ox), y1 = to.y - oy - z * (f.y - oy), x0 = from[0] - ox, y0 = from[1] - oy, cx = x0 + (x1 - x0) * 0.8, cy = Math.min(y0, y1) - 62, K = []; e.style.transformOrigin = ox + 'px ' + oy + 'px';
+    for (let i = 0; i <= 20; i++) { const u = i / 20, a = (1 - u) * (1 - u), b = 2 * u * (1 - u), c = u * u; K.push({ transform: 'translate(' + (a * x0 + b * cx + c * x1).toFixed(2) + 'px,' + (a * y0 + b * cy + c * y1).toFixed(2) + 'px) scale(' + (from[2] + (z - from[2]) * Math.min(1, u * 1.25)).toFixed(4) + ')' }); } /* one smooth curve, the chip is set down on the stack from above */
+    e.animate(K, { duration: 400, delay: delay || 0, fill: 'both', easing: 'cubic-bezier(.35,.2,.3,1)' }).finished.then(land, land); setTimeout(tell, 330 + (delay || 0));
   }
   const from = (d, n) => { const r = cell(d).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, 1]; };
-  function lay(d, n) { save(); const p = from(d), g = put(d, n); draw(); fly(d, n, p, g); paint(); }
+  function lay(d, n) { save(); const p = from(d), g = lift(put(d, n), n); draw(); fly(d, n, p, g); paint(); }
   function layAll(now) { /* the picked stacks, all together */
-    const a = stash().reverse(); if (!a.length) { cnt = {}; paint(); return; } save(); const c = cnt; cnt = {}; const gs = a.map(d => [d, c[d], from(d), put(d, c[d])]); draw(); paint();
+    const a = stash().reverse(); if (!a.length) { cnt = {}; paint(); return; } save(); const c = cnt; cnt = {}; const gs = a.map(d => [d, c[d], from(d), now ? put(d, c[d]) : lift(put(d, c[d]), c[d])]); draw(); paint();
     if (now) tell(); else gs.forEach((v, i) => fly(v[0], v[1], v[2], v[3], i * 60));
   }
   /* ----- the tray ----- */
@@ -4098,7 +4112,7 @@ die = function (n) { return '<svg class="die gz gzf' + n + '" viewBox="0 0 100 1
     if (!pd || e.pointerId !== pd.id) return; const p = pd, had = cnt[p.d] || 0; clearTimeout(p.t); ring(p.b, false); eat = Date.now();
     if (p.e) {
       const ok = !cancel && p.in && open(), felt = document.querySelector('#trainer .felt').getBoundingClientRect(), pt = ok && p.at[1] > felt.top + 20 ? toTable(p.at[0], p.at[1]) : null; e.stopPropagation();
-      if (pt) { save(); delete cnt[p.d]; const g = put(p.d, p.n); drop(); draw(); paint(); fly(p.d, p.n, p.at, g); }
+      if (pt) { save(); delete cnt[p.d]; const g = lift(put(p.d, p.n), p.n); drop(); draw(); paint(); fly(p.d, p.n, p.at, g); }
       else { const r = p.b.getBoundingClientRect(), H = S0 + (p.n - 1) * S0 * 4.27 / 53, el = p.e; p.e = null; pd = null; const f = () => { el.remove(); cell(p.d).lastChild.style.visibility = ''; }; el.animate([{ transform: el.style.transform }, { transform: 'translate(' + (r.left + r.width / 2 - S0 / 2) + 'px,' + (r.top + r.height / 2 - (H - S0 / 2)) + 'px) scale(1)' }], { duration: calm() ? 1 : 180, easing: 'ease-out', fill: 'both' }).finished.then(f, f); }
       return;
     }
@@ -4255,7 +4269,7 @@ die = function (n) { return '<svg class="die gz gzf' + n + '" viewBox="0 0 100 1
 #paytray .pc:active>span{scale:.97}#paytray .rg{position:absolute;left:50%;top:50%;width:90px;height:90px;margin:-45px 0 0 -45px;pointer-events:none;opacity:0}#paytray .rg svg{width:100%;height:100%;transform:rotate(-90deg)}#paytray .rg circle{fill:none;stroke:#fff;stroke-width:1.6;stroke-dasharray:100}#paytray :is(.sel,.hold) .rg{opacity:.9}#paytray .pc.sel{z-index:2}#dock #paytray .pc:nth-child(-n+3){grid-row:1}#dock #paytray .pc:nth-child(n+4){grid-row:2}#paytray .payrow{grid-row:3}#dock #paytray .pc:nth-child(3n+1){grid-column:1}#dock #paytray .pc:nth-child(3n+2){grid-column:2}#dock #paytray .pc:nth-child(3n){grid-column:3}#dock #paytray.b2 .pc:nth-child(1){grid-column:3}#dock #paytray.b2 .pc:nth-child(3){grid-column:1}#dock #paytray:not(.b2) .pc:nth-child(4){grid-column:3}#dock #paytray:not(.b2) .pc:nth-child(6){grid-column:1}#paytray .pc>span{transition:opacity .15s}#paytray .pc.zero>span{opacity:.5}
 body.fxco #paytray{opacity:.35;pointer-events:none}
 .payfly{position:fixed;left:0;top:0;z-index:9000;pointer-events:none;will-change:transform;filter:drop-shadow(0 6px 8px rgba(0,0,0,.4))}.payfly svg{display:block;overflow:visible}
-.nbox .nt.payc{z-index:30;pointer-events:none;transition:left .18s ease}html body #trainer #board .nbox .nt.payout{z-index:400!important}.nbox .nt.payc.payup{opacity:0;transition:translate .15s ease-out,opacity .12s ease .04s}.paymv .pays{display:flex;gap:1px;align-items:flex-end}.nbox .nt.payc.paygo{opacity:0;translate:0 -46px;transition:opacity .34s ease .06s,translate .4s cubic-bezier(.4,0,.8,.6)}
+.nbox .nt.payc{z-index:30;pointer-events:none;transition:left .18s ease}html body #trainer #board .nbox .nt.payout{z-index:400!important}.paytx{position:absolute;left:0;top:0;pointer-events:none}.payfly{isolation:isolate}.payfly .paybd text,.payc.paysw>svg.tower text,.payc.paysw>.t3d text{visibility:hidden}.paytx svg *{visibility:hidden}.paytx svg text,.paytx svg text *{visibility:visible}.payfly ellipse[fill="url(#t3sh)"]{display:none}html body #trainer #board .nbox .nt.payold{z-index:401!important}.nbox .nt.payc.payup{opacity:0;transition:translate .15s ease-out,opacity .12s ease .04s}.paymv .pays{display:flex;gap:1px;align-items:flex-end}.nbox .nt.payc.paygo{opacity:0;translate:0 -46px;transition:opacity .34s ease .06s,translate .4s cubic-bezier(.4,0,.8,.6)}
 html body.fxpay #kpGrab.grab{background:none!important;box-shadow:none!important;width:60px!important;display:flex;gap:6px;align-items:center;justify-content:center;cursor:pointer;overflow:visible}#kpGrab i{display:none}body.fxpay #kpGrab i{display:block;width:6px;height:5px;border-radius:3px;background:rgba(255,255,255,.4);transition:width .25s,background .25s}body.fxpay:not(.fxchips) #kpGrab i:first-child,body.fxchips #kpGrab i:last-child{width:26px;background:rgba(255,255,255,.88)}body.fxpay #kpGrab::after{content:"";position:absolute;left:-14px;right:-14px;top:-7px;bottom:-6px}
 #paytray .payrow{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:4px;align-self:end;position:relative;top:4px}#dock #paytray .paybt{all:unset;height:48px;box-sizing:border-box;border-radius:12px;text-align:center;font:600 17px/48px var(--body,system-ui);color:#fff;background:color-mix(in srgb,#eaf1ec 9%,transparent);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;transition:color .2s}#dock #paytray .paybt:active{background:rgba(255,255,255,.18)}#dock #paytray .paybt.u{font:500 21px/48px Inter,system-ui,-apple-system,sans-serif}body.paynone #dock #paytray .paybt{color:rgba(255,255,255,.4)}`;
   document.head.appendChild(s);
