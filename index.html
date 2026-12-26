@@ -900,7 +900,7 @@ background:linear-gradient(180deg,var(--felt),transparent 150px),radial-gradient
   </div>
 </div>
 
-<script type="application/json" id="appLog">{"ver": 55, "build": 157, "en": ["New Props difficulty: Floor, 1, 2, 3", "Props situations are picked differently and feel closer to a real game", "Keypad: you can choose a different keypad style", "“Check for updates” button in the settings", "Send feedback (an idea or a bug) straight from the app", "New look: full-screen table colour, taller answer row, updated keypad", "Shake to roll: press and hold the dice at the top to turn it on or off", "New look of the settings", "Quick settings next to the answer field (dice button)", "Fast mode: after a correct answer you go straight to the next situation", "World bet authentic: the World chip sits on the line between Any Seven and Horn High"], "fr": ["Nouvelle difficulté Props : Floor, 1, 2, 3", "Les situations Props sont choisies autrement et ressemblent plus à une vraie partie", "Clavier : vous pouvez choisir un autre style de clavier", "Bouton « Vérifier les mises à jour » dans les réglages", "Envoyez un commentaire (idée ou bug) directement depuis l’app", "Nouveau look : couleur de table plein écran, ligne de réponse plus haute, clavier mis à jour", "Secouer pour lancer : maintenez les dés en haut pour l’activer ou le désactiver", "Nouveau look des réglages", "Réglages rapides à côté du champ de réponse (bouton dé)", "Mode rapide : après une bonne réponse, vous passez directement à la situation suivante", "World bet authentique : la mise World est posée sur la ligne entre Any Seven et Horn High"]}</script>
+<script type="application/json" id="appLog">{"ver": 55, "build": 158, "en": ["New Props difficulty: Floor, 1, 2, 3", "Props situations are picked differently and feel closer to a real game", "Keypad: you can choose a different keypad style", "“Check for updates” button in the settings", "Send feedback (an idea or a bug) straight from the app", "New look: full-screen table colour, taller answer row, updated keypad", "Shake to roll: press and hold the dice at the top to turn it on or off", "New look of the settings", "Quick settings next to the answer field (dice button)", "Fast mode: after a correct answer you go straight to the next situation", "World bet authentic: the World chip sits on the line between Any Seven and Horn High"], "fr": ["Nouvelle difficulté Props : Floor, 1, 2, 3", "Les situations Props sont choisies autrement et ressemblent plus à une vraie partie", "Clavier : vous pouvez choisir un autre style de clavier", "Bouton « Vérifier les mises à jour » dans les réglages", "Envoyez un commentaire (idée ou bug) directement depuis l’app", "Nouveau look : couleur de table plein écran, ligne de réponse plus haute, clavier mis à jour", "Secouer pour lancer : maintenez les dés en haut pour l’activer ou le désactiver", "Nouveau look des réglages", "Réglages rapides à côté du champ de réponse (bouton dé)", "Mode rapide : après une bonne réponse, vous passez directement à la situation suivante", "World bet authentique : la mise World est posée sur la ligne entre Any Seven et Horn High"]}</script>
 <script>
 (function () {
   'use strict';
@@ -4200,9 +4200,6 @@ die = function (n) { return '<svg class="die gz gzf' + n + '" viewBox="0 0 100 1
     const fin = () => { w.remove(); if (!e.querySelector(':scope > .paytx')) e.classList.remove('paysw'); }; words(w, true).finished.then(fin, fin);
     if (was) { const o = document.createElement('div'); o.className = 'nt payc payold'; o.style.left = was.l; o.style.top = was.t; o.innerHTML = '<div class="paytx">' + was.h + '</div>'; e.parentNode.appendChild(o); const f = () => o.remove(); words(o.firstChild, false).finished.then(f, f); }
   }
-  function melt(e) { /* the sum of a stack that joins the others goes away through the blur */
-    e.querySelectorAll(':scope > .paytx').forEach(v => v.remove()); const w = document.createElement('div'); w.className = 'paytx'; w.innerHTML = seen(e); e.appendChild(w); e.classList.add('paysw'); words(w, false);
-  }
   function sumIn(e, bd) { /* the sum on the top chip of a new heel comes through the blur; the lowest chip keeps its own value */
     const w = document.createElement('div'), low = v => [...v.querySelectorAll('text')].slice(0, -1); if (!bd) return null; w.className = 'paytx'; w.innerHTML = bd.outerHTML; low(w).forEach(t => t.remove()); const keep = low(bd); keep.forEach(t => { t.style.visibility = 'visible'; }); e.appendChild(w); e.classList.add('paysw');
     const fin = () => { w.remove(); e.classList.remove('paysw'); keep.forEach(t => { t.style.visibility = ''; }); }; words(w, true).finished.then(fin, fin); return w;
@@ -4217,7 +4214,7 @@ die = function (n) { return '<svg class="die gz gzf' + n + '" viewBox="0 0 100 1
   const lying = (nb, a, cb, f) => { /* a: the chips of the tray or an amount; where they lie on COME */
     const own = typeof a !== 'number'; return places(nb, own ? a : greedy(a), f, cb, own && last && last.nb === nb ? (last.one ? last : null) : undefined);
   };
-  const STEP = n => Math.min(440, 1500 / Math.max(1, n - 1)), SLOPE = 13, slip = v => { /* a stack slides onto the next one: it is up a little early and comes down a flat slope to its place; [the way aside, the way up] */ const s = Math.pow(v, 0.85), u = Math.min(1, v / 0.55); return [s * s * s * (s * (s * 6 - 15) + 10), u * u * (3 - 2 * u)]; }, joinMs = (n, late, st) => (late || 0) + (n > 1 ? (n - 1) * (st || STEP(n)) : 0); /* until the last chip lies on the tower */
+  const STEP = n => Math.min(130, 330 / Math.max(1, n - 1)), SLOPE = 13, slip = v => { /* a stack slides onto the next one: it is up a little early and comes down a flat slope to its place; [the way aside, the way up] */ const s = Math.pow(v, 0.85), u = Math.min(1, v / 0.55); return [s * s * s * (s * (s * 6 - 15) + 10), u * u * (3 - 2 * u)]; }, joinMs = (n, late, st) => (late || 0) + (n > 1 ? (n - 1) * (st || STEP(n)) : 0); /* until the last chip lies on the tower */
   const handOver = (r, late, st) => { /* r: the biggest value first. The hand takes the smallest stack, sets it on the next value, takes both to the next one, until all of it lies on the biggest */
     const n = r.length, b = r[0], q3 = persp() && b.e.querySelector('.t3s'), w = q3 && /matrix\(([^)]+)\)/.exec(q3.style.transform), m = w && w[1].split(',').map(Number); if (n < 2) return;
     const at = (i, t) => { let L = 0; for (let j = t; j < i; j++) L += 4.27 * r[j].n; return [r[t].x - r[i].x - (m ? m[2] * L : 0), r[t].y - r[i].y - (m ? m[3] * L : L * b.S / 53)]; };
@@ -4231,8 +4228,7 @@ die = function (n) { return '<svg class="die gz gzf' + n + '" viewBox="0 0 100 1
     const n = r.length, b = r[0]; handOver(r, late);
     setTimeout(() => {
       const gone = () => r.forEach(g => g.e.remove()); if (!v.isConnected || !b.e.isConnected) { gone(); v.style.opacity = '1'; if (then) then(); return; }
-      v.style.opacity = '1'; r.slice(0, -1).forEach(g => { g.e.style.visibility = 'hidden'; }); if (n > 1) { const e = r[n - 1].e; e.style.zIndex = 430; v.style.setProperty('z-index', '425', 'important'); if (persp()) { v.style.setProperty('--z3', '420'); e.style.setProperty('--z3', '430'); } melt(e); } sumIn(v, v.querySelector(persp() ? ':scope > .t3d' : ':scope > svg.tower')); 
-      r.forEach(g => g.e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 130, delay: 70, fill: 'both' })); setTimeout(gone, 205); if (then) setTimeout(then, 268);
+      v.style.opacity = '1'; gone(); if (then) then(); /* no stop: the last chip lies, the tower is on its way */
     }, joinMs(n, late));
   }
   function draw(land) { /* land: the value of the chip that has just come to its stack */
@@ -4423,10 +4419,10 @@ die = function (n) { return '<svg class="die gz gzf' + n + '" viewBox="0 0 100 1
     }
     /* how far every stack lies from its place on the one before */
     let L = 0; const low = keys.map((k, i) => { const l = L; if (split) L += a.filter(d => 'd' + d === k).length * E; return l; }), rel = st.map((p, i) => i ? [(p[0] - st[i - 1][0]) / m.s0 / U, (p[1] - st[i - 1][1]) / m.s0 / U + low[i] - low[i - 1]] : [0, 0]);
-    const n = split ? keys.length : 1, W = 340, gap = n > 2 ? Math.min(230, 520 / (n - 2)) : 0, set = n > 1 ? W + gap * (n - 2) : 0, all = set + 240; /* first the stacks slide together on COME, then the whole tower goes to the finger */ let t = 0, was = performance.now(), full = false; m.left = () => Math.max(0, set - t);
+    const n = split ? keys.length : 1, W = 150, gap = n > 2 ? Math.min(80, 200 / (n - 2)) : 0, set = n > 1 ? W + gap * (n - 2) : 0, go = Math.max(0, set - 70), all = set + 100; /* the stacks snap together on COME; while the last one lands the tower already goes to the finger */ let t = 0, was = performance.now(), full = false; m.left = () => Math.max(0, go - t);
     Object.values(els).forEach(c => { c.style.visibility = 'hidden'; });
     const show = () => {
-      const w = Math.max(0, (t - set) / 240), f = n > 1 ? w * w * (3 - 2 * w) : 1 - Math.pow(1 - w, 3); let x = 0, y = 0;
+      const w = Math.max(0, (t - go) / (all - go)), f = 1 - Math.pow(1 - w, 3); let x = 0, y = 0;
       for (let i = 1; i < n; i++) { const v = Math.max(0, Math.min(1, (t - (n - 1 - i) * gap) / W)), [e, up] = slip(v); x += rel[i][0] * (1 - e); y += rel[i][1] * (1 - up) - SLOPE * up * (1 - e); G[i].forEach(g => g.setAttribute('transform', 'translate(' + x.toFixed(2) + ' ' + y.toFixed(2) + ')')); }
       if (!m.free) { m.cx = m.at[0] + (m.px - m.at[0]) * f; m.cy = m.at[1] + (m.py - m.at[1]) * f; m.cs = m.s0 + (1 - m.s0) * f; m.e.style.transform = pose(m.cx, m.cy, m.cs, m); }
     };
@@ -4442,6 +4438,7 @@ die = function (n) { return '<svg class="die gz gzf' + n + '" viewBox="0 0 100 1
     m.back = () => { ret = () => { m.end = true; ret = null; settle(); m.e.remove(); }; if (calm()) { ret(); return; } m.rev = true; was = performance.now(); if (full) label(false); if (m.idle) { m.idle = false; requestAnimationFrame(step); } };
     m.px = m.at[0]; m.py = m.at[1]; m.e.style.transformOrigin = m.ax + 'px ' + m.ay + 'px'; if (calm()) { t = all; full = true; if (split) top1(G[n - 1].slice(-1)[0]).outerHTML = m.sum; m.idle = true; show(); return; } show(); requestAnimationFrame(step);
   }
+  const lean1 = (m, ms) => { if (!calm()) setTimeout(() => tilt(m.e, ms), m.left ? m.left() : 0); };
   function flight(m, to, ms, then) { /* the payout leaves the finger: from where it is now to a chip place of the screen */
     const go = pose(to[0], to[1], to[2] / PS, m); m.free = true; const wait = m.left ? m.left() : 0; m.e.animate([{ transform: m.e.style.transform }, { transform: go }], { duration: calm() ? 1 : ms, delay: calm() ? 0 : wait, easing: 'cubic-bezier(.4,.05,.25,1)', fill: 'both' }).finished.then(then, then);
   }
@@ -4461,7 +4458,7 @@ die = function (n) { return '<svg class="die gz gzf' + n + '" viewBox="0 0 100 1
     }
     if (!T || calm()) { out(calm() ? 0 : 420); return; }
     const to = ctr(T, !!t); T.style.visibility = 'hidden'; if (!m.odds && !t) T.style.opacity = '1';
-    const fin = () => { T.style.visibility = ''; m.e.remove(); if (t && T.isConnected) { fxPose(T, 0); tilt(T, 240); } }; flight(m, to, 300, fin);
+    const fin = () => { T.style.visibility = ''; m.e.remove(); }; if (t) lean1(m, 200); flight(m, to, 220, fin);
   }
   let pay1 = null;
   addEventListener('pointerdown', e => {
@@ -4494,23 +4491,23 @@ die = function (n) { return '<svg class="die gz gzf' + n + '" viewBox="0 0 100 1
     const nb = box(), b0 = document.querySelector('#board .nbox .pl[data-pl="' + i + '"] > .nt:not(.ghost)'); if (!nb || !b0 || !set.length) { if (r) r.forEach(g => g.e.remove()); return; } const k = scale(nb), S = 39.5 / k, x1 = parseFloat(b0.style.left) + +b0.querySelector('svg').getAttribute('width') / 2, v = document.createElement('div');
     v.className = 'nt ghost payout'; v.dataset.k = 'pay'; v.innerHTML = heel(chipsOf(set), S, [fxSg(), 0], set.reduce((a, g) => a + (Array.isArray(g.d) ? g.d.sum : g.d * g.n), 0)); v.style.left = (x - S * 1.5).toFixed(1) + 'px'; v.style.top = (y - S * 1.5).toFixed(1) + 'px'; v.style.opacity = r ? '0' : '1'; nb.appendChild(v); if (persp()) fx3d();
     const gone = () => v.remove(); if (calm()) { setTimeout(gone, 400); return; }
-    const go = () => { fxPose(v, 1); /* the 3D drawing reads the heel from the flat one */ glide(v, x1 - S * 1.5, beyond(nb) - S * 1.5, 560); if (persp()) fx3d(); fxPose(v, 0); setTimeout(() => tilt(v, 240), 570); setTimeout(() => { v.style.transition = 'opacity .28s'; v.style.opacity = '0'; setTimeout(gone, 300); }, 1120); };
+    const go = () => { fxPose(v, 1); /* the 3D drawing reads the heel from the flat one */ glide(v, x1 - S * 1.5, beyond(nb) - S * 1.5, 420); if (persp()) fx3d(); fxPose(v, 0); tilt(v, 300); setTimeout(() => { v.style.transition = 'opacity .28s'; v.style.opacity = '0'; setTimeout(gone, 300); }, 620); };
     fxPose(v, 0); if (!r) { setTimeout(go, 0); return; } if (persp()) v.style.setProperty('--z3', '420'); join(r, late, v, go);
   }
   function outPaid(f) { /* right: the stacks of COME are put on each other and leave as one heel; typed: the stacks are first set on COME */
     const nb = box(); if (!nb) return; if (pay1) { /* the same drawing goes on to the player: no other tower takes its place */
       const m = pay1, b0 = document.querySelector('#board .nbox .pl[data-pl="' + f.pl + '"] > .nt:not(.ghost)'), gone = () => m.e.remove(); if (!b0) { gone(); return; } const S = 39.5 / scale(nb), v = document.createElement('div');
       v.className = 'nt ghost payout'; v.dataset.k = 'pay'; v.innerHTML = heel(chipsOf(m.set), S, [fxSg(), 0], sum()); v.style.cssText = 'visibility:hidden;left:' + (parseFloat(b0.style.left) + +b0.querySelector('svg').getAttribute('width') / 2 - S * 1.5) + 'px;top:' + (beyond(nb) - S * 1.5) + 'px'; nb.appendChild(v); if (persp()) fx3d(); const to = ctr(v, true); v.remove();
-      flight(m, to, 420, () => { if (calm()) { setTimeout(gone, 400); return; } tilt(m.e, 240); m.e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, delay: 700, easing: 'ease-in-out', fill: 'both' }).finished.then(gone, gone); }); return;
+      lean1(m, 280); flight(m, to, 320, () => { if (calm()) { setTimeout(gone, 400); return; } m.e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 280, delay: 200, easing: 'ease-in-out', fill: 'both' }).finished.then(gone, gone); }); return;
     }
     const own1 = laid.length, l = lying(nb, own1 ? laid : f.ans, false, f); if (!l.length) return; if (calm()) { outFly(l, l[0].x, l[0].y, f.pl); return; }
-    const r = stand(nb, l); if (!own1) r.forEach(comeIn); outFly(l, r[0].x, r[0].y, f.pl, r, own1 ? 0 : 260);
+    const r = stand(nb, l); if (!own1) r.forEach(comeIn); outFly(l, r[0].x, r[0].y, f.pl, r, own1 ? 0 : 150);
   }
   const comeIn = g => g.e.animate([{ opacity: 0, translate: '0 -10px' }, { opacity: 1, translate: '0 0' }], { duration: 170, easing: 'ease-out' });
   /* ----- the pass line: the tower is put together on COME, goes to its place beside the bet and leans there ----- */
   function passPaid(f) {
     const nb = box(), pl = nb && nb.classList.contains('pass') && nb.querySelector('.pl[data-pl="' + f.pl + '"]'), qq = q; if (!pl || q.sev || calm() || q.sw && q.sw[f.pl] && (f.sub === 'flat' || f.sub === 'payout')) return false; /* a swiped size already lies beside the bet */ const own1 = laid.length, amt = own1 ? sum() : f.ans, l = lying(nb, own1 ? laid : amt, false, f); if (!l.length) return false;
-    const r = stand(nb, l); if (!own1) r.forEach(f.sub === 'flat' || f.sub === 'payout' ? g => g.e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 170, easing: 'ease-out' }) : comeIn); (q.fxway = q.fxway || {})[f.pl] = performance.now() + joinMs(l.length, own1 ? 0 : 260) + 1150;
+    const r = stand(nb, l); if (!own1) r.forEach(f.sub === 'flat' || f.sub === 'payout' ? g => g.e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 170, easing: 'ease-out' }) : comeIn); (q.fxway = q.fxway || {})[f.pl] = performance.now() + joinMs(l.length, own1 ? 0 : 150) + 480;
     Promise.resolve().then(() => {
       const k = f.sub === 'odds' || f.sub === 'total' || /_odds$/.test(f.id) ? 'pay' : 'copy', T = [...pl.querySelectorAll('.ghost:not(.payout)')].filter(e => e.dataset.k === k).pop(), t = k === 'pay' && T, sv = T && T.querySelector('svg'); if (!sv || q !== qq) { r.forEach(v => { v.e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'both' }); setTimeout(() => v.e.remove(), 220); }); return; }
       const w = +sv.getAttribute('width'), S = t ? w / 3 : w, a = chipsOf(l), p = q.players[f.pl], tr = (T.style.translate || '0px 0px').split(' ').map(parseFloat), v = document.createElement('div'), tx = tr[0] || 0, ty = tr[1] || 0; if (t) { T.innerHTML = heel(a, S, lean(p.pos), amt, p.pos); delete T.dataset.d3; }
@@ -4519,7 +4516,7 @@ die = function (n) { return '<svg class="die gz gzf' + n + '" viewBox="0 0 100 1
       const from = { translate: x0 + 'px ' + y0 + 'px', scale: String(b.S / S) }; Object.assign(v.style, from);
       const q3 = e => persp() && e.querySelector('.t3d .t3s'), s3 = q3(v), M1 = s3 && s3.style.transform, M0 = s3 && q3(r[0].e) && q3(r[0].e).style.transform; if (M0) s3.style.transform = M0; /* it stands as straight as the stacks and turns on its way */
       { const k = scale(nb), an = r[0].e.getAnimations().map(x => [x, x.currentTime]); an.forEach(x => { x[0].currentTime = 170; }); const A = ctr(r[0].e); an.forEach(x => { x[0].currentTime = x[1]; }); let X = x0, Y = y0, Z = b.S / S; for (let i = 0; i < 6; i++) { const B = ctr(v, true); if (!B[2]) break; Z *= A[2] / B[2]; X += (A[0] - B[0]) / k; Y += (A[1] - B[1]) / k; from.translate = X.toFixed(2) + 'px ' + Y.toFixed(2) + 'px'; from.scale = Z.toFixed(4); Object.assign(v.style, from); } }
-      join(r, own1 ? 0 : 260, v, () => { if (q !== qq || !v.isConnected) { fin(); return; } v.style.scale = ''; v.style.translate = tx + 'px ' + ty + 'px'; if (M0 && s3.isConnected) { s3.style.transform = M1; s3.animate([{ transform: M0 }, { transform: M1 }], { duration: 360, easing: 'cubic-bezier(.35,.1,.25,1)' }); } v.animate([from, { translate: tx + 'px ' + ty + 'px', scale: '1' }], { duration: 360, easing: 'cubic-bezier(.35,.1,.25,1)' }).finished.then(() => { if (t && a.length > 1) tilt(v, 240, () => setTimeout(fin, 60)); else fin(); }, fin); });
+      join(r, own1 ? 0 : 150, v, () => { if (q !== qq || !v.isConnected) { fin(); return; } v.style.scale = ''; v.style.translate = tx + 'px ' + ty + 'px'; if (M0 && s3.isConnected) { v.querySelectorAll('.t3s').forEach(e => { e.style.transform = M1; e.animate([{ transform: M0 }, { transform: M1 }], { duration: 260, easing: 'cubic-bezier(.25,.4,.3,1)' }); }); } if (t && a.length > 1) tilt(v, 240); v.animate([from, { translate: tx + 'px ' + ty + 'px', scale: '1' }], { duration: 260, easing: 'cubic-bezier(.25,.4,.3,1)' }).finished.then(fin, fin); });
     });
     return true;
   }
@@ -4535,7 +4532,7 @@ die = function (n) { return '<svg class="die gz gzf' + n + '" viewBox="0 0 100 1
       const mine = sevSet, to = at(n); let w = nb.querySelector('.cwin'); const pp = mine && last ? { x: last.x, y: last.y } : (w || fxSevWin(n, fxSg(), 0), w = nb.querySelector('.cwin'), at(w)), A = mixed(greedy(qq.sev.amt)), B = mixed(mine || greedy(qq.sev.amt)), all = A.concat(B); all.sum = A.sum + B.sum;
       const r = stand(nb, [{ d: A, n: A.length, x: to.x, y: to.y }, { d: B, n: B.length, x: pp.x, y: pp.y }]), S = r[0].S; [n, w].forEach(e => { if (e) e.style.visibility = 'hidden'; });
       const v = document.createElement('div'); v.className = 'nt ghost payout'; v.dataset.k = 'sev'; v.innerHTML = tower(all, all.length, S, true); seat(v, to, all.length, S); v.style.opacity = '0'; nb.appendChild(v); try { fxDigits(); } catch (e) { /* ignore */ } if (persp()) { fx3d(); v.style.setProperty('--z3', '420'); }
-      join(r, mine ? 160 : 420, v, () => setTimeout(() => { if (q !== qq || !v.isConnected) { v.remove(); return; } glide(v, parseFloat(v.style.left), paidOut(nb) - S / 2 - (all.length - 1) * S * 4.27 / 53, 620); if (persp()) { fx3d(); v.style.setProperty('--z3', '420'); } setTimeout(() => { v.style.transition = 'opacity .28s'; v.style.opacity = '0'; done(); setTimeout(() => v.remove(), 300); }, 900); }, 160));
+      join(r, mine ? 0 : 200, v, () => setTimeout(() => { if (q !== qq || !v.isConnected) { v.remove(); return; } glide(v, parseFloat(v.style.left), paidOut(nb) - S / 2 - (all.length - 1) * S * 4.27 / 53, 620); if (persp()) { fx3d(); v.style.setProperty('--z3', '420'); } setTimeout(() => { v.style.transition = 'opacity .28s'; v.style.opacity = '0'; done(); setTimeout(() => v.remove(), 300); }, 900); }, 0));
       setTimeout(done, 3200);
     } catch (e) { done(); }
   };
@@ -4546,9 +4543,9 @@ die = function (n) { return '<svg class="die gz gzf' + n + '" viewBox="0 0 100 1
     const leave = (a, late) => { /* all the towers go into one and over the line */ const y = paidOut(nb), x = mx(212); a.forEach((v, k) => { const S = +v.querySelector('svg').getAttribute('width'), h = +v.querySelector('svg').getAttribute('height') - S, up = a.slice(0, k).reduce((t, w) => t + +w.querySelector('svg').getAttribute('height') - S + S * 4.27 / 53, 0); v.style.zIndex = 420 + k; setTimeout(() => { if (q !== qq || !v.isConnected) return; glide(v, (a.length > 1 ? x : parseFloat(v.style.left) + S / 2) - S / 2, y - S / 2 - h - up, 620); if (persp()) { fx3d(); v.style.setProperty('--z3', String(420 + k)); } setTimeout(() => { v.style.transition = 'opacity .28s'; v.style.opacity = '0'; setTimeout(() => v.remove(), 300); }, 900); }, late + k * 70); }); };
     if (!n || calm()) { el.forEach(v => { v.style.transition = 'opacity .28s'; v.style.opacity = '0'; setTimeout(() => v.classList.add('fgone'), 300); }); return 320; }
     const a0 = crAt(n), to = { x: a0.x, y: a0.y }, g = fxSg(), pp = sevSet && last ? { x: last.x, y: last.y } : { x: to.x + g * a0.S * 1.04, y: to.y }, set = [[greedy(e.flat), to.x]].concat(o ? [[greedy(e.odds), to.x - g * a0.S * 1.04]] : []).map(v => ({ d: mixed(v[0]), x: v[1], y: to.y })).concat([{ d: mixed(sevSet || greedy(e.win)), x: pp.x, y: pp.y }]), all = [].concat(...set.map(v => v.d)); all.sort((u, v) => v - u); all.sum = set.reduce((v, w) => v + w.d.sum, 0); while (all.length > 16) all.splice(all.lastIndexOf(all[all.length - 1]), 1);
-    const r = stand(nb, set.map(v => ({ d: v.d, n: v.d.length, x: v.x, y: v.y }))), S = r[0].S, late = sevSet ? 160 : 420, v = document.createElement('div'); el.forEach(w => { w.style.visibility = 'hidden'; w.classList.add('fgone'); });
+    const r = stand(nb, set.map(v => ({ d: v.d, n: v.d.length, x: v.x, y: v.y }))), S = r[0].S, late = sevSet ? 0 : 200, v = document.createElement('div'); el.forEach(w => { w.style.visibility = 'hidden'; w.classList.add('fgone'); });
     v.className = 'nt ghost payout crwin'; v.dataset.k = 'sev'; v.innerHTML = tower(all, all.length, S, true); seat(v, to, all.length, S); v.style.opacity = '0'; nb.appendChild(v); try { fxDigits(); } catch (x) { /* ignore */ } if (persp()) { fx3d(); v.style.setProperty('--z3', '420'); }
-    const T = joinMs(r.length, late) + 300; join(r, late, v, () => { if (q !== qq) { v.remove(); return; } if (!stay) leave([v], 160); if (end) setTimeout(() => { if (q === qq) leave(wins().filter(w => stay || w !== v), 0); }, stay ? 260 : 700); }); return T + (end ? (stay ? 1700 : 2100) : 1400);
+    const T = joinMs(r.length, late) + 40; join(r, late, v, () => { if (q !== qq) { v.remove(); return; } if (!stay) leave([v], 0); if (end) setTimeout(() => { if (q === qq) leave(wins().filter(w => stay || w !== v), 0); }, stay ? 260 : 700); }); return T + (end ? (stay ? 1700 : 2100) : 1400);
   };
   const overLine = m => { const nb = box(), t = nb && plText(nb); return !!t && m.py < t.getBoundingClientRect().bottom + 16; };
   /* ----- a come bet: the dealer brings it to COME, the payout stands beside it, odds as the leaning tower ----- */
@@ -4583,10 +4580,10 @@ die = function (n) { return '<svg class="die gz gzf' + n + '" viewBox="0 0 100 1
     const nn = ob ? [ob] : [...pl.querySelectorAll(':scope > .nt:not(.ghost)')], b = chipAt(nn[0]), g = fxSg(), x = parseFloat(nn[0].style.left) + b.S / 2, y = parseFloat(nn[0].style.top) + b.h, mine = (q.fxlast = i, comeSoon(40), own && own.q === q) ? laid.map(v => ({ d: v.d, n: v.n })) : [];
     const add = (html, l, t, k) => { const e = document.createElement('span'); e.className = 'nt ghost'; e.dataset.k = k; e.innerHTML = html; e.style.left = l.toFixed(1) + 'px'; e.style.top = t.toFixed(1) + 'px'; e.style.opacity = '1'; pl.appendChild(e); if (!calm()) e.animate([{ opacity: 0, translate: '0 -10px' }, { opacity: 1, translate: '0 0' }], { duration: 170, easing: 'ease-out' }); return e; };
     /* on COME the flat and the odds are one payout: a single leaning tower next to the bet */
-    const a = chipsOf(mine.length ? mine : greedy(p.total)); const own1 = mine.length, nb = box(), hx = x + g * b.S * 1.2, L = calm() || !nb ? [] : lying(nb, own1 ? laid : p.total, true, f), h = a.length && add(heel(a, b.S, [g, 0], p.total), hx - b.S * 1.5, y - b.S * 1.5, 'pay'), late = own1 ? 0 : 260, T = L.length ? joinMs(L.length, late) + 500 : 0;
+    const a = chipsOf(mine.length ? mine : greedy(p.total)); const own1 = mine.length, nb = box(), hx = x + g * b.S * 1.2, L = calm() || !nb ? [] : lying(nb, own1 ? laid : p.total, true, f), h = a.length && add(heel(a, b.S, [g, 0], p.total), hx - b.S * 1.5, y - b.S * 1.5, 'pay'), late = own1 ? 0 : 150, T = L.length ? joinMs(L.length, late) + 200 : 0;
     if (persp()) fx3d(); if (h && L.length) { /* chip on chip, then the tower stands beside the bet and leans */
       const r = stand(nb, L), B = r[0], d = [B.x - hx, B.y - y]; if (!own1) r.forEach(comeIn); h.getAnimations().forEach(v => v.cancel()); h.style.opacity = '0'; h.style.translate = d[0].toFixed(1) + 'px ' + d[1].toFixed(1) + 'px'; if (persp()) h.style.setProperty('--z3', '420'); fxPose(h, 0);
-      join(r, late, h, () => { h.style.translate = ''; if (!h.isConnected) return; h.animate([{ translate: d[0].toFixed(1) + 'px ' + d[1].toFixed(1) + 'px' }, { translate: '0 0' }], { duration: 200, easing: 'ease-in-out' }); setTimeout(() => tilt(h, 240), 210); });
+      join(r, late, h, () => { h.style.translate = ''; if (!h.isConnected) return; h.animate([{ translate: d[0].toFixed(1) + 'px ' + d[1].toFixed(1) + 'px' }, { translate: '0 0' }], { duration: 200, easing: 'cubic-bezier(.25,.4,.3,1)' }); tilt(h, 200); });
     }
     q.hold = q.hold || {}; q.hold[i] = true; setTimeout(() => { if (qq.hold) delete qq.hold[i]; if (q === qq) { try { markBoard(); } catch (e) { /* ignore */ } comeSoon(260); } }, calm() ? 500 : 850 + T);
   }
